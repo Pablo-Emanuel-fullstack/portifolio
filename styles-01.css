@@ -504,3 +504,10 @@ body::after { opacity: .25; }
 .areas-vistas progress::-webkit-progress-bar { background: var(--borda); }
 .areas-vistas progress::-webkit-progress-value { background: linear-gradient(90deg, #6ea8ff, #b48cff); }
 .areas-vistas progress::-moz-progress-bar { background: var(--destaque); }
+
+/* Convite para a próxima aba */
+.proximo { text-align: center; }
+.proximo__passo { font: .8rem var(--mono); color: var(--destaque); }
+.proximo h2 { margin-top: .4rem; }
+.proximo h2 + p { max-width: 44ch; margin: .75rem auto 0; color: var(--apagado); }
+.proximo__botoes { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; margin-top: 1.25rem; }
