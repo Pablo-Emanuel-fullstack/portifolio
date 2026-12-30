@@ -200,12 +200,22 @@
     });
   }
 
+  const camadas = Array.from(hero.querySelectorAll('.fundo__camada'));
+  function moverFundo() {
+    if (semMovimento.matches) return;
+    const rolou = Math.max(0, -hero.getBoundingClientRect().top);
+    camadas.forEach((camada) => {
+      camada.style.transform = 'translateY(' + rolou * camada.dataset.velocidade + 'px)';
+    });
+  }
+
   function quadro(agora) {
     const passo = antes ? Math.min(agora - antes, 50) : 0;
     antes = agora;
     if (visivel) {
       if (telaLarga.matches && !pausado && !semMovimento.matches) angulo += passo / VOLTA * 2 * Math.PI;
       posicionar();
+      moverFundo();
     }
     requestAnimationFrame(quadro);
   }

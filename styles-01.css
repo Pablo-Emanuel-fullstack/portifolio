@@ -40,7 +40,15 @@ img { display: block; max-width: 100%; }
 .hero {
   position: relative; text-align: center; overflow: hidden;
   padding: 2rem 1rem 4rem;
-  background: radial-gradient(60% 50% at 50% 40%, rgba(183, 156, 126, .13), transparent 70%);
+}
+
+/* Fundo em camadas: cada uma desce em um ritmo diferente na rolagem.
+   Para usar uma foto, troque o arquivo da primeira camada no HTML. */
+.fundo { position: absolute; inset: 0; pointer-events: none; }
+.fundo__camada { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: bottom; }
+.fundo::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(to bottom, var(--fundo), rgba(11, 10, 9, .45) 25%, rgba(11, 10, 9, .45) 75%, var(--fundo));
 }
 .hero__copy { position: relative; z-index: 2; max-width: 600px; margin: 0 auto; }
 .cordoes { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
