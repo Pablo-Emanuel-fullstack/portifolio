@@ -513,4 +513,9 @@ body::after { opacity: .25; }
 .proximo__botoes { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; margin-top: 1.25rem; }
 
 /* Do dado à decisão */
-.painel__inteligencia { margin-top: 1.5rem; padding: 1rem 1.2rem; border-left: 3px solid var(--destaque); background: rgba(139, 157, 255, .1); border-radius: 0 12px 12px 0; font-size: 1.05rem; }
+.decisoes__lista { list-style: none; display: grid; gap: .75rem; margin-top: 1.5rem; }
+.decisoes__lista li { display: grid; grid-template-columns: 1fr 1.6fr; gap: 1rem; padding: 1.1rem 1.25rem; border: 1px solid var(--borda); border-radius: 14px; background: var(--painel); }
+.decisoes__lista span { display: block; font: .72rem var(--mono); color: var(--apagado); margin-bottom: .2rem; }
+.decisao__sabe { font-weight: 600; }
+.decisao__faz span { color: var(--destaque); }
+@media (max-width: 600px) { .decisoes__lista li { grid-template-columns: 1fr; gap: .6rem; } }
