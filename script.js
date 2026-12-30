@@ -303,6 +303,19 @@
       link.textContent = rotulo;
       return link;
     };
+    // mesmo destino e mesmo registro dos outros botões de WhatsApp
+    const chamar = () => {
+      const link = botao('', 'claro', 'Mandar mensagem');
+      link.href = document.querySelector('.final .js-whats').href;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.addEventListener('click', () => {
+        gravar('localStorage', 'pe_clicou', '1');
+        registrar('clique_whatsapp');
+        texto('.js-clicou', 'Sim');
+      });
+      return link;
+    };
 
     window.addEventListener('aba', () => {
       const aberta = document.querySelector('.aba:not([hidden])');
@@ -318,8 +331,8 @@
       const jaViu = juntar(ordem.filter((p) => vistas.has(p)).map((p) => PARTES[p].viu));
       let titulo, frase;
       if (!alvo) {
-        titulo = 'Você viu o caminho inteiro.';
-        frase = 'Do anúncio até a venda. Quer rever alguma parte?';
+        titulo = 'Você já conhece todo o meu potencial.';
+        frase = 'Que tal me mandar uma mensagem e contar o que o seu negócio precisa?';
       } else if (faltam.length === 1) {
         titulo = 'Você conhece quase todo o meu potencial.';
         frase = 'Falta só entender ' + PARTES[alvo].falta + '.';
@@ -332,7 +345,7 @@
       bloco.querySelector('h2 + p').textContent = frase;
       bloco.querySelector('.proximo__botoes').replaceChildren(...(alvo
         ? [botao(alvo, 'claro', 'Próximo: ' + PARTES[alvo].nome)]
-        : ordem.filter((p) => p !== atual).map((p) => botao(p, 'linha', PARTES[p].nome))));
+        : [chamar(), ...ordem.filter((p) => p !== atual).map((p) => botao(p, 'linha', PARTES[p].nome))]));
     });
   })();
 
