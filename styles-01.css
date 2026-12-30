@@ -339,3 +339,24 @@ body::after { opacity: .25; }
   .animar .passos { margin-top: .75rem; }
 }
 @media (prefers-reduced-motion: reduce) { .no.novo, .anuncio i { animation: none !important; } }
+
+/* Abas */
+.aba[hidden] { display: none; }
+.aba:not([data-aba="perfil"]) > section:first-child { padding-top: 7rem; }
+
+.quem__grade { display: grid; grid-template-columns: 240px 1fr; gap: 2rem; margin-top: 1.5rem; align-items: start; }
+.quem__grade img { width: 100%; height: 300px; object-fit: cover; object-position: top; border-radius: 18px; border: 1px solid var(--borda); }
+.quem__grade dl { margin-top: 1.25rem; }
+.quem__grade dl div { padding: .7rem 0; border-top: 1px solid var(--borda); }
+.quem__grade dt { font: .8rem var(--mono); color: var(--destaque); }
+
+.areas { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+.areas li { padding: 1.4rem; background: var(--painel); border: 1px solid var(--borda); border-radius: 14px; }
+.areas h3 { font: 400 1.15rem var(--titulo); margin-bottom: .5rem; }
+.areas p { color: var(--apagado); }
+.areas__fecho { margin-top: 1.5rem; }
+
+@media (max-width: 600px) {
+  .quem__grade { grid-template-columns: 1fr; }
+  .quem__grade img { max-width: 240px; margin: 0 auto; }
+}

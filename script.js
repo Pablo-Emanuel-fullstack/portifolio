@@ -31,7 +31,8 @@
   function descobrirOrigem() {
     const params = new URLSearchParams(location.search);
     const utm = (params.get('utm_source') || '').replace(/[^\w.-]/g, '').slice(0, 20);
-    if (utm) return utm.charAt(0).toUpperCase() + utm.slice(1);
+    const nomes = { linkedin: 'LinkedIn', whatsapp: 'WhatsApp', qrcode: 'QR Code', instagram: 'Instagram', facebook: 'Facebook' };
+    if (utm) return nomes[utm.toLowerCase()] || utm.charAt(0).toUpperCase() + utm.slice(1);
     if (/Instagram/i.test(navigator.userAgent)) return 'Instagram';
     let site = '';
     try { site = new URL(document.referrer).hostname; } catch (e) { /* sem referência */ }
@@ -210,12 +211,12 @@
     );
   });
 
-  // Menu em pílula: o destaque segue o mouse e, sem ele, marca a seção na tela.
-  (function pilula() {
+  // Abas: o endereço (#perfil, #rastreamento...) diz qual área aparece.
+  (function abas() {
     const nav = $('.pilula');
     const marca = $('.pilula__marca');
     const links = Array.from(nav.querySelectorAll('a'));
-    const secoes = links.map((link) => $(link.getAttribute('href')));
+    const paineis = Array.from(document.querySelectorAll('.aba'));
     let atual = links[0];
     let apontado = null;
     function mover() {
@@ -224,12 +225,21 @@
       marca.style.width = alvo.offsetWidth + 'px';
       marca.style.transform = 'translateX(' + alvo.offsetLeft + 'px)';
     }
-    function acompanhar() {
-      let i = 0;
-      secoes.forEach((secao, n) => { if (secao.getBoundingClientRect().top < window.innerHeight * 0.4) i = n; });
-      if (links[i] === atual) return;
-      atual = links[i];
+    function abrir(trocou) {
+      const nome = location.hash.slice(1);
+      const dentro = nome ? document.getElementById(nome) : null;
+      const painel = paineis.find((p) => p.dataset.aba === nome) || (dentro && dentro.closest('.aba'));
+      // endereço que não é de área (rodapé, fecho): fica onde está
+      if (!painel && nome && trocou) return;
+      const aberto = painel || paineis[0];
+      paineis.forEach((p) => { p.hidden = p !== aberto; });
+      atual = links.find((link) => link.hash === '#' + aberto.dataset.aba);
+      links.forEach((link) => (link === atual ? link.setAttribute('aria-current', 'page') : link.removeAttribute('aria-current')));
       mover();
+      window.dispatchEvent(new Event('aba'));
+      if (dentro && !dentro.matches('.aba')) dentro.scrollIntoView();
+      else if (trocou) window.scrollTo({ top: 0, behavior: 'instant' });
+      window.dispatchEvent(new Event('scroll'));
     }
     links.forEach((link) => {
       link.addEventListener('pointerenter', () => { apontado = link; mover(); });
@@ -237,10 +247,11 @@
       link.addEventListener('blur', () => { apontado = null; mover(); });
     });
     nav.addEventListener('pointerleave', () => { apontado = null; mover(); });
-    window.addEventListener('scroll', acompanhar, { passive: true });
+    window.addEventListener('hashchange', () => abrir(true));
     new ResizeObserver(mover).observe(nav);
     document.fonts.ready.then(mover);
-    mover();
+    // depois que o resto do script preparar os ouvintes
+    setTimeout(() => abrir(false));
   })();
 
   // Como funciona: a tela fica presa e a rolagem avança um passo por vez.
@@ -283,6 +294,7 @@
     }
 
     function atualizar() {
+      if (!trilha.offsetParent) return;
       const caixa = trilha.getBoundingClientRect();
       // altura de cada trecho por cartão, na mesma proporção do CSS
       const PESOS = [14.7, 11, 22];
@@ -308,6 +320,7 @@
 
     // Em telas baixas demais o cartão não cabe: a lista fica solta e completa.
     function ajustar() {
+      if (!trilha.offsetParent) return; // aba fechada: mede quando abrir
       document.body.classList.toggle('animar', !reduzido);
       const maior = Math.max(...cartoesPassos.map((li) => li.offsetHeight));
       const titulo = palco.querySelector('h2').offsetHeight;
@@ -325,6 +338,7 @@
       ajustar();
     });
     document.fonts.ready.then(ajustar);
+    window.addEventListener('aba', ajustar);
     ajustar();
   })();
 
