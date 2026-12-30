@@ -516,24 +516,66 @@ body::after { opacity: .25; }
 .decisao__faz span { color: var(--destaque); }
 @media (max-width: 600px) { .decisoes__lista li { grid-template-columns: 1fr; gap: .6rem; } }
 
-/* Uma barra por aba: rolagem ao fundo, tempo por cima */
-.duas { grid-column: 1 / -1; position: relative; height: 16px; }
-.duas progress { position: absolute; left: 0; width: 100%; -webkit-appearance: none; appearance: none; border: 0; border-radius: 99px; overflow: hidden; }
-.duas progress::-webkit-progress-bar { background: transparent; }
-.duas progress::-webkit-progress-value { border-radius: 99px; }
-.duas__rolagem { top: 0; height: 16px; background: var(--borda); }
-.duas__rolagem::-webkit-progress-value { background: #4c63c4; }
-.duas__rolagem::-moz-progress-bar { background: #4c63c4; }
-.duas__tempo { top: 5px; height: 6px; background: transparent; }
-.duas__tempo::-webkit-progress-value { background: #e6ccff; box-shadow: none; }
-.duas__tempo::-moz-progress-bar { background: #e6ccff; }
-.areas-vistas em { grid-column: 1 / -1; display: flex; align-items: center; gap: .35rem; font: normal .8rem var(--mono); color: var(--apagado); }
-.areas-vistas em[hidden] { display: none; }
-.areas-vistas em i { font-style: normal; margin-right: .75rem; }
+/* Duas barras iguais por aba: rolagem e tempo */
+.duas { grid-column: 1 / -1; display: grid; gap: .4rem; }
+.duas[hidden] { display: none; }
+.duas p { display: grid; grid-template-columns: 16px 1fr 2.8rem; align-items: center; gap: .55rem; }
+.duas i { font: normal .8rem var(--mono); color: var(--apagado); text-align: right; }
+.duas progress { width: 100%; height: 8px; -webkit-appearance: none; appearance: none; border: 0; border-radius: 99px; overflow: hidden; background: var(--borda); }
+.duas progress::-webkit-progress-bar { background: var(--borda); }
+.duas__rolagem::-webkit-progress-value { background: #5b7cfa; }
+.duas__rolagem::-moz-progress-bar { background: #5b7cfa; }
+.duas__tempo::-webkit-progress-value { background: #d9a8ff; }
+.duas__tempo::-moz-progress-bar { background: #d9a8ff; }
 .sinal { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; flex: none; }
-.sinal--rolagem { color: #8ea2ff; }
-.sinal--tempo { color: #e6ccff; }
+.sinal--rolagem { color: #5b7cfa; }
+.sinal--tempo { color: #d9a8ff; }
 .legenda { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; margin-bottom: .75rem; font-size: .85rem; color: var(--apagado); }
 .legenda span { display: inline-flex; align-items: center; gap: .4rem; }
-.legenda span::after { content: ''; width: 22px; height: 10px; border-radius: 99px; background: #4c63c4; }
-.legenda span + span::after { height: 5px; background: #e6ccff; }
+
+/* Jornada pela página: passos à esquerda, celular trocando de tela */
+.bloco.jornada { max-width: 900px; }
+.jornada__palco { display: grid; grid-template-columns: 1fr 300px; gap: 2.5rem; align-items: center; margin-top: 1.5rem; }
+.jornada__passos { list-style: none; counter-reset: etapa; display: grid; gap: .5rem; }
+.jornada__passos li { counter-increment: etapa; position: relative; padding: .65rem .9rem .65rem 3.2rem; border: 1px solid var(--borda); border-radius: 12px; background: var(--painel); transition: opacity .3s, border-color .3s; }
+.jornada__passos li::before { content: counter(etapa); position: absolute; left: .8rem; top: .8rem; width: 1.6rem; height: 1.6rem; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--borda); font: .75rem var(--mono); }
+.jornada__passos b { display: block; font-weight: 600; }
+.jornada__passos span { display: block; font-size: .86rem; line-height: 1.45; color: var(--apagado); }
+.jornada__telas { flex: 1; min-height: 0; display: grid; overflow: hidden; }
+.tela { grid-area: 1 / 1; min-height: 0; overflow: hidden; visibility: hidden; }
+.tela:nth-child(4) { visibility: visible; }
+.lp { display: flex; flex-direction: column; gap: .55rem; padding: .7rem .9rem; font-size: .8rem; line-height: 1.4; }
+.lp__marca { display: flex; justify-content: space-between; align-items: center; }
+.lp__marca small { color: #667781; }
+.lp__foto { flex: none; height: 150px; border-radius: 12px; background: radial-gradient(circle at 35% 40%, #fff 0 18px, transparent 19px), radial-gradient(circle at 65% 60%, #dfe4ff 0 34px, transparent 35px), linear-gradient(135deg, #8ea2ff, #c9a8ff); }
+.lp__titulo { font: 400 1.15rem/1.2 var(--titulo); }
+.lp__item { padding: .5rem .7rem; border-radius: 9px; background: #f0f2f5; }
+.lp__oferta { padding: 1.2rem; text-align: center; border: 2px solid #4c63c4; border-radius: 14px; }
+.lp__preco { font: 400 1.9rem var(--titulo); }
+.lp__botao { display: block; margin-top: .3rem; padding: .65rem; text-align: center; border-radius: 99px; background: #4c63c4; color: #fff; font-weight: 600; }
+.lp__botao--linha { background: #f0f2f5; color: #111b21; }
+.lp__botao--clicado { scale: .95; box-shadow: 0 0 0 8px rgba(76, 99, 196, .28); }
+.lp__campo { padding: .55rem .7rem; border: 1px solid #d4d4dc; border-radius: 9px; }
+.lp__total { display: flex; justify-content: space-between; padding: .3rem 0; }
+.lp--fim { align-items: center; text-align: center; padding-top: 4rem; }
+.lp__ok { width: 72px; height: 72px; display: grid; place-items: center; border-radius: 50%; background: #d1f4e0; color: #0a5c36; font-size: 2rem; }
+
+.presa .jornada__trilha::after { content: ''; display: block; height: 130vh; }
+.presa .jornada__palco { position: sticky; top: 5rem; margin-top: 1rem; }
+.presa .jornada__passos li:not(.feito) { opacity: .3; }
+.presa .jornada__passos li.atual { border-color: var(--destaque); box-shadow: 0 0 22px rgba(139, 157, 255, .22); }
+.presa .jornada__passos li.feito:not(.atual)::before { content: '✓'; background: var(--destaque); border-color: var(--destaque); color: #05060a; }
+.presa .tela:nth-child(4) { visibility: hidden; }
+.presa .tela.atual { visibility: visible; animation: chegar .3s ease-out; }
+
+@media (max-width: 860px) {
+  .jornada__palco { grid-template-columns: 1fr; gap: .75rem; justify-items: center; }
+  .jornada__passos { justify-self: stretch; }
+  .presa .jornada__palco { top: 4.6rem; }
+  .presa .jornada__passos { display: grid; min-height: 4.8rem; }
+  .presa .jornada__passos li { grid-area: 1 / 1; visibility: hidden; font-size: .85rem; }
+  .presa .jornada__passos li.atual { visibility: visible; }
+  .presa .jornada__palco .fone { grid-area: auto; }
+  .presa .lp__foto { height: 100px; }
+}
+.lp__preco { white-space: nowrap; }

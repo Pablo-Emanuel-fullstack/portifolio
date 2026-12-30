@@ -159,7 +159,7 @@
       li.querySelector('.duas__tempo').value = parte;
       li.querySelector('.v-rolagem').textContent = visto + '%';
       li.querySelector('.v-tempo').textContent = parte + '%';
-      li.querySelector('em').hidden = !item;
+      li.querySelector('.duas').hidden = !item;
       li.classList.toggle('mais', maior > 0 && segundos[i] === maior);
     });
     texto('.js-tempo-total', duracao(total));
@@ -483,6 +483,41 @@
       // tela baixa demais para o telefone: a conversa fica solta e completa
       secao.classList.toggle('presa', !reduzido && window.innerHeight >= 520);
       preencher(mensagens.length);
+      atualizar();
+    }
+    let largura = window.innerWidth;
+    window.addEventListener('resize', () => {
+      if (window.innerWidth === largura) return;
+      largura = window.innerWidth;
+      ajustar();
+    });
+    window.addEventListener('scroll', atualizar, { passive: true });
+    window.addEventListener('aba', ajustar);
+    ajustar();
+  })();
+
+  // Jornada pela página: cada trecho de rolagem avança um passo e troca a tela.
+  (function jornada() {
+    const secao = document.querySelector('.jornada');
+    const trilha = secao.querySelector('.jornada__trilha');
+    const palco = secao.querySelector('.jornada__palco');
+    const passos = [...secao.querySelectorAll('.jornada__passos li')];
+    const telas = [...secao.querySelectorAll('.tela')];
+    const reduzido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function atualizar() {
+      if (!trilha.offsetParent || !secao.classList.contains('presa')) return;
+      const parada = parseFloat(getComputedStyle(palco).top);
+      const faixa = trilha.offsetHeight - palco.offsetHeight;
+      const avanco = (parada - trilha.getBoundingClientRect().top) / (faixa * 0.92);
+      const atual = Math.max(0, Math.min(passos.length - 1, Math.floor(avanco * passos.length)));
+      passos.forEach((passo, i) => {
+        passo.classList.toggle('feito', i <= atual);
+        passo.classList.toggle('atual', i === atual);
+      });
+      telas.forEach((tela, i) => tela.classList.toggle('atual', i === atual));
+    }
+    function ajustar() {
+      secao.classList.toggle('presa', !reduzido && window.innerHeight >= 520);
       atualizar();
     }
     let largura = window.innerWidth;
