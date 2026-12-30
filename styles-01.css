@@ -511,3 +511,6 @@ body::after { opacity: .25; }
 .proximo h2 { margin-top: .4rem; }
 .proximo h2 + p { max-width: 44ch; margin: .75rem auto 0; color: var(--apagado); }
 .proximo__botoes { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; margin-top: 1.25rem; }
+
+/* Do dado à decisão */
+.painel__inteligencia { margin-top: 1.5rem; padding: 1rem 1.2rem; border-left: 3px solid var(--destaque); background: rgba(139, 157, 255, .1); border-radius: 0 12px 12px 0; font-size: 1.05rem; }
