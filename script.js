@@ -172,7 +172,7 @@
     medirRolagem();
     medirTempo();
     setInterval(medirTempo, 1000);
-    window.peGlobo.iniciar($('.js-globo'));
+    window.peGlobo.iniciar($('.js-globo'), $('.js-globo-controles'));
     buscarRegiao();
   }
   const aoChegar = new IntersectionObserver(([item]) => {

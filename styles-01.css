@@ -120,6 +120,10 @@ h2 { font-size: clamp(1.8rem, 4.5vw, 2.75rem); margin-bottom: 1rem; }
 .painel__frase { font: italic 500 1.35rem/1.4 var(--serifa); margin-bottom: 1.5rem; }
 .globo { max-width: 420px; margin: 0 auto 1.5rem; text-align: center; }
 .globo canvas { display: block; width: 100%; aspect-ratio: 1; border-radius: 16px; }
+.globo canvas.arrastavel { cursor: grab; touch-action: pan-y; }
+.globo canvas.arrastavel:active { cursor: grabbing; }
+.globo__controles { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: .75rem; color: var(--apagado); font-size: .8rem; }
+.globo__controles .botao { width: 2.5rem; height: 2.5rem; padding: 0; font-size: 1.2rem; }
 .globo figcaption { color: var(--apagado); font-size: .8rem; margin-top: .5rem; }
 .painel dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); column-gap: 2rem; }
 .painel dl div { border-top: 1px solid var(--borda); padding: .75rem 0; }

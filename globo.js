@@ -11,6 +11,7 @@
 
   let canvas, ctx, lado, visivel = true;
   let centro = { lat: -10, lon: -40 };
+  let girando = true; // giro de espera, até chegar a localização ou a pessoa mexer
   let zoom = 1;
   let alvo = null;    // { lat, lon, km }
   let viagem = null;  // animação em andamento até o alvo
@@ -99,11 +100,47 @@
       centro = { lat: viagem.lat + viagem.dLat * giro, lon: viagem.lon + viagem.dLon * giro };
       zoom = viagem.zoom + (ZOOM - viagem.zoom) * perto;
       if (t === 1) viagem = null;
-    } else if (!alvo && !parado.matches) {
+    } else if (!alvo && girando && !parado.matches) {
       centro.lon += passo * 0.012;
     }
     if (visivel) desenhar(agora);
     requestAnimationFrame(quadro);
+  }
+
+  // Só libera a interação em aparelho que aguenta redesenhar o mapa a cada movimento.
+  function aparelhoAguenta() {
+    const nucleos = navigator.hardwareConcurrency || 4;
+    const memoria = navigator.deviceMemory || 4; // o Safari não informa
+    if (nucleos < 4 || memoria < 4 || navigator.connection?.saveData) return false;
+    const inicio = performance.now();
+    for (let i = 0; i < 3; i++) desenhar(0);
+    return (performance.now() - inicio) / 3 < 24; // milissegundos por desenho
+  }
+
+  function liberarInteracao(controles) {
+    let ultimo = null;
+    canvas.classList.add('arrastavel');
+    controles.hidden = false;
+    canvas.addEventListener('pointerdown', (e) => {
+      ultimo = { x: e.clientX, y: e.clientY };
+      viagem = null;
+      girando = false;
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!ultimo) return;
+      const graus = 1 / (lado * 0.46 * zoom * RAD); // graus por pixel arrastado
+      centro.lon -= (e.clientX - ultimo.x) * graus;
+      centro.lat = Math.max(-80, Math.min(80, centro.lat + (e.clientY - ultimo.y) * graus));
+      ultimo = { x: e.clientX, y: e.clientY };
+    });
+    ['pointerup', 'pointercancel'].forEach((tipo) => canvas.addEventListener(tipo, () => { ultimo = null; }));
+    controles.addEventListener('click', (e) => {
+      const fator = Number(e.target.dataset.zoom);
+      if (!fator) return;
+      viagem = null;
+      zoom = Math.max(1, Math.min(ZOOM, zoom * fator));
+    });
   }
 
   function medir() {
@@ -114,13 +151,14 @@
   }
 
   window.peGlobo = {
-    iniciar(elemento) {
+    iniciar(elemento, controles) {
       canvas = elemento;
       ctx = canvas.getContext('2d');
       if (!ctx || !window.PE_TERRA) return;
       medir();
       new ResizeObserver(medir).observe(canvas);
       new IntersectionObserver(([item]) => { visivel = item.isIntersecting; }).observe(canvas);
+      if (aparelhoAguenta()) liberarInteracao(controles);
       requestAnimationFrame(quadro);
     },
     // Afasta até o planeta inteiro, com um giro leve, sem tirar a região do foco.

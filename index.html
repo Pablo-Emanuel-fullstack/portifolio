@@ -93,6 +93,11 @@
         <p class="painel__frase js-frase" aria-live="polite"></p>
         <figure class="globo" id="globo">
           <canvas class="js-globo" role="img" aria-label="Globo mostrando a sua região aproximada"></canvas>
+          <div class="globo__controles js-globo-controles" hidden>
+            <button type="button" class="botao botao--linha" data-zoom="0.6" aria-label="Afastar o globo">−</button>
+            <span>Arraste para girar</span>
+            <button type="button" class="botao botao--linha" data-zoom="1.7" aria-label="Aproximar o globo">+</button>
+          </div>
           <figcaption class="js-globo-legenda" aria-live="polite">Procurando a sua região…</figcaption>
         </figure>
         <dl>
