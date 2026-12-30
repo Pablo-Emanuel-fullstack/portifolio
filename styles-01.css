@@ -415,3 +415,13 @@ body::after { opacity: .25; }
   .presa .nota.atual { visibility: visible; }
   .presa .fone { grid-area: fone; height: min(560px, calc(100vh - 11rem)); height: min(560px, calc(100svh - 11rem)); }
 }
+
+/* Chamada final */
+.final__texto { max-width: 46ch; margin: .75rem auto 0; color: var(--apagado); }
+.final__passos { list-style: none; counter-reset: passo; display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; margin: 1.5rem 0; text-align: left; }
+.final__passos li { counter-increment: passo; padding: 1rem; border: 1px solid var(--borda); border-radius: 14px; background: var(--painel); color: var(--apagado); }
+.final__passos li::before { content: counter(passo); display: block; font: .85rem var(--mono); color: var(--destaque); }
+.final__passos b { color: var(--texto); font-weight: 600; }
+.final__botoes { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; }
+.final__nota { margin-top: 1rem; font-size: .9rem; color: var(--apagado); }
+@media (max-width: 600px) { .final__passos { grid-template-columns: 1fr; } }
