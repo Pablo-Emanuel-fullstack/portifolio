@@ -369,6 +369,7 @@
       const total = Math.max(1, Math.min(mensagens.length, Math.floor(avanco * mensagens.length) + 1));
       mensagens.forEach((msg, i) => msg.classList.toggle('visivel', i < total));
       preencher(total);
+      secao.querySelector('.fone__hora').textContent = mensagens[total - 1].querySelector('small').textContent;
       const ditas = notas.filter((nota) => total >= Number(nota.dataset.em));
       const ultima = [...ditas].sort((a, b) => a.dataset.em - b.dataset.em).pop();
       notas.forEach((nota) => {
