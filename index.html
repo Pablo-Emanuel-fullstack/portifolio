@@ -89,17 +89,15 @@
       <h2>O que eu descubro sobre um lead seu</h2>
       <p class="bloco__texto">Basta a pessoa entrar no seu funil para eu saber o aparelho dela, de onde veio, a região aproximada e quantas vezes voltou. Veja com os seus próprios dados.</p>
 
-      <button type="button" class="botao botao--areia js-revelar" aria-expanded="false" aria-controls="painel">Ver o que eu já sei sobre você</button>
-
-      <div id="painel" class="painel" hidden>
+      <div id="painel" class="painel">
         <p class="painel__frase js-frase" aria-live="polite"></p>
         <figure class="globo" id="globo">
           <canvas class="js-globo" role="img" aria-label="Globo mostrando a sua região aproximada"></canvas>
           <figcaption class="js-globo-legenda" aria-live="polite">Procurando a sua região…</figcaption>
         </figure>
         <dl>
-          <div><dt>Veio de</dt><dd class="js-origem"></dd></div>
-          <div><dt>Região aproximada</dt><dd><span class="js-regiao">Procurando…</span> <a href="#globo">Ver no globo</a></dd></div>
+          <div><dt>Veio de</dt><dd class="js-origem">…</dd></div>
+          <div><dt>Região aproximada</dt><dd><span class="js-regiao">Procurando…</span> <a class="js-ver-globo" href="#globo">Ver no globo</a></dd></div>
           <div><dt>Aparelho</dt><dd class="js-aparelho"></dd></div>
           <div><dt>Visita número</dt><dd class="js-visita"></dd></div>
           <div><dt>Tempo na página</dt><dd class="js-tempo"></dd></div>
@@ -155,7 +153,7 @@
   </main>
 
   <footer class="rodape">
-    <p><strong>Privacidade:</strong> <span class="js-privacidade">a contagem de visitas fica guardada só no seu navegador.</span> A região é consultada pelo seu IP, no serviço GeoJS, apenas quando você pede para ver o rastreamento.</p>
+    <p><strong>Privacidade:</strong> <span class="js-privacidade">a contagem de visitas fica guardada só no seu navegador.</span> A região é consultada pelo seu IP, no serviço GeoJS, quando você chega à parte de rastreamento.</p>
     <p>Pablo Emanuel, Nova Serrana (MG). <a href="mailto:pe72684@gmail.com">Enviar e-mail</a></p>
   </footer>
 

@@ -157,10 +157,10 @@
     }
   }
 
-  $('.js-revelar').addEventListener('click', (evento) => {
-    evento.currentTarget.hidden = true;
-    evento.currentTarget.setAttribute('aria-expanded', 'true');
-    $('#painel').hidden = false;
+  $('.js-ver-globo').addEventListener('click', () => window.peGlobo.repetir());
+
+  // O painel carrega sozinho quando a pessoa chega até ele.
+  function carregarPainel() {
     liberarChamada();
     registrar('viu_rastreamento');
     texto('.js-origem', origem);
@@ -172,10 +172,15 @@
     medirRolagem();
     medirTempo();
     setInterval(medirTempo, 1000);
-    window.addEventListener('scroll', medirRolagem, { passive: true });
     window.peGlobo.iniciar($('.js-globo'));
     buscarRegiao();
-  });
+  }
+  const aoChegar = new IntersectionObserver(([item]) => {
+    if (!item.isIntersecting) return;
+    aoChegar.disconnect();
+    carregarPainel();
+  }, { rootMargin: '0px 0px -25% 0px' });
+  aoChegar.observe($('#demo'));
   // A rolagem conta desde a chegada, mesmo antes de abrir o painel.
   window.addEventListener('scroll', medirRolagem, { passive: true });
 
@@ -213,8 +218,41 @@
   }));
 
   // Curva com cantos cheios: mantém os cartões nas bordas, longe do texto.
+  // A tabela de distâncias deixa a velocidade igual nas retas e nos cantos.
   const canto = (v) => Math.sign(v) * Math.abs(v) ** (1 / 3);
-  let angulo = Math.PI;
+  const PASSOS = 720;
+  let tabela = null;
+
+  function montarTabela(rx, ry) {
+    if (tabela && tabela.rx === rx && tabela.ry === ry) return;
+    const pontos = [];
+    const distancias = [0];
+    for (let i = 0; i <= PASSOS; i++) {
+      const t = i / PASSOS * 2 * Math.PI;
+      pontos.push({ x: canto(Math.cos(t)) * rx, y: canto(Math.sin(t)) * ry });
+      if (i) distancias.push(distancias[i - 1] + Math.hypot(pontos[i].x - pontos[i - 1].x, pontos[i].y - pontos[i - 1].y));
+    }
+    tabela = { rx, ry, pontos, distancias };
+  }
+
+  // fracao: quanto da volta já foi percorrido, de 0 a 1.
+  function naCurva(fracao) {
+    const { pontos, distancias } = tabela;
+    const alvo = (fracao % 1) * distancias[PASSOS];
+    let i = 1;
+    let fim = PASSOS;
+    while (i < fim) {
+      const meio = (i + fim) >> 1;
+      if (distancias[meio] < alvo) i = meio + 1; else fim = meio;
+    }
+    const parte = (alvo - distancias[i - 1]) / (distancias[i] - distancias[i - 1] || 1);
+    return {
+      x: pontos[i - 1].x + (pontos[i].x - pontos[i - 1].x) * parte,
+      y: pontos[i - 1].y + (pontos[i].y - pontos[i - 1].y) * parte
+    };
+  }
+
+  let volta = 0.5; // o cartão da foto começa à esquerda
   let antes = 0;
   let visivel = true;
   let pausado = false;
@@ -228,12 +266,14 @@
     const rx = Math.min(meio.x - 115, 540);
     const rolou = semMovimento.matches ? 0 : Math.max(0, -base.top);
 
+    montarTabela(rx, ry);
+
     cartoes.forEach((cartao, i) => {
       let fim;
       if (telaLarga.matches) {
-        const t = angulo + i * 2 * Math.PI / cartoes.length;
-        const x = canto(Math.cos(t)) * rx;
-        const y = canto(Math.sin(t)) * ry + rolou * PROFUNDIDADE[i];
+        const ponto = naCurva(volta + i / cartoes.length);
+        const x = ponto.x;
+        const y = ponto.y + rolou * PROFUNDIDADE[i];
         cartao.style.transform = 'translate(' + x + 'px, ' + y + 'px)';
         fim = { x: meio.x + x, y: meio.y + y };
       } else {
@@ -263,7 +303,7 @@
     const passo = antes ? Math.min(agora - antes, 50) : 0;
     antes = agora;
     if (visivel) {
-      if (telaLarga.matches && !pausado && !semMovimento.matches) angulo += passo / VOLTA * 2 * Math.PI;
+      if (telaLarga.matches && !pausado && !semMovimento.matches) volta = (volta + passo / VOLTA) % 1;
       posicionar();
       moverFundo();
     }

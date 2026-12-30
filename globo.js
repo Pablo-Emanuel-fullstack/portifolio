@@ -116,6 +116,14 @@
       new IntersectionObserver(([item]) => { visivel = item.isIntersecting; }).observe(canvas);
       requestAnimationFrame(quadro);
     },
+    // Volta a mostrar o planeta inteiro e refaz a viagem até o local.
+    repetir() {
+      if (!alvo) return;
+      centro = { lat: -10, lon: alvo.lon + 130 };
+      zoom = 1;
+      viagem = null;
+      this.apontar(alvo.lat, alvo.lon, alvo.km);
+    },
     apontar(lat, lon, km) {
       if (!Number.isFinite(lat) || !Number.isFinite(lon)) return false;
       alvo = { lat, lon, km };
