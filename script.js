@@ -286,6 +286,56 @@
     setTimeout(() => abrir(false));
   })();
 
+  // Convite do fim de cada aba: depende do que a pessoa já abriu nesta visita.
+  (function convites() {
+    const PARTES = {
+      perfil: { nome: 'Perfil', viu: 'quem eu sou', falta: 'quem está por trás disso', chamada: 'Quer saber quem está por trás disso?' },
+      demanda: { nome: 'Demanda', viu: 'como eu gero demanda', falta: 'como eu gero demanda', chamada: 'Falta entender como eu gero demanda.' },
+      rastreamento: { nome: 'Rastreamento', viu: 'como eu rastreio', falta: 'como eu transformo dados em informação', chamada: 'Agora, como eu transformo dados em informação?' },
+      comercial: { nome: 'Comercial', viu: 'como um lead vira venda', falta: 'como um lead vira venda', chamada: 'Agora vem a venda.' }
+    };
+    const ordem = Object.keys(PARTES);
+    const juntar = (lista) => (lista.length > 1 ? lista.slice(0, -1).join(', ') + ' e ' + lista[lista.length - 1] : lista[0]);
+    const botao = (parte, classe, rotulo) => {
+      const link = document.createElement('a');
+      link.className = 'botao botao--' + classe;
+      link.href = '#' + parte;
+      link.textContent = rotulo;
+      return link;
+    };
+
+    window.addEventListener('aba', () => {
+      const aberta = document.querySelector('.aba:not([hidden])');
+      const atual = aberta.dataset.aba;
+      const vistas = new Set((ler('sessionStorage', 'pe_abas') || '').split(',').filter((p) => PARTES[p]));
+      vistas.add(atual);
+      gravar('sessionStorage', 'pe_abas', [...vistas].join(','));
+
+      const bloco = aberta.querySelector('.proximo');
+      const faltam = ordem.filter((p) => !vistas.has(p));
+      // primeiro a parte que vem depois desta; se não houver, a que ficou para trás
+      const alvo = faltam.find((p) => ordem.indexOf(p) > ordem.indexOf(atual)) || faltam[0];
+      const jaViu = juntar(ordem.filter((p) => vistas.has(p)).map((p) => PARTES[p].viu));
+      let titulo, frase;
+      if (!alvo) {
+        titulo = 'Você viu o caminho inteiro.';
+        frase = 'Do anúncio até a venda. Quer rever alguma parte?';
+      } else if (faltam.length === 1) {
+        titulo = 'Você conhece quase todo o meu potencial.';
+        frase = 'Falta só entender ' + PARTES[alvo].falta + '.';
+      } else {
+        titulo = vistas.size === 1 && atual === 'perfil' ? 'Vai parar na melhor parte?' : PARTES[alvo].chamada;
+        frase = 'Você já viu ' + jaViu + '.';
+      }
+      bloco.querySelector('.proximo__passo').textContent = 'Você viu ' + vistas.size + ' de 4 partes';
+      bloco.querySelector('h2').textContent = titulo;
+      bloco.querySelector('h2 + p').textContent = frase;
+      bloco.querySelector('.proximo__botoes').replaceChildren(...(alvo
+        ? [botao(alvo, 'claro', 'Próximo: ' + PARTES[alvo].nome)]
+        : ordem.filter((p) => p !== atual).map((p) => botao(p, 'linha', PARTES[p].nome))));
+    });
+  })();
+
   // Como funciona: a tela fica presa e a rolagem avança um passo por vez.
   // Cada cartão usa 5 trechos (4 passos e uma pausa) antes de o próximo entrar.
   (function passos() {
