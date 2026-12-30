@@ -1,235 +1,221 @@
 (function () {
   'use strict';
 
-  // Rede interativa: partículas + linhas que reagem ao cursor
-  (function initInteractiveBackground() {
-    const canvas = document.getElementById('bgParticles');
-    if (!canvas) return;
+  const NUMERO = '553791317192';
+  const $ = (seletor) => document.querySelector(seletor);
+  const texto = (seletor, valor) => { $(seletor).textContent = valor; };
 
-    const ctx = canvas.getContext('2d');
-    let width = window.innerWidth;
-    let height = window.innerHeight;
-    let particles = [];
-    const particleCount = 50;
-    const connectDistance = 95;
-    const mouseRadius = 90;
-    const mouseStrength = 0.055;
-    const mouseSmooth = 0.06;
+  // O armazenamento pode estar bloqueado (modo privado): a página segue sem ele.
+  function ler(area, chave) {
+    try { return window[area].getItem(chave); } catch (e) { return null; }
+  }
+  function gravar(area, chave, valor) {
+    try { window[area].setItem(chave, valor); } catch (e) { /* segue sem guardar */ }
+  }
 
-    const mouse = { x: -9999, y: -9999, targetX: -9999, targetY: -9999, active: false };
-    const driftStrength = 0.15; // movimento contínuo quando não há mouse
-    const colors = [
-      'rgba(45, 212, 191, 0.35)',
-      'rgba(148, 163, 184, 0.2)',
-      'rgba(241, 245, 249, 0.12)'
-    ];
+  // Uma visita por aba aberta: recarregar a página não conta de novo.
+  let visita = Number(ler('localStorage', 'pe_visitas')) || 0;
+  if (!ler('sessionStorage', 'pe_contada') || !visita) {
+    visita += 1;
+    gravar('localStorage', 'pe_visitas', visita);
+    gravar('sessionStorage', 'pe_contada', '1');
+  }
 
-    function setSize() {
-      width = window.innerWidth;
-      height = window.innerHeight;
-      canvas.width = width;
-      canvas.height = height;
-    }
+  let id = ler('localStorage', 'pe_id');
+  if (!id) {
+    id = Math.random().toString(36).slice(2, 6).toUpperCase().padEnd(4, '0');
+    gravar('localStorage', 'pe_id', id);
+  }
 
-    function createParticle() {
-      const angle = Math.random() * Math.PI * 2;
-      const speed = 0.3 + Math.random() * 0.4;
-      return {
-        x: Math.random() * width,
-        y: Math.random() * height,
-        vx: (Math.random() - 0.5) * 0.5,
-        vy: (Math.random() - 0.5) * 0.5,
-        driftX: Math.cos(angle) * speed,
-        driftY: Math.sin(angle) * speed,
-        r: Math.random() * 1.5 + 0.5,
-        color: colors[Math.floor(Math.random() * colors.length)]
-      };
-    }
+  function descobrirOrigem() {
+    const params = new URLSearchParams(location.search);
+    const utm = (params.get('utm_source') || '').replace(/[^\w.-]/g, '').slice(0, 20);
+    if (utm) return utm.charAt(0).toUpperCase() + utm.slice(1);
+    if (/Instagram/i.test(navigator.userAgent)) return 'Instagram';
+    let site = '';
+    try { site = new URL(document.referrer).hostname; } catch (e) { /* sem referência */ }
+    if (/instagram/i.test(site)) return 'Instagram';
+    if (/google/i.test(site)) return 'Google';
+    if (/facebook/i.test(site) || params.has('fbclid')) return 'Facebook';
+    return site && site !== location.hostname ? site : 'Acesso direto';
+  }
+  const origem = ler('sessionStorage', 'pe_origem') || descobrirOrigem();
+  gravar('sessionStorage', 'pe_origem', origem);
 
-    function setMouse(x, y) {
-      mouse.targetX = x;
-      mouse.targetY = y;
-      mouse.active = true;
-    }
+  function descobrirAparelho() {
+    const ua = navigator.userAgent;
+    if (/iPhone/.test(ua)) return 'iPhone';
+    if (/iPad/.test(ua)) return 'iPad';
+    if (/Android/.test(ua)) return 'celular ou tablet Android';
+    if (/Windows/.test(ua)) return 'computador com Windows';
+    if (/Macintosh/.test(ua)) return 'Mac';
+    if (/Linux/.test(ua)) return 'computador com Linux';
+    return 'aparelho não identificado';
+  }
+  const aparelho = descobrirAparelho();
+  const codigo = origem.slice(0, 2).toUpperCase() + '-V' + visita + '-' + id;
 
-    function updateMouse() {
-      mouse.x += (mouse.targetX - mouse.x) * mouseSmooth;
-      mouse.y += (mouse.targetY - mouse.y) * mouseSmooth;
-    }
+  // Saudação e mensagem pronta mudam conforme a visita.
+  let saudacao, apoio, mensagem;
+  if (visita === 1) {
+    saudacao = 'Opa, primeira vez por aqui?';
+    apoio = 'Me manda sua primeira mensagem. Antes, veja o que uma página já consegue saber.';
+    mensagem = 'Opa, Pablo! Conheci sua página agora e quero conversar.';
+  } else if (visita <= 3) {
+    saudacao = 'Você voltou!';
+    apoio = 'Essa é a sua ' + visita + 'ª visita. Ficou alguma dúvida? Me chama.';
+    mensagem = 'Opa, Pablo! Voltei na sua página e quero tirar uma dúvida.';
+  } else {
+    saudacao = 'Você de novo por aqui?';
+    apoio = 'Já é a sua ' + visita + 'ª visita. Bora entender o que dá para fazer no seu negócio?';
+    mensagem = 'Opa, Pablo! Já olhei sua página algumas vezes e quero entender o que dá para fazer no meu negócio.';
+  }
+  texto('.js-saudacao', saudacao);
+  texto('.js-saudacao-sub', apoio);
 
-    function updateParticles() {
-      particles.forEach(function (p) {
-        if (mouse.active && mouse.x > -9000) {
-          const dx = p.x - mouse.x;
-          const dy = p.y - mouse.y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < mouseRadius && dist > 0) {
-            const t = dist / mouseRadius;
-            const force = (1 - t * t) * mouseStrength;
-            const nx = dx / dist;
-            const ny = dy / dist;
-            p.vx += nx * force;
-            p.vy += ny * force;
-          }
-        } else {
-          p.vx += p.driftX * driftStrength * 0.08;
-          p.vy += p.driftY * driftStrength * 0.08;
-        }
-        p.vx += p.driftX * 0.012;
-        p.vy += p.driftY * 0.012;
-        p.vx *= 0.985;
-        p.vy *= 0.985;
-        p.x += p.vx;
-        p.y += p.vy;
-        if (p.x < 0 || p.x > width) { p.vx *= -0.8; p.x = Math.max(0, Math.min(width, p.x)); }
-        if (p.y < 0 || p.y > height) { p.vy *= -0.8; p.y = Math.max(0, Math.min(height, p.y)); }
-      });
-    }
-
-    function drawConnections() {
-      for (let i = 0; i < particles.length; i++) {
-        for (let j = i + 1; j < particles.length; j++) {
-          const a = particles[i];
-          const b = particles[j];
-          const dx = b.x - a.x;
-          const dy = b.y - a.y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist > connectDistance) continue;
-          const opacity = (1 - dist / connectDistance) * 0.35;
-          let lineOpacity = opacity;
-          if (mouse.active && mouse.x > -9000) {
-            const toMouse = distToSegment(mouse.x, mouse.y, a.x, a.y, b.x, b.y);
-            if (toMouse < mouseRadius) {
-              lineOpacity = Math.min(0.7, opacity + 0.25 * (1 - toMouse / mouseRadius));
-            }
-          }
-          ctx.beginPath();
-          ctx.moveTo(a.x, a.y);
-          ctx.lineTo(b.x, b.y);
-          ctx.strokeStyle = 'rgba(45, 212, 191, ' + lineOpacity + ')';
-          ctx.lineWidth = 0.8;
-          ctx.stroke();
-        }
-      }
-    }
-
-    function distToSegment(px, py, x1, y1, x2, y2) {
-      const dx = x2 - x1;
-      const dy = y2 - y1;
-      const len = Math.sqrt(dx * dx + dy * dy);
-      if (len === 0) return Math.sqrt((px - x1) ** 2 + (py - y1) ** 2);
-      let t = ((px - x1) * dx + (py - y1) * dy) / (len * len);
-      t = Math.max(0, Math.min(1, t));
-      const qx = x1 + t * dx;
-      const qy = y1 + t * dy;
-      return Math.sqrt((px - qx) ** 2 + (py - qy) ** 2);
-    }
-
-    function draw() {
-      if (!ctx) return;
-      ctx.clearRect(0, 0, width, height);
-      updateMouse();
-      updateParticles();
-      drawConnections();
-      particles.forEach(function (p) {
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = p.color;
-        ctx.fill();
-      });
-      requestAnimationFrame(draw);
-    }
-
-    document.addEventListener('mousemove', function (e) {
-      setMouse(e.clientX, e.clientY);
-      hideInteractionHint();
+  const link = 'https://wa.me/' + NUMERO + '?text=' + encodeURIComponent(mensagem + ' (ref: ' + codigo + ')');
+  document.querySelectorAll('.js-whats').forEach((botao) => {
+    botao.href = link;
+    botao.addEventListener('click', () => {
+      gravar('localStorage', 'pe_clicou', '1');
+      texto('.js-clicou', 'Sim');
     });
-    document.addEventListener('mouseleave', function () {
-      mouse.active = false;
-    });
-    document.addEventListener('touchstart', function (e) {
-      if (e.touches[0]) setMouse(e.touches[0].clientX, e.touches[0].clientY);
-      hideInteractionHint();
-    }, { passive: true });
-    document.addEventListener('touchmove', function (e) {
-      if (e.touches[0]) setMouse(e.touches[0].clientX, e.touches[0].clientY);
-    }, { passive: true });
+  });
 
-    window.addEventListener('resize', function () {
-      setSize();
-      particles.forEach(function (p) {
-        p.x = Math.min(p.x, width);
-        p.y = Math.min(p.y, height);
-      });
-    });
+  // Painel "o que eu já sei sobre você"
+  const inicio = Date.now();
+  let rolagem = 0;
+  function medirRolagem() {
+    const total = document.documentElement.scrollHeight;
+    rolagem = Math.max(rolagem, Math.min(100, Math.round((window.scrollY + window.innerHeight) / total * 100)));
+    texto('.js-rolagem', rolagem + '% da página');
+  }
+  function medirTempo() {
+    const s = Math.floor((Date.now() - inicio) / 1000);
+    texto('.js-tempo', s < 60 ? s + ' s' : Math.floor(s / 60) + ' min ' + (s % 60) + ' s');
+  }
 
-    function init() {
-      setSize();
-      particles = [];
-      for (let i = 0; i < particleCount; i++) particles.push(createParticle());
-    }
+  let regiao = '';
+  function frase() {
+    texto('.js-frase', 'Essa é a sua ' + visita + 'ª visita, pelo ' + aparelho +
+      (regiao ? ', na região de ' + regiao : '') + '.');
+  }
 
-    init();
-    draw();
-  })();
-
-  // Dica de interação (some no primeiro movimento)
-  function hideInteractionHint() {
-    const hint = document.getElementById('interactionHint');
-    if (hint && !hint.classList.contains('is-hidden')) {
-      hint.classList.add('is-hidden');
+  async function buscarRegiao() {
+    try {
+      const resposta = await fetch('https://get.geojs.io/v1/ip/geo.json', { signal: AbortSignal.timeout(6000) });
+      if (!resposta.ok) throw new Error(resposta.status);
+      const dados = await resposta.json();
+      regiao = [dados.city, dados.region].filter(Boolean).join(', ');
+      texto('.js-regiao', regiao || 'Não deu para estimar pelo seu IP');
+      frase();
+    } catch (e) {
+      texto('.js-regiao', 'Não deu para consultar agora');
     }
   }
 
-  // Animação ao rolar a página
-  const observerOptions = {
-    root: null,
-    rootMargin: '0px 0px -80px 0px',
-    threshold: 0.1
-  };
+  $('.js-revelar').addEventListener('click', (evento) => {
+    evento.currentTarget.hidden = true;
+    evento.currentTarget.setAttribute('aria-expanded', 'true');
+    $('#painel').hidden = false;
+    texto('.js-origem', origem);
+    texto('.js-aparelho', aparelho);
+    texto('.js-visita', visita);
+    texto('.js-clicou', ler('localStorage', 'pe_clicou') ? 'Sim' : 'Ainda não');
+    texto('.js-codigo', codigo);
+    frase();
+    medirRolagem();
+    medirTempo();
+    setInterval(medirTempo, 1000);
+    window.addEventListener('scroll', medirRolagem, { passive: true });
+    buscarRegiao();
+  });
+  // A rolagem conta desde a chegada, mesmo antes de abrir o painel.
+  window.addEventListener('scroll', medirRolagem, { passive: true });
 
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-      }
-    });
-  }, observerOptions);
+  $('.js-gps').addEventListener('click', () => {
+    if (!navigator.geolocation) {
+      texto('.js-gps-texto', 'Este navegador não informa a localização.');
+      return;
+    }
+    texto('.js-gps-texto', 'Esperando sua permissão…');
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => texto('.js-gps-texto', 'Latitude ' + coords.latitude.toFixed(5) +
+        ', longitude ' + coords.longitude.toFixed(5) + ' (margem de ' + Math.round(coords.accuracy) + ' m).'),
+      () => texto('.js-gps-texto', 'Sem permissão, fico só com a região aproximada.'),
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  });
 
-  document.querySelectorAll('[data-animate]').forEach((el) => observer.observe(el));
+  // Órbita, parallax e cordões. Na tela larga os cartões giram em volta da copy.
+  const hero = $('.hero');
+  const svg = $('.cordoes');
+  const cartoes = Array.from(hero.querySelectorAll('.cartao'));
+  const telaLarga = window.matchMedia('(min-width: 1200px)');
+  const semMovimento = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const PROFUNDIDADE = [0.28, 0.12, 0.36, 0.2, 0.44]; // quanto cada cartão fica para trás na rolagem
+  const VOLTA = 90000; // milissegundos por volta completa
+  const fios = cartoes.map(() => ['fio', 'luz'].map((classe) => {
+    const fio = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    fio.setAttribute('class', classe);
+    svg.appendChild(fio);
+    return fio;
+  }));
 
-  // Menu mobile
-  const toggle = document.querySelector('.nav__toggle');
-  const links = document.querySelector('.nav__links');
+  // Curva com cantos cheios: mantém os cartões nas bordas, longe do texto.
+  const canto = (v) => Math.sign(v) * Math.abs(v) ** (1 / 3);
+  let angulo = Math.PI;
+  let antes = 0;
+  let visivel = true;
+  let pausado = false;
 
-  if (toggle && links) {
-    toggle.addEventListener('click', () => {
-      toggle.classList.toggle('is-open');
-      links.classList.toggle('is-open');
-      document.body.classList.toggle('nav-open', links.classList.contains('is-open'));
-    });
+  // A órbita passa por fora da copy: o raio vertical acompanha a altura dela.
+  function posicionar() {
+    const ry = $('.hero__copy').offsetHeight / 2 + 140;
+    hero.style.minHeight = telaLarga.matches ? 2 * ry + 240 + 'px' : '';
+    const base = hero.getBoundingClientRect();
+    const meio = { x: base.width / 2, y: base.height / 2 };
+    const rx = Math.min(meio.x - 115, 540);
+    const rolou = semMovimento.matches ? 0 : Math.max(0, -base.top);
 
-    links.querySelectorAll('a').forEach((a) => {
-      a.addEventListener('click', () => {
-        toggle.classList.remove('is-open');
-        links.classList.remove('is-open');
-        document.body.classList.remove('nav-open');
-      });
-    });
-  }
-
-  // Header com leve blur/opacidade ao rolar (opcional)
-  const header = document.querySelector('.header');
-  if (header) {
-    let lastScroll = 0;
-    window.addEventListener('scroll', () => {
-      const current = window.scrollY;
-      if (current > 80) {
-        header.style.background = 'rgba(12, 18, 34, 0.9)';
+    cartoes.forEach((cartao, i) => {
+      let fim;
+      if (telaLarga.matches) {
+        const t = angulo + i * 2 * Math.PI / cartoes.length;
+        const x = canto(Math.cos(t)) * rx;
+        const y = canto(Math.sin(t)) * ry + rolou * PROFUNDIDADE[i];
+        cartao.style.transform = 'translate(' + x + 'px, ' + y + 'px)';
+        fim = { x: meio.x + x, y: meio.y + y };
       } else {
-        header.style.background = 'rgba(12, 18, 34, 0.7)';
+        cartao.style.transform = 'translateY(' + rolou * PROFUNDIDADE[i] * 0.3 + 'px)';
+        const r = cartao.getBoundingClientRect();
+        fim = { x: r.left - base.left + r.width / 2, y: r.top - base.top + r.height / 2 };
       }
-      lastScroll = current;
-    }, { passive: true });
+      const copy = $('.hero__copy');
+      const inicio = telaLarga.matches ? meio
+        : { x: meio.x, y: copy.offsetTop + copy.offsetHeight };
+      const d = 'M' + inicio.x + ' ' + inicio.y + ' Q' + (inicio.x + (fim.x - inicio.x) * 0.3) + ' ' +
+        (Math.max(inicio.y, fim.y) + 90) + ' ' + fim.x + ' ' + fim.y;
+      fios[i].forEach((fio) => fio.setAttribute('d', d));
+    });
   }
+
+  function quadro(agora) {
+    const passo = antes ? Math.min(agora - antes, 50) : 0;
+    antes = agora;
+    if (visivel) {
+      if (telaLarga.matches && !pausado && !semMovimento.matches) angulo += passo / VOLTA * 2 * Math.PI;
+      posicionar();
+    }
+    requestAnimationFrame(quadro);
+  }
+
+  // Parar o mouse sobre um cartão segura a órbita.
+  cartoes.forEach((cartao) => {
+    cartao.addEventListener('mouseenter', () => { pausado = true; });
+    cartao.addEventListener('mouseleave', () => { pausado = false; });
+  });
+  new IntersectionObserver(([item]) => { visivel = item.isIntersecting; }).observe(hero);
+  posicionar();
+  requestAnimationFrame(quadro);
 })();

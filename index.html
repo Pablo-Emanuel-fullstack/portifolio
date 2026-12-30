@@ -3,164 +3,139 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; base-uri 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://get.geojs.io; base-uri 'self';">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>Pablo Emanuel — ADS & Suporte de TI</title>
+  <title>Pablo Emanuel | Gestor de tráfego com base em programação</title>
+  <meta name="description" content="Tráfego pago, funil de vendas, automação e rastreamento, feitos por quem também programa.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,700;1,500;1,700&display=swap" rel="stylesheet">
   <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
   <link rel="stylesheet" href="styles-01.css">
 </head>
 <body>
-  <div class="noise-overlay" aria-hidden="true"></div>
-  <div class="gradient-orb gradient-orb--1" aria-hidden="true"></div>
-  <div class="gradient-orb gradient-orb--2" aria-hidden="true"></div>
-  <div class="gradient-orb gradient-orb--3" aria-hidden="true"></div>
-  <canvas class="bg-particles" id="bgParticles" aria-hidden="true"></canvas>
-
-  <header class="header">
-    <nav class="nav">
-      <a href="#inicio" class="nav__logo">P.</a>
-      <ul class="nav__links">
-        <li><a href="#inicio">Início</a></li>
-        <li><a href="#sobre">Sobre</a></li>
-        <li><a href="#experiencia">Trajetória</a></li>
-        <li><a href="#contato">Contato</a></li>
-      </ul>
+  <header class="topo">
+    <a href="#inicio" class="topo__nome">Pablo Emanuel</a>
+    <nav class="topo__links" aria-label="Seções">
+      <a href="#demo">Demonstração</a>
+      <a href="#servicos">O que eu faço</a>
+      <a href="#sobre">Sobre</a>
     </nav>
+    <a class="botao botao--claro js-whats" data-cta="topo" href="https://wa.me/553791317192" target="_blank" rel="noopener noreferrer">Chamar no WhatsApp</a>
   </header>
 
   <main>
     <section id="inicio" class="hero">
-      <div class="hero__photo-wrap" data-animate>
-        <img src="foto-perfil.png" alt="Pablo Emanuel" class="hero__photo" width="160" height="160">
+      <svg class="cordoes" aria-hidden="true" focusable="false"></svg>
+
+      <div class="hero__copy">
+        <a class="selo" href="#demo"><span class="selo__ponto"></span> Ao vivo: esta página está rastreando</a>
+        <h1>Tráfego que você consegue <em>rastrear</em>.</h1>
+        <p class="hero__texto">Anúncio, funil e automação montados por um gestor de tráfego que também programa.</p>
+        <div class="acoes">
+          <a class="botao botao--claro js-whats" data-cta="hero" href="https://wa.me/553791317192" target="_blank" rel="noopener noreferrer">Chamar no WhatsApp</a>
+          <a class="botao botao--linha" href="#demo">Ver o rastreamento</a>
+        </div>
       </div>
-      <p class="hero__label" data-animate>Olá, eu sou</p>
-      <h1 class="hero__title" data-animate>
-        <span class="hero__name">Pablo Emanuel</span>
-      </h1>
-      <p class="hero__subtitle" data-animate>
-        Estudante de ADS · Técnico em Informática · Suporte de TI
-      </p>
-      <p class="hero__location" data-animate>
-        <span class="hero__pin">Nova Serrana, MG</span>
-      </p>
-      <div class="hero__cta" data-animate>
-        <a href="#sobre" class="btn btn--primary">Ver Qualificações</a>
-        <a href="#contato" class="btn btn--ghost">Entrar em contato</a>
+
+      <div class="mural">
+        <figure class="cartao cartao--centro">
+          <img src="foto-perfil.png" alt="Pablo Emanuel" width="520" height="925">
+          <figcaption>Gestor de tráfego e estudante de ADS</figcaption>
+        </figure>
+
+        <figure class="cartao cartao--lead">
+          <div class="arte arte--conversa" aria-hidden="true">
+            <p>Oi! Vi seu anúncio.</p>
+            <p>Ainda tem horário?</p>
+            <p class="resposta">Tem sim. Qual dia?</p>
+          </div>
+          <figcaption>Lead</figcaption>
+        </figure>
+
+        <figure class="cartao cartao--venda">
+          <svg class="arte" viewBox="0 0 200 120" aria-hidden="true">
+            <path d="M30 18h140l-24 24H54zM58 50h84l-20 22H78zM80 80h40v22H80z"/>
+          </svg>
+          <figcaption>Venda</figcaption>
+        </figure>
+
+        <figure class="cartao cartao--marketing">
+          <svg class="arte" viewBox="0 0 200 120" aria-hidden="true">
+            <path d="M24 100h152M40 100V76M70 100V62M100 100V68M130 100V44M160 100V26M38 58l32-18 30 8 30-24 30-14"/>
+          </svg>
+          <figcaption>Marketing</figcaption>
+        </figure>
+
+        <figure class="cartao cartao--codigo">
+          <div class="arte arte--codigo" aria-hidden="true">
+<pre>botao.onclick = () => {
+  registrar('lead', {
+    origem: 'instagram',
+    visita: 3
+  });
+};</pre>
+          </div>
+          <figcaption>Programação</figcaption>
+        </figure>
       </div>
     </section>
 
-    <section id="sobre" class="section about">
-        <div class="container">
-          <h2 class="section__title" data-animate>Sobre mim</h2>
-          <div class="about__grid">
-            
-            <div class="about__card" data-animate>
-              <div class="about__card-inner">
-                <span class="about__number">01</span>
-                <h3>Formação Acadêmica</h3>
-                <p>Graduando em <strong>Análise e Desenvolvimento de Sistemas</strong> (Unicesumar). No momento, mergulhado em <em>Arquitetura de Computadores</em> e <em>Redes</em> para entender como tudo funciona por baixo do capô.</p>
-              </div>
-            </div>
-      
-            <div class="about__card" data-animate>
-              <div class="about__card-inner">
-                <span class="about__number">02</span>
-                <h3>Experiência Técnica</h3>
-                <p>Tenho sólida bagagem em <strong>Suporte Técnico e TI</strong>. Manutenção de hardware, diagnóstico de software e configuração de redes são rotinas que domino com facilidade.</p>
-              </div>
-            </div>
-      
-            <div class="about__card" data-animate>
-              <div class="about__card-inner">
-                <span class="about__number">03</span>
-                <h3>Stack em Construção</h3>
-                <p>Além da faculdade, sou autodidata em <strong>HTML, CSS e JavaScript</strong>. Desenvolvo projetos práticos para consolidar a lógica de programação e criar interfaces modernas e funcionais.</p>
-              </div>
-            </div>
-      
-            <div class="about__card" data-animate>
-              <div class="about__card-inner">
-                <span class="about__number">04</span>
-                <h3>Soft Skills</h3>
-                <p>Sou reconhecido pela <strong>excelente oratória</strong> e facilidade no trato com o público. Sou organizado, ágil e comprometido com a segurança e confidencialidade dos dados.</p>
-              </div>
-            </div>
-      
-            <div class="about__card" data-animate>
-              <div class="about__card-inner">
-                <span class="about__number">05</span>
-                <h3>Hobbies & Estratégia</h3>
-                <p>Entusiasta de jogos com narrativas densas (<em>RDR2, Assassin's Creed</em>). Prefiro experiências cooperativas como <em>It Takes Two</em> e <em>A Way Out</em>, onde a comunicação é a chave do sucesso.</p>
-              </div>
-            </div>
-      
-            <div class="about__card" data-animate>
-              <div class="about__card-inner">
-                <span class="about__number">06</span>
-                <h3>Universo Marvel</h3>
-                <p>Fã declarado do MCU, com o <strong>Iron Man</strong> como personagem favorito. Admiro como a tecnologia e a engenharia são apresentadas como ferramentas para transformar o mundo.</p>
-              </div>
-            </div>
-      
-          </div>
+    <section id="demo" class="bloco demo">
+      <h2 class="js-saudacao">Opa, primeira vez por aqui?</h2>
+      <p class="bloco__texto js-saudacao-sub">Me manda sua primeira mensagem. Antes, veja o que uma página já consegue saber.</p>
+
+      <button type="button" class="botao botao--areia js-revelar" aria-expanded="false" aria-controls="painel">Ver o que eu já sei sobre você</button>
+
+      <div id="painel" class="painel" hidden>
+        <p class="painel__frase js-frase" aria-live="polite"></p>
+        <dl>
+          <div><dt>Veio de</dt><dd class="js-origem"></dd></div>
+          <div><dt>Região aproximada</dt><dd class="js-regiao">Procurando…</dd></div>
+          <div><dt>Aparelho</dt><dd class="js-aparelho"></dd></div>
+          <div><dt>Visita número</dt><dd class="js-visita"></dd></div>
+          <div><dt>Tempo na página</dt><dd class="js-tempo"></dd></div>
+          <div><dt>Até onde rolou</dt><dd class="js-rolagem"></dd></div>
+          <div><dt>Já clicou no WhatsApp</dt><dd class="js-clicou"></dd></div>
+          <div><dt>Código do seu contato</dt><dd class="js-codigo"></dd></div>
+        </dl>
+        <div class="painel__gps">
+          <button type="button" class="botao botao--linha js-gps">Quer ver com precisão?</button>
+          <p class="js-gps-texto" aria-live="polite">Seu navegador vai pedir permissão. A coordenada não é guardada.</p>
         </div>
-      </section>
-    <section id="experiencia" class="section experience">
-      <div class="container">
-        <h2 class="section__title" data-animate>Experiência & Trajetória</h2>
-        <div class="timeline">
-          <div class="timeline__item" data-animate>
-            <div class="timeline__dot"></div>
-            <div class="timeline__content">
-              <span class="timeline__date">2019 - 2020</span>
-              <span class="timeline__role">Assistente de TI / Suporte Técnico (Ótima Treinamentos)</span>
-              <p class="timeline__desc">Diagnóstico de hardware/software, instalação de sistemas e apoio em design visual (Photoshop/CorelDraw).</p>
-            </div>
-          </div>
-          <div class="timeline__item" data-animate>
-            <div class="timeline__dot"></div>
-            <div class="timeline__content">
-              <span class="timeline__date">2024 - 2025</span>
-              <span class="timeline__role">Operador de Injetora (Indústria de Plásticos)</span>
-              <p class="timeline__desc">Foco em processos produtivos de alta demanda, agilidade e controle de qualidade rigoroso.</p>
-            </div>
-          </div>
-        </div>
+        <p class="painel__fecho">É assim que eu identifico um lead. Quer isso no seu negócio?</p>
+        <a class="botao botao--claro js-whats" data-cta="demo" href="https://wa.me/553791317192" target="_blank" rel="noopener noreferrer">Chamar no WhatsApp</a>
       </div>
     </section>
 
-    <section id="contato" class="section contact">
-      <div class="container">
-        <h2 class="section__title" data-animate>Vamos conversar?</h2>
-        <p class="contact__text" data-animate>
-          Estou em busca de oportunidades na área de tecnologia e suporte.
-        </p>
-        <div class="contact__links" data-animate>
-          <a href="mailto:pe72684@gmail.com?subject=Convite%20para%20Entrevista%20-%20Pablo%20Emanuel&amp;body=Ol%C3%A1%2C%20vi%20seu%20perfil%20e%20gostei%20bastante%20do%20que%20vi.%20Gostaria%20de%20marcar%20uma%20entrevista%20com%20voc%C3%AA." target="_blank" class="contact__link" aria-label="Enviar e-mail">
-            <span class="contact__link-icon" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-            </span>
-            e-mail
-          </a>
-          <a href="https://wa.me/553791317192?text=Ol%C3%A1%2C%20vi%20seu%20portfólio%20e%20gostei%20bastante%20do%20que%20vi.%20Gostaria%20de%20marcar%20uma%20entrevista%20com%20voc%C3%AA." class="contact__link" target="_blank" rel="noopener noreferrer" aria-label="Abrir WhatsApp">
-            <span class="contact__link-icon" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-            </span>
-            WhatsApp
-          </a>
-        </div>
-      </div>
+    <section id="servicos" class="bloco">
+      <h2>O que eu faço</h2>
+      <ul class="servicos">
+        <li><h3>Tráfego pago</h3><p>Campanhas na Meta e no Google que levam a pessoa até o seu WhatsApp.</p></li>
+        <li><h3>Funil e CRM</h3><p>Cada lead em uma etapa, com retorno na hora certa, sem depender da memória.</p></li>
+        <li><h3>Automação</h3><p>Mensagens, avisos e relatórios que rodam sozinhos.</p></li>
+        <li><h3>Rastreamento</h3><p>Você sabe de qual anúncio veio cada contato.</p></li>
+      </ul>
+    </section>
+
+    <section id="sobre" class="bloco sobre">
+      <h2>Gestor de tráfego com base em programação</h2>
+      <p>Faço tráfego, funil de vendas e automação em uma agência. Minha formação é em Análise e Desenvolvimento de Sistemas, na Unicesumar, e é por isso que eu não só anuncio: eu construo o rastreamento e as automações. Esta página é um exemplo.</p>
+      <p>Antes disso, trabalhei como assistente de TI e suporte técnico.</p>
+    </section>
+
+    <section class="bloco final">
+      <h2>Me conta o que você vende.</h2>
+      <a class="botao botao--claro js-whats" data-cta="final" href="https://wa.me/553791317192" target="_blank" rel="noopener noreferrer">Chamar no WhatsApp</a>
     </section>
   </main>
 
-  <footer class="footer">
-    <div class="container">
-      <p class="footer__text">Pablo Emanuel Cordeiro Alves · 2026</p>
-    </div>
+  <footer class="rodape">
+    <p><strong>Privacidade:</strong> a contagem de visitas fica guardada só no seu navegador. A região é consultada pelo seu IP, no serviço GeoJS, apenas quando você pede para ver o rastreamento.</p>
+    <p>Pablo Emanuel, Nova Serrana (MG). <a href="mailto:pe72684@gmail.com">Enviar e-mail</a></p>
   </footer>
+
+  <a class="botao botao--claro flutuante js-whats" data-cta="flutuante" href="https://wa.me/553791317192" target="_blank" rel="noopener noreferrer">Chamar no WhatsApp</a>
 
   <script src="script.js"></script>
 </body>
