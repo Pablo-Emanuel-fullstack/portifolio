@@ -56,6 +56,31 @@
   const aparelho = descobrirAparelho();
   const codigo = origem.slice(0, 2).toUpperCase() + '-V' + visita + '-' + id;
 
+  // Eventos no Supabase (só quando config.js estiver preenchido).
+  const { supabaseUrl, supabaseAnonKey } = window.PE_CONFIG || {};
+  const gravaNoServidor = Boolean(supabaseUrl && supabaseAnonKey);
+  function registrar(evento) {
+    if (!gravaNoServidor) return;
+    fetch(supabaseUrl.replace(/\/$/, '') + '/rest/v1/pagina_eventos', {
+      method: 'POST',
+      keepalive: true, // o envio termina mesmo se a pessoa sair para o WhatsApp
+      headers: {
+        apikey: supabaseAnonKey,
+        Authorization: 'Bearer ' + supabaseAnonKey,
+        'Content-Type': 'application/json',
+        Prefer: 'return=minimal'
+      },
+      body: JSON.stringify({ evento, visitante: id, visita, origem: origem.slice(0, 80), aparelho, codigo: codigo.slice(0, 100) })
+    }).catch(() => { /* a página funciona mesmo sem o registro */ });
+  }
+  if (gravaNoServidor) {
+    texto('.js-privacidade', 'registramos a visita, a origem, o tipo de aparelho e os cliques no WhatsApp, com um código aleatório, sem nome nem localização.');
+  }
+  if (!ler('sessionStorage', 'pe_registrada')) {
+    registrar('visita');
+    gravar('sessionStorage', 'pe_registrada', '1');
+  }
+
   // Saudação e mensagem pronta mudam conforme a visita.
   const vez = 'Essa é a sua ' + visita + 'ª vez aqui na página.';
   let saudacao, apoio, mensagem;
@@ -84,6 +109,7 @@
     botao.href = link;
     botao.addEventListener('click', () => {
       gravar('localStorage', 'pe_clicou', '1');
+      registrar('clique_whatsapp');
       texto('.js-clicou', 'Sim');
     });
   });
@@ -136,6 +162,7 @@
     evento.currentTarget.setAttribute('aria-expanded', 'true');
     $('#painel').hidden = false;
     liberarChamada();
+    registrar('viu_rastreamento');
     texto('.js-origem', origem);
     texto('.js-aparelho', aparelho);
     texto('.js-visita', visita);
