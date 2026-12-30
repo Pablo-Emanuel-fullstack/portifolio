@@ -367,7 +367,8 @@
   // Para no meio da tela, sem passar por baixo do menu.
   function centralizar(palco, presa) {
     palco.style.top = '';
-    if (presa) palco.style.top = Math.max(74, (window.innerHeight - palco.offsetHeight) / 2 + 20) + 'px';
+    // no máximo 150px: mais que isso abre um buraco entre o título e o celular
+    if (presa) palco.style.top = Math.min(150, Math.max(74, (window.innerHeight - palco.offsetHeight) / 2 + 20)) + 'px';
   }
 
   // Como funciona: a tela fica presa e a rolagem avança um passo por vez.
@@ -414,7 +415,7 @@
       // altura de cada trecho por cartão, na mesma proporção do CSS
       const PESOS = [14.7, 11, 22];
       const vh = (trilha.offsetHeight - palco.offsetHeight) / (5 * PESOS[0] + 5 * PESOS[1] + 4 * PESOS[2]);
-      let resto = preso ? andamento(trilha, palco, 1) * (trilha.offsetHeight - palco.offsetHeight) : Infinity;
+      let resto = preso ? andamento(trilha, palco, 0.92) * (trilha.offsetHeight - palco.offsetHeight) : Infinity;
       let avanco = 0; // em trechos: 0 a 14
       PESOS.forEach((peso, i) => {
         const trechos = i < 2 ? 5 : 4;
@@ -442,7 +443,7 @@
       preso = !reduzido && maior + titulo + 90 <= window.innerHeight;
       document.body.classList.toggle('animar', preso);
       // para no meio da tela, sem passar por baixo do menu
-      palco.style.top = preso ? Math.max(76, (window.innerHeight - palco.offsetHeight) / 2 + 28) + 'px' : '';
+      palco.style.top = preso ? Math.min(150, Math.max(76, (window.innerHeight - palco.offsetHeight) / 2 + 28)) + 'px' : '';
       atualizar();
     }
 

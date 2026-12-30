@@ -307,7 +307,7 @@ h1, h2 { text-wrap: balance; }
 
 /* Preso na tela: só quando o script confirma que o cartão cabe */
 /* o palco tem só a altura do conteúdo: sem tela vazia antes nem depois */
-.animar .trilha::after { content: ''; display: block; height: calc(5 * 14.7vh + 5 * 11vh + 4 * 22vh); }
+.animar .trilha::after { content: ''; display: block; height: calc(5 * min(14.7vh, 130px) + 5 * min(11vh, 100px) + 4 * min(22vh, 190px)); }
 .animar .palco { position: sticky; top: 5rem; }
 .animar .palco h2 { margin-top: 0; }
 .animar .passos li { opacity: 0; translate: 0 45vh; transition: opacity .45s, translate .6s cubic-bezier(.25, 1, .4, 1); }
@@ -345,8 +345,8 @@ h1, h2 { text-wrap: balance; }
 .quem__card { padding: 1.1rem; background: var(--painel); border: 1px solid var(--borda); border-radius: 14px; }
 .quem__card h3 { font: .8rem var(--mono); color: var(--destaque); margin-bottom: .35rem; }
 
-.areas { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
-.areas li { padding: 1.4rem; background: var(--painel); border: 1px solid var(--borda); border-radius: 14px; }
+.areas { list-style: none; display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1.5rem; }
+.areas li { flex: 1 1 230px; padding: 1.4rem; background: var(--painel); border: 1px solid var(--borda); border-radius: 14px; }
 .areas h3 { font: 400 1.15rem var(--titulo); margin-bottom: .5rem; }
 .areas p { color: var(--apagado); }
 .areas__fecho { margin-top: 1.5rem; }
@@ -363,7 +363,7 @@ h1, h2 { text-wrap: balance; }
 
 /* Conversa de exemplo num celular, guiada pela rolagem */
 .bloco.conversa { max-width: 1040px; }
-.conversa__palco { display: grid; grid-template-columns: 1fr 320px 1fr; gap: 2rem; align-items: center; margin-top: 2rem; }
+.conversa__palco { display: grid; grid-template-columns: minmax(0, 1fr) 320px minmax(0, 1fr); gap: 2rem; align-items: center; margin-top: 2rem; }
 /* moldura de iPhone: aro de titânio, borda preta fina e botões laterais */
 .fone { position: relative; width: 300px; height: 610px; padding: 4px; border-radius: 52px; background: linear-gradient(145deg, #8d92b3, #3b3f5c 22%, #23263a 70%, #6a6f93); box-shadow: 0 30px 60px rgba(0, 0, 0, .6), 0 0 70px rgba(139, 157, 255, .16); }
 .fone__botao { position: absolute; width: 3px; background: #4a4e6d; }
@@ -526,8 +526,8 @@ h1, h2 { text-wrap: balance; }
 .legenda span { display: inline-flex; align-items: center; gap: .4rem; }
 
 /* Jornada pela página: passos à esquerda, celular trocando de tela */
-.bloco.jornada { max-width: 1100px; }
-.jornada__palco { display: grid; grid-template-columns: 1fr 280px 260px; gap: 1.5rem; align-items: center; margin-top: 1.5rem; }
+.bloco.jornada { max-width: 1040px; }
+.jornada__palco { display: grid; grid-template-columns: minmax(0, 1fr) 320px minmax(0, 1fr); gap: 2rem; align-items: center; margin-top: 2rem; }
 .jornada__passos { list-style: none; counter-reset: etapa; display: grid; gap: .5rem; }
 .jornada__passos li { counter-increment: etapa; position: relative; padding: .65rem .9rem .65rem 3.2rem; border: 1px solid var(--borda); border-radius: 12px; background: var(--painel); transition: opacity .3s, border-color .3s; }
 .jornada__passos li::before { content: counter(etapa); position: absolute; left: .8rem; top: .8rem; width: 1.6rem; height: 1.6rem; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--borda); font: .75rem var(--mono); }
@@ -554,6 +554,7 @@ h1, h2 { text-wrap: balance; }
 
 .presa .jornada__trilha::after { content: ''; display: block; height: min(190vh, 1200px); }
 .presa .jornada__palco { position: sticky; top: 5rem; margin-top: 1rem; }
+.jornada__palco > .fone { justify-self: center; }
 .presa .jornada__passos li:not(.feito) { opacity: .3; }
 .presa .jornada__passos li.atual { border-color: var(--destaque); box-shadow: 0 0 22px rgba(139, 157, 255, .22); }
 .presa .jornada__passos li.feito:not(.atual)::before { content: '✓'; background: var(--destaque); border-color: var(--destaque); color: #05060a; }
@@ -600,3 +601,11 @@ h1, h2 { text-wrap: balance; }
 .presa .dedo.tocando { opacity: 1; animation: toque 1s ease-out infinite; }
 @keyframes arrastar { 0% { opacity: 0; translate: 0 40px; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; translate: 0 -70px; } }
 @keyframes toque { 0% { scale: 1.25; box-shadow: 0 0 0 0 rgba(91, 124, 250, .7); } 35% { scale: .8; } 100% { scale: 1; box-shadow: 0 0 0 20px rgba(91, 124, 250, 0); } }
+
+/* Tela baixa no computador: os sete passos precisam caber sem cortar */
+@media (min-width: 861px) and (max-height: 800px) {
+  .presa .jornada__passos { gap: .3rem; }
+  .presa .jornada__passos li { padding-top: .35rem; padding-bottom: .35rem; }
+  .presa .jornada__passos li::before { top: .45rem; }
+  .presa .jornada__passos span { font-size: .78rem; line-height: 1.3; }
+}
