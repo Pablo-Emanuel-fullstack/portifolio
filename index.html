@@ -9,16 +9,18 @@
   <meta name="description" content="Tráfego pago, funil de vendas, automação e rastreamento, feitos por quem também programa.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Archivo+Black&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
   <link rel="stylesheet" href="styles-01.css">
 </head>
 <body>
   <header class="topo">
     <a href="#inicio" class="topo__nome">Pablo Emanuel</a>
-    <nav class="topo__links" aria-label="Seções">
+    <nav class="pilula" aria-label="Seções">
+      <span class="pilula__marca" aria-hidden="true"></span>
+      <a href="#inicio">Início</a>
       <a href="#demo">Demonstração</a>
-      <a href="#servicos">O que eu faço</a>
+      <a href="#servicos">Serviços</a>
       <a href="#sobre">Sobre</a>
     </nav>
     <a class="botao botao--claro js-whats so-depois" data-cta="topo" href="https://wa.me/553791317192" target="_blank" rel="noopener noreferrer">Chamar no WhatsApp</a>
@@ -36,7 +38,7 @@
 
       <div class="hero__copy">
         <a class="selo" href="#demo"><span class="selo__ponto"></span> Ao vivo: esta página está rastreando</a>
-        <h1>Tráfego que você consegue <em>rastrear</em>.</h1>
+        <h1>Tráfego que você consegue <em>rastrear</em><span class="cursor" aria-hidden="true"></span></h1>
         <p class="hero__texto">Anúncio, funil e automação montados por um gestor de tráfego que também programa.</p>
         <div class="acoes">
           <a class="botao botao--claro" href="#demo">Ver o que eu já sei sobre você</a>
@@ -87,10 +89,11 @@
     </section>
 
     <section id="demo" class="bloco demo">
-      <h2>O que eu descubro sobre um lead seu</h2>
+      <h2 data-cmd="rastrear --visitante">O que eu descubro sobre um lead seu</h2>
       <p class="bloco__texto">Basta a pessoa entrar no seu funil para eu saber o aparelho dela, de onde veio, a região aproximada e quantas vezes voltou. Veja com os seus próprios dados.</p>
 
       <div id="painel" class="painel">
+        <div class="janela" aria-hidden="true"><i></i><i></i><i></i><span>visitante@pabloemanuel: ~/rastreamento</span></div>
         <p class="painel__frase js-frase" aria-live="polite"></p>
         <figure class="globo" id="globo">
           <canvas class="js-globo" role="img" aria-label="Globo mostrando a sua região aproximada"></canvas>
@@ -117,13 +120,13 @@
     </section>
 
     <section class="bloco sobre">
-      <h2>O que muda quando o gestor de tráfego programa</h2>
+      <h2 data-cmd="diff gestor gestor-que-programa">O que muda quando o gestor de tráfego programa</h2>
       <p>Um gestor de tráfego coloca o seu anúncio na frente de quem pode comprar e cuida para o dinheiro render. Quem também programa vai além do painel de anúncios: instala o rastreamento, liga o formulário e o WhatsApp ao CRM e automatiza o retorno ao lead.</p>
       <p>Na prática, você não precisa juntar três fornecedores para saber de onde veio uma venda.</p>
     </section>
 
     <section id="servicos" class="bloco">
-      <h2>O que eu faço</h2>
+      <h2 data-cmd="ls servicos/">O que eu faço</h2>
       <ul class="servicos">
         <li><h3>Tráfego pago</h3><p>Campanhas na Meta e no Google que levam a pessoa até o seu WhatsApp.</p></li>
         <li><h3>Funil e CRM</h3><p>Cada lead em uma etapa, com retorno na hora certa, sem depender da memória.</p></li>
@@ -133,7 +136,7 @@
     </section>
 
     <section class="bloco">
-      <h2>Como funciona</h2>
+      <h2 data-cmd="./como-funciona.sh">Como funciona</h2>
       <ol class="passos">
         <li><h3>Diagnóstico</h3><p>Olho o que você vende, para quem, e onde os contatos se perdem hoje.</p></li>
         <li><h3>Implantação</h3><p>Monto o rastreamento, as campanhas, o funil e as automações.</p></li>
@@ -142,19 +145,20 @@
     </section>
 
     <section id="sobre" class="bloco sobre">
-      <h2>Gestor de tráfego com base em programação</h2>
+      <h2 data-cmd="whoami">Gestor de tráfego com base em programação</h2>
       <p>Faço tráfego, funil de vendas e automação em uma agência. Minha formação é em Análise e Desenvolvimento de Sistemas, na Unicesumar, e é por isso que eu não só anuncio: eu construo o rastreamento e as automações. Esta página é um exemplo.</p>
       <p>Antes disso, trabalhei como assistente de TI e suporte técnico.</p>
     </section>
 
     <section class="bloco final">
-      <h2>Me conta o que você vende.</h2>
+      <h2 data-cmd="./contato">Me conta o que você vende.</h2>
       <a class="botao botao--claro js-whats" data-cta="final" href="https://wa.me/553791317192" target="_blank" rel="noopener noreferrer">Chamar no WhatsApp</a>
     </section>
   </main>
 
   <footer class="rodape">
     <p><strong>Privacidade:</strong> <span class="js-privacidade">a contagem de visitas fica guardada só no seu navegador.</span> A região é consultada pelo seu IP, no serviço GeoJS, quando você chega à parte de rastreamento.</p>
+    <p class="rodape__eco" aria-hidden="true">$ echo "feito no terminal, em Nova Serrana"<span class="cursor"></span></p>
     <p>Pablo Emanuel, Nova Serrana (MG). <a href="mailto:pe72684@gmail.com">Enviar e-mail</a></p>
   </footer>
 

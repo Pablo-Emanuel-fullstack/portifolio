@@ -210,6 +210,39 @@
     );
   });
 
+  // Menu em pílula: o destaque segue o mouse e, sem ele, marca a seção na tela.
+  (function pilula() {
+    const nav = $('.pilula');
+    const marca = $('.pilula__marca');
+    const links = Array.from(nav.querySelectorAll('a'));
+    const secoes = links.map((link) => $(link.getAttribute('href')));
+    let atual = links[0];
+    let apontado = null;
+    function mover() {
+      const alvo = apontado || atual;
+      links.forEach((link) => link.classList.toggle('ativo', link === alvo));
+      marca.style.width = alvo.offsetWidth + 'px';
+      marca.style.transform = 'translateX(' + alvo.offsetLeft + 'px)';
+    }
+    function acompanhar() {
+      let i = 0;
+      secoes.forEach((secao, n) => { if (secao.getBoundingClientRect().top < window.innerHeight * 0.4) i = n; });
+      if (links[i] === atual) return;
+      atual = links[i];
+      mover();
+    }
+    links.forEach((link) => {
+      link.addEventListener('pointerenter', () => { apontado = link; mover(); });
+      link.addEventListener('focus', () => { apontado = link; mover(); });
+      link.addEventListener('blur', () => { apontado = null; mover(); });
+    });
+    nav.addEventListener('pointerleave', () => { apontado = null; mover(); });
+    window.addEventListener('scroll', acompanhar, { passive: true });
+    new ResizeObserver(mover).observe(nav);
+    document.fonts.ready.then(mover);
+    mover();
+  })();
+
   // Órbita, parallax e cordões. Na tela larga os cartões giram em volta da copy.
   const hero = $('.hero');
   const svg = $('.cordoes');
@@ -330,7 +363,7 @@
       ctx.fillStyle = 'rgba(0, 0, 0, .14)';
       ctx.fillRect(0, 0, tela.width, tela.height);
       ctx.globalCompositeOperation = 'source-over';
-      ctx.fillStyle = '#3ee08f';
+      ctx.fillStyle = '#8b9dff';
       ctx.font = LETRA - 3 + 'px monospace';
       gotas.forEach((linha, i) => {
         ctx.fillText(SINAIS[Math.floor(Math.random() * SINAIS.length)], i * LETRA * 2, linha * LETRA);
