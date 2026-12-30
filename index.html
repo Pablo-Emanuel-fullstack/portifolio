@@ -238,6 +238,53 @@
       </ul>
       <p class="areas__fecho">E não paro em coletar o dado: transformo em informação que dá para usar, como quantos contatos viram venda e em que ponto eles desistem.</p>
     </section>
+
+    <section class="bloco conversa">
+      <h2 data-cmd="./bot.sh">A sua empresa atende mesmo fechada</h2>
+      <p class="bloco__texto">Um exemplo de conversa com o bot de atendimento. Role e veja o que fica guardado e como o lead é tratado.</p>
+      <div class="conversa__trilha">
+        <div class="conversa__palco">
+          <div class="ficha">
+            <h3>Ficha do lead</h3>
+            <dl>
+              <div class="dado"><dt>Veio de</dt><dd><span data-em="1">Anúncio no Instagram</span></dd></div>
+              <div class="dado"><dt>Chegou</dt><dd><span data-em="1">22:47, fora do horário</span></dd></div>
+              <div class="dado"><dt>Quer</dt><dd><span data-em="3">Agendar um horário</span></dd></div>
+              <div class="dado"><dt>Horário</dt><dd><span data-em="5">Amanhã, 14h</span></dd></div>
+              <div class="dado"><dt>Nome</dt><dd><span data-em="7">Mariana Souza</span></dd></div>
+              <div class="dado"><dt>Telefone</dt><dd><span data-em="9">Mesmo número da conversa</span></dd></div>
+              <div class="dado"><dt>Etapa no funil</dt><dd><span data-em="1">Novo contato</span><span data-em="3">Em atendimento</span><span data-em="10">Agendado</span></dd></div>
+            </dl>
+            <p>Dados de exemplo.</p>
+          </div>
+          <div class="fone">
+            <div class="fone__ilha" aria-hidden="true"></div>
+            <div class="fone__topo"><b>Comercial da sua empresa</b><span>online</span></div>
+            <div class="fone__chat">
+              <p class="msg msg--lead">Oi, boa noite! Tudo bem?<small>22:47</small></p>
+              <p class="msg msg--bot">Boa noite! Tudo ótimo. Aqui é o Comercial da sua empresa. Como posso ajudar?<small>22:47</small></p>
+              <p class="msg msg--lead">Consigo agendar um horário?<small>22:48</small></p>
+              <p class="msg msg--bot">Consegue sim. Amanhã tenho 9h, 14h ou 16h30. Qual fica melhor?<small>22:48</small></p>
+              <p class="msg msg--lead">14h fica melhor<small>22:49</small></p>
+              <p class="msg msg--bot">Ótimo! Para agendar, me manda o seu nome completo?<small>22:49</small></p>
+              <p class="msg msg--lead">Mariana Souza<small>22:49</small></p>
+              <p class="msg msg--bot">Obrigado, Mariana. Posso usar este mesmo número para a confirmação?<small>22:49</small></p>
+              <p class="msg msg--lead">Pode sim<small>22:50</small></p>
+              <p class="msg msg--bot">Pronto! Horário marcado para amanhã, às 14h. Confira: Mariana Souza, confirmação neste número.<small>22:50</small></p>
+              <p class="msg msg--lead">Tudo certo, obrigada!<small>22:50</small></p>
+            </div>
+            <div class="fone__campo" aria-hidden="true">Mensagem</div>
+          </div>
+          <div class="notas">
+            <p class="nota" data-em="1">A sua empresa responde na hora, mesmo fechada, e registra de onde o lead veio.</p>
+            <p class="nota" data-em="4">O bot entende o pedido e consulta a sua agenda para oferecer os horários.</p>
+            <p class="nota" data-em="7">Nome e telefone vão para o CRM, na ficha do lead.</p>
+            <p class="nota" data-em="10">Horário marcado e confirmado, sem ninguém precisar responder à noite.</p>
+            <p class="nota" data-em="11">Depois: lembrete antes do horário e acompanhamento no funil até a venda.</p>
+          </div>
+        </div>
+      </div>
+    </section>
     </div>
 
     <section class="bloco final">

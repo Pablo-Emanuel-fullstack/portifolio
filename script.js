@@ -345,6 +345,54 @@
     ajustar();
   })();
 
+  // Conversa de exemplo: cada trecho de rolagem traz a próxima mensagem.
+  (function conversa() {
+    const secao = document.querySelector('.conversa');
+    const trilha = secao.querySelector('.conversa__trilha');
+    const palco = secao.querySelector('.conversa__palco');
+    const mensagens = [...secao.querySelectorAll('.msg')];
+    const notas = [...secao.querySelectorAll('.nota')];
+    const reduzido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Ficha do lead: cada dado aparece quando a conversa chega nele.
+    function preencher(total) {
+      secao.querySelectorAll('.ficha dd').forEach((dd) => {
+        const valores = [...dd.querySelectorAll('span')];
+        const atual = valores.filter((v) => total >= Number(v.dataset.em)).pop();
+        valores.forEach((v) => v.classList.toggle('atual', v === atual));
+      });
+    }
+    function atualizar() {
+      if (!trilha.offsetParent || !secao.classList.contains('presa')) return;
+      const parada = parseFloat(getComputedStyle(palco).top);
+      const faixa = trilha.offsetHeight - palco.offsetHeight;
+      const avanco = (parada - trilha.getBoundingClientRect().top) / (faixa * 0.92);
+      const total = Math.max(1, Math.min(mensagens.length, Math.floor(avanco * mensagens.length) + 1));
+      mensagens.forEach((msg, i) => msg.classList.toggle('visivel', i < total));
+      preencher(total);
+      const ditas = notas.filter((nota) => total >= Number(nota.dataset.em));
+      const ultima = [...ditas].sort((a, b) => a.dataset.em - b.dataset.em).pop();
+      notas.forEach((nota) => {
+        nota.classList.toggle('visivel', ditas.includes(nota));
+        nota.classList.toggle('atual', nota === ultima);
+      });
+    }
+    function ajustar() {
+      // tela baixa demais para o telefone: a conversa fica solta e completa
+      secao.classList.toggle('presa', !reduzido && window.innerHeight >= 520);
+      preencher(mensagens.length);
+      atualizar();
+    }
+    let largura = window.innerWidth;
+    window.addEventListener('resize', () => {
+      if (window.innerWidth === largura) return;
+      largura = window.innerWidth;
+      ajustar();
+    });
+    window.addEventListener('scroll', atualizar, { passive: true });
+    window.addEventListener('aba', ajustar);
+    ajustar();
+  })();
+
   // Órbita, parallax e cordões. Na tela larga os cartões giram em volta da copy.
   const hero = $('.hero');
   const svg = $('.cordoes');
