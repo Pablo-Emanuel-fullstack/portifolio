@@ -253,7 +253,7 @@
               <div class="dado"><dt>Horário</dt><dd><span data-em="5">Amanhã, 14h</span></dd></div>
               <div class="dado"><dt>Nome</dt><dd><span data-em="7">Mariana Souza</span></dd></div>
               <div class="dado"><dt>Telefone</dt><dd><span data-em="9">Mesmo número da conversa</span></dd></div>
-              <div class="dado"><dt>Etapa no funil</dt><dd><span data-em="1">Novo contato</span><span data-em="3">Em atendimento</span><span data-em="10">Agendado</span></dd></div>
+              <div class="dado"><dt>Etapa no funil</dt><dd><span data-em="1">Novo contato</span><span data-em="3">Em atendimento</span><span data-em="10">Agendado</span><span data-em="12">Venda finalizada</span></dd></div>
             </dl>
             <p>Dados de exemplo.</p>
           </div>
@@ -286,6 +286,7 @@
                 <p class="msg msg--lead">Pode sim<small>22:57</small></p>
                 <p class="msg msg--bot">Pronto! Horário marcado para amanhã, às 14h. Confira: Mariana Souza, confirmação neste número.<small>22:59</small></p>
                 <p class="msg msg--lead">Tudo certo, obrigada!<small>23:00</small></p>
+                <p class="msg msg--venda">✓ Venda finalizada no dia seguinte<small>15:00</small></p>
               </div>
               <div class="fone__barra" aria-hidden="true">
                 <div>
@@ -304,9 +305,23 @@
             <p class="nota" data-em="7">Nome e telefone vão para o CRM, na ficha do lead.</p>
             <p class="nota" data-em="10">Horário marcado e confirmado, sem ninguém precisar responder à noite.</p>
             <p class="nota" data-em="11">Depois: lembrete antes do horário e acompanhamento no funil até a venda.</p>
+            <p class="nota" data-em="12">No dia seguinte, a venda é fechada e entra no seu funil.</p>
           </div>
         </div>
       </div>
+    </section>
+
+    <section class="bloco vendas">
+      <h2 data-cmd="./funil.sh">Você vê o que virou venda</h2>
+      <p class="bloco__texto">Cada contato anda pelo funil até a venda. A Mariana, da conversa acima, agora está na última etapa.</p>
+      <ol class="funil">
+        <li class="funil__a"><span>Novo contato</span><i></i><b>40</b></li>
+        <li class="funil__b"><span>Em atendimento</span><i></i><b>26</b></li>
+        <li class="funil__c"><span>Agendado</span><i></i><b>14</b></li>
+        <li class="funil__d"><span>Venda finalizada</span><i></i><b>9</b></li>
+      </ol>
+      <p class="funil__total"><strong>9 vendas</strong> geradas a partir de 40 contatos.</p>
+      <p class="funil__nota">Números de exemplo.</p>
     </section>
     </div>
 

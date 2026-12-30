@@ -474,3 +474,19 @@ body::after { opacity: .25; }
 .fone__barra span { flex: 1; min-width: 0; border: 0; padding: 0; color: #667781; white-space: nowrap; overflow: hidden; }
 .fone__barra svg { width: 17px; height: 17px; stroke: #54656f; stroke-width: 1.8; stroke-linejoin: round; }
 .fone__home { background: #111b21; }
+
+/* Venda finalizada e funil */
+.msg--venda { align-self: center; max-width: 94%; margin-top: .3rem; background: #d1f4e0; color: #0a5c36; font-weight: 600; text-align: center; }
+.msg--venda::before { content: none; }
+.msg--venda small { float: none; display: block; margin: 0; text-align: center; font-weight: 400; }
+.funil { list-style: none; display: grid; gap: .6rem; margin-top: 1.5rem; }
+.funil li { display: grid; grid-template-columns: 9.5rem 1fr 2.5rem; align-items: center; gap: .75rem; }
+.funil i { height: 2.4rem; margin: 0 auto; border-radius: 10px; background: var(--painel); border: 1px solid var(--borda); }
+.funil b { font: 400 1.3rem var(--titulo); text-align: right; }
+.funil__a i { width: 100%; }
+.funil__b i { width: 65%; }
+.funil__c i { width: 38%; }
+.funil__d i { width: 24%; border: 0; background: linear-gradient(90deg, #6ea8ff, #b48cff); box-shadow: 0 0 24px rgba(160, 140, 255, .45); }
+.funil__total { margin-top: 1.25rem; font-size: 1.15rem; }
+.funil__nota { font-size: .8rem; color: var(--apagado); }
+@media (max-width: 600px) { .funil li { grid-template-columns: 6.5rem 1fr 2rem; gap: .5rem; font-size: .85rem; } }
