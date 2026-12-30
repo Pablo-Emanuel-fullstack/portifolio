@@ -445,3 +445,34 @@ body::after { opacity: .25; }
 .final__nota { margin-top: 1rem; font-size: .9rem; color: var(--apagado); }
 @media (max-width: 600px) { .final__passos { grid-template-columns: 1fr; } }
 .final__pergunta { margin-top: .6rem; font: 400 clamp(1.15rem, 2.6vw, 1.5rem)/1.3 var(--titulo); color: var(--destaque); }
+
+/* Tela clara, como uma conversa de verdade */
+.fone__tela { background: #fff; color: #111218; color-scheme: light; }
+.fone__status svg { stroke: #111218; }
+.fone__status svg .cheio { fill: #111218; }
+.fone__topo { background: #f6f6f8; border-bottom-color: #dcdce2; }
+.fone__status { background: #f6f6f8; }
+.fone__topo > svg, .fone__barra svg { stroke: #1877e8; }
+.fone__topo div span { color: #6b6d7a; }
+.fone__chat { background: #fff; }
+.msg--bot { background: #e9e9ee; color: #111218; }
+.msg--lead { background: #1877e8; color: #fff; }
+.fone__barra span { border-color: #d4d4dc; color: #8a8c99; }
+.fone__home { background: #111218; }
+
+/* Moldura mais grossa e conversa no jeito do WhatsApp */
+.fone { padding: 5px; border-radius: 56px; }
+.fone__tela { border: 10px solid #05060c; border-radius: 52px; }
+.fone__status, .fone__topo, .fone__barra { background: #f0f2f5; }
+.fone__chat { background: radial-gradient(rgba(17, 18, 24, .07) 1px, transparent 1.6px) 0 0 / 16px 16px, #efeae2; }
+.msg { border-radius: 9px; box-shadow: 0 1px 1px rgba(17, 18, 24, .16); }
+.msg--bot { background: #fff; border-bottom-left-radius: 0; }
+.msg--lead { background: #d9fdd3; color: #111218; border-bottom-right-radius: 0; }
+.msg small { color: #667781; opacity: 1; }
+.msg--lead small::after { content: ' ✓✓'; color: #0b84d8; letter-spacing: -.25em; margin-right: .2em; }
+.fone__topo > svg, .fone__barra svg { stroke: #54656f; }
+.fone__avatar { background: #c9d0d6; color: #111b21; }
+.fone__barra { padding: .45rem .55rem .25rem; }
+.fone__barra span { background: #fff; border-color: transparent; }
+.fone__barra svg:last-child { width: 32px; height: 32px; padding: 7px; border-radius: 50%; background: #00a884; stroke: #fff; }
+.fone__home { background: #111218; }
