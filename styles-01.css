@@ -257,6 +257,13 @@ body::after { opacity: .25; }
 .comparar li { position: relative; padding: .5rem 0 .5rem 2.2rem; color: var(--apagado); }
 .comparar li::before { content: '[ ]'; position: absolute; left: 0; font: .85rem/1.9 var(--mono); }
 .comparar__eu { background: var(--painel); box-shadow: 0 0 60px rgba(139, 157, 255, .1); border-color: #3a3f6e !important; }
-.comparar__eu li::before { content: '[x]'; color: var(--destaque); }
+.comparar__eu li { padding-left: 3.4rem; }
+.comparar__eu li::before { content: none; }
+.icone {
+  position: absolute; left: 0; top: .55rem; width: 2.4rem; height: 2.4rem; padding: .5rem;
+  border: 1px solid var(--borda); border-radius: 10px; background: #080912;
+  fill: none; stroke: var(--destaque); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+}
+.comparar__eu li { min-height: 3.5rem; }
 .comparar__eu strong { color: var(--texto); }
 @media (max-width: 760px) { .comparar { grid-template-columns: 1fr; } }
