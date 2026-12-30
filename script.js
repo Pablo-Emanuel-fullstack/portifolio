@@ -249,7 +249,6 @@
   const cartoes = Array.from(hero.querySelectorAll('.cartao'));
   const telaLarga = window.matchMedia('(min-width: 1200px)');
   const semMovimento = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const PROFUNDIDADE = [0.28, 0.12, 0.36, 0.2, 0.44]; // quanto cada cartão fica para trás na rolagem
   const VOLTA = 90000; // milissegundos por volta completa
   const fios = cartoes.map(() => ['fio', 'luz'].map((classe) => {
     const fio = document.createElementNS('http://www.w3.org/2000/svg', 'path');
@@ -305,7 +304,6 @@
     const base = hero.getBoundingClientRect();
     const meio = { x: base.width / 2, y: base.height / 2 };
     const rx = Math.min(meio.x - 115, 540);
-    const rolou = semMovimento.matches ? 0 : Math.max(0, -base.top);
 
     montarTabela(rx, ry);
 
@@ -314,11 +312,11 @@
       if (telaLarga.matches) {
         const ponto = naCurva(volta + i / cartoes.length);
         const x = ponto.x;
-        const y = ponto.y + rolou * PROFUNDIDADE[i];
+        const y = ponto.y;
         cartao.style.transform = 'translate(' + x + 'px, ' + y + 'px)';
         fim = { x: meio.x + x, y: meio.y + y };
       } else {
-        cartao.style.transform = 'translateY(' + rolou * PROFUNDIDADE[i] * 0.3 + 'px)';
+        cartao.style.transform = '';
         const r = cartao.getBoundingClientRect();
         fim = { x: r.left - base.left + r.width / 2, y: r.top - base.top + r.height / 2 };
       }
