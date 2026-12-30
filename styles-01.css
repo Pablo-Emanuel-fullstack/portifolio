@@ -263,15 +263,13 @@ body::after { opacity: .25; }
 .comparar__eu strong { color: var(--texto); }
 @media (max-width: 760px) { .comparar { grid-template-columns: 1fr; } }
 
-/* Como funciona: cartões que entram e empilham conforme a rolagem */
-.passos { list-style: none; margin-top: 2rem; }
+/* Como funciona: três cartões, cada um com quatro passos presos à rolagem */
+.passos { list-style: none; margin-top: 1.5rem; display: grid; }
 .passos li {
-  position: sticky; top: 5rem; min-height: 22rem; margin-bottom: 30vh; padding: 1.75rem;
+  grid-area: 1 / 1; min-width: 0; padding: 1.75rem; margin-bottom: 1rem;
   background: var(--painel); border: 1px solid var(--borda); border-radius: 18px;
   box-shadow: 0 -18px 40px rgba(0, 0, 0, .55);
 }
-.passos li:nth-child(2) { top: 6.25rem; }
-.passos li:nth-child(3) { top: 7.5rem; margin-bottom: 0; }
 .passos__numero { font: .85rem var(--mono); color: var(--destaque); }
 .passos h3 { font: 400 1.6rem var(--titulo); margin: .25rem 0 .5rem; }
 .passos p { color: var(--apagado); max-width: 52ch; }
@@ -282,51 +280,62 @@ body::after { opacity: .25; }
 .barra:nth-child(2) { width: 80%; }
 .barra:nth-child(3) { width: 60%; }
 .barra:nth-child(4) { width: 40%; }
-.lupa { position: absolute; top: 0; left: 0; transition: translate .5s ease-in-out, opacity .3s; width: 34px; height: 34px; border: 3px solid var(--destaque); border-radius: 50%; }
+.barra.feito { border-color: var(--destaque); }
+.barra--vazando.feito { border-color: #ff8fa3; color: #ff8fa3; }
+.lupa { position: absolute; top: 0; left: 0; width: 34px; height: 34px; border: 3px solid var(--destaque); border-radius: 50%; transition: translate .5s ease-in-out, opacity .3s; }
 .lupa::after { content: ''; position: absolute; width: 3px; height: 14px; background: var(--destaque); right: -2px; bottom: -11px; rotate: -45deg; }
 
-.cena--implantacao { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; padding-top: 1.5rem; }
-.no { position: relative; display: grid; place-items: center; min-height: 3.5rem; padding: .25rem; text-align: center; overflow-wrap: anywhere; border: 1px solid var(--destaque); border-radius: 10px; }
-.no + .no::before { content: ''; position: absolute; right: 100%; top: 50%; width: 1.25rem; height: 2px; background: var(--destaque); }
-
-.cena--otimizacao { display: grid; gap: .75rem; }
-.campanha { display: grid; grid-template-columns: 6.5rem 1fr 11rem; align-items: center; gap: .75rem; }
-.campanha i { height: 10px; border-radius: 99px; background: var(--apagado); width: 45%; transition: width 1.2s .5s, opacity .6s .5s; }
-.campanha b { font-weight: 400; color: var(--apagado); }
-.visto .campanha i { width: 18%; opacity: .35; }
-.visto .campanha--vendeu i { width: 100%; opacity: 1; background: linear-gradient(90deg, #6ea8ff, #b48cff); }
-.campanha--vendeu b { color: var(--texto); }
-
-/* Entrada: só esconde quando o script está ativo para mostrar depois */
-.animar .passos li { opacity: 0; translate: 0 48px; scale: .96; transition: opacity .5s, translate .6s cubic-bezier(.3, 1.3, .5, 1), scale .6s; }
-.animar .passos li.visto { opacity: 1; translate: 0 0; scale: 1; }
-
-@media (max-width: 600px) {
-  .passos li { padding: 1.25rem; }
-  .cena--implantacao { grid-template-columns: 1fr; gap: 1rem; padding-top: .5rem; }
-  .no { min-height: 2.4rem; }
-  .no + .no::before { right: 50%; top: auto; bottom: 100%; width: 2px !important; height: 1rem; }
-  .campanha { grid-template-columns: 1fr; gap: .25rem; }
-}
-
-/* Diagnóstico: cada trecho de rolagem acende um passo e leva a lupa até ele */
-.barra.acesa { border-color: var(--destaque); }
-.barra--vazando.acesa { border-color: #ff8fa3; color: #ff8fa3; }
-.animar .barra:not(.acesa) { opacity: .2; }
-.animar .passos li:nth-child(-n+2) { margin-bottom: 90vh; }
-
-/* Implantação: cada item ganha o check e passa a cintilar */
-.no { transition: opacity .3s, background-color .3s; }
-.animar .no:not(.feito) { opacity: .25; border-color: var(--borda); }
-.no.feito {
-  color: #fff; border-color: #b48cff;
-  background: linear-gradient(110deg, rgba(110, 168, 255, .16) 35%, rgba(180, 140, 255, .6) 50%, rgba(110, 168, 255, .16) 65%) 0 0 / 250% 100%;
-  animation: cintilar 2.2s linear infinite, confirmar .5s ease-out;
-}
+.cena--implantacao { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; padding-top: 1rem; }
+.no { position: relative; display: grid; place-items: center; min-height: 3.5rem; padding: .25rem; text-align: center; overflow-wrap: anywhere; border: 1px solid var(--borda); border-radius: 10px; transition: opacity .3s, border-color .3s, background-color .3s; }
+.no + .no::before { content: ''; position: absolute; right: 100%; top: 50%; width: 1.25rem; height: 2px; background: var(--borda); }
+.no.feito { border-color: rgba(180, 140, 255, .55); background: rgba(139, 157, 255, .12); box-shadow: 0 0 22px 2px rgba(160, 140, 255, .28); animation: estourar .7s ease-out; }
+.no.feito::before { background: var(--destaque); }
 .no.feito::after {
   content: '✓'; position: absolute; top: -.7rem; right: -.5rem; width: 1.4rem; height: 1.4rem;
   border-radius: 50%; background: linear-gradient(135deg, #6ea8ff, #b48cff); color: #05060a; font: 700 .85rem/1.4rem var(--mono);
 }
-@keyframes cintilar { from { background-position: 150% 0; } to { background-position: -100% 0; } }
-@keyframes confirmar { 0% { box-shadow: 0 0 0 0 rgba(180, 140, 255, .8); } 100% { box-shadow: 0 0 0 14px rgba(180, 140, 255, 0); } }
-@media (prefers-reduced-motion: reduce) { .no.feito { animation: none; } }
+@keyframes estourar {
+  0% { box-shadow: 0 0 0 0 rgba(180, 140, 255, .65); scale: 1; }
+  35% { scale: 1.06; }
+  100% { box-shadow: 0 0 34px 18px rgba(180, 140, 255, 0); scale: 1; }
+}
+
+.cena--otimizacao { display: grid; gap: .75rem; }
+.anuncio { display: grid; grid-template-columns: 6rem 1fr 13rem; grid-template-areas: 'nome barra estado'; align-items: center; gap: .3rem .75rem; transition: opacity .3s; }
+.anuncio span { grid-area: nome; }
+.anuncio b { grid-area: estado; font-weight: 400; color: var(--apagado); }
+.anuncio i { grid-area: barra; height: 10px; border-radius: 99px; background: var(--destaque); width: 0; transition: width .8s; }
+.anuncio--criado.feito i { width: 30%; }
+.anuncio--parado.feito i { width: 14%; background: var(--apagado); opacity: .35; }
+.anuncio--parado.feito span { text-decoration: line-through; color: var(--apagado); }
+.anuncio--analise.feito i { width: 55%; animation: pensar 1.4s ease-in-out infinite alternate; }
+.anuncio--campeao.feito i { width: 100%; background: linear-gradient(90deg, #6ea8ff, #b48cff); box-shadow: 0 0 16px rgba(160, 140, 255, .55); }
+.anuncio--campeao b { color: var(--texto); }
+@keyframes pensar { to { opacity: .35; } }
+
+/* Preso na tela: só quando o script confirma que o cartão cabe */
+.animar .trilha { height: calc(100vh + 15 * 22vh); }
+.animar .palco { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-top: 3.5rem; }
+.animar .palco h2 { margin-top: 0; }
+.animar .passos li { opacity: 0; translate: 0 45vh; transition: opacity .45s, translate .6s cubic-bezier(.25, 1, .4, 1); }
+.animar .passos li.visto { opacity: 1; translate: 0 0; }
+.animar .passos li.visto:nth-child(2) { translate: 0 8px; }
+.animar .passos li.visto:nth-child(3) { translate: 0 16px; }
+.animar .barra:not(.feito), .animar .no:not(.feito), .animar .anuncio:not(.feito) { opacity: .2; }
+
+@media (max-width: 600px) {
+  .passos li { padding: 1.1rem; }
+  .passos h3 { font-size: 1.35rem; }
+  .passos p { font-size: .92rem; line-height: 1.5; }
+  .cena { margin-top: 1rem; }
+  .cena--implantacao { grid-template-columns: 1fr 1fr; gap: 1.1rem .9rem; padding-top: .5rem; }
+  .no { min-height: 3rem; }
+  .no + .no::before { content: none; }
+  .anuncio { grid-template-columns: auto 1fr; grid-template-areas: 'nome estado' 'barra barra'; }
+  .anuncio b { text-align: right; font-size: .72rem; }
+}
+@media (max-height: 700px) {
+  .animar .palco h2 { font-size: 1.5rem; }
+  .animar .passos { margin-top: .75rem; }
+}
+@media (prefers-reduced-motion: reduce) { .no.feito, .anuncio i { animation: none !important; } }

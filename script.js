@@ -243,51 +243,50 @@
     mover();
   })();
 
-  // Como funciona: cada cartão aparece quando a rolagem chega nele.
+  // Como funciona: a tela fica presa e a rolagem avança um passo por vez.
+  // Cada cartão usa 5 trechos (4 passos e uma pausa) antes de o próximo entrar.
   (function passos() {
-    const cartoesPassos = document.querySelectorAll('.passos li');
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      cartoesPassos.forEach((item) => item.classList.add('visto'));
-      document.querySelectorAll('.passos .barra').forEach((barra) => barra.classList.add('acesa'));
-      document.querySelectorAll('.passos .no').forEach((no) => no.classList.add('feito'));
-      document.querySelector('.passos .lupa').hidden = true;
-      return;
-    }
-    document.body.classList.add('animar');
-    const olho = new IntersectionObserver((itens) => itens.forEach((item) => {
-      if (!item.isIntersecting) return;
-      item.target.classList.add('visto');
-      olho.unobserve(item.target);
-    }), { rootMargin: '0px 0px -20% 0px' });
-    cartoesPassos.forEach((item) => olho.observe(item));
-
-    const trilha = document.querySelector('.passos');
-    const barras = [...trilha.querySelectorAll('.barra')];
-    const nos = [...trilha.querySelectorAll('.no')];
+    const trilha = document.querySelector('.como .trilha');
+    const palco = trilha.querySelector('.palco');
+    const cartoesPassos = [...trilha.querySelectorAll('.passos li')];
+    const itens = cartoesPassos.map((li) => [...li.querySelectorAll('.barra, .no, .anuncio')]);
     const lupa = trilha.querySelector('.lupa');
-    const INICIOS = [0.03, 0.25, 0.47, 0.69]; // fração da rolagem com o cartão parado
-    // Quantos passos do cartão já foram alcançados pela rolagem.
-    function passoDo(indice) {
-      const estilo = getComputedStyle(cartoesPassos[indice]);
-      let topo = trilha.getBoundingClientRect().top;
-      for (let i = 0; i < indice; i++) {
-        topo += cartoesPassos[i].offsetHeight + parseFloat(getComputedStyle(cartoesPassos[i]).marginBottom);
-      }
-      const avanco = (parseFloat(estilo.top) - topo) / parseFloat(estilo.marginBottom);
-      return INICIOS.filter((inicio) => avanco >= inicio).length;
-    }
-    function diagnosticar() {
-      const passo = passoDo(0);
-      barras.forEach((barra, i) => barra.classList.toggle('acesa', i < passo));
-      const alvo = barras[Math.max(0, passo - 1)];
-      lupa.style.opacity = passo ? 1 : 0;
+    const reduzido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let preso = false;
+
+    function atualizar() {
+      const caixa = trilha.getBoundingClientRect();
+      const trecho = (trilha.offsetHeight - palco.offsetHeight) / 15;
+      const avanco = preso ? -caixa.top / trecho : Infinity;
+      cartoesPassos.forEach((li, i) => {
+        const inicio = i * 5;
+        // o primeiro aparece quando a seção chega; os outros, quando o anterior termina
+        li.classList.toggle('visto', i === 0 ? caixa.top < window.innerHeight * 0.6 : avanco >= inicio);
+        const passo = Math.floor(avanco - inicio - (i === 0 ? 0 : 0.5)) + 1;
+        itens[i].forEach((item, k) => item.classList.toggle('feito', k < passo));
+      });
+      const barras = itens[0];
+      const feitas = barras.filter((barra) => barra.classList.contains('feito')).length;
+      // a lupa para onde o contato se perde ("Ficou sem resposta")
+      const alvo = barras[Math.max(0, Math.min(feitas, 3) - 1)];
+      lupa.style.opacity = feitas ? 1 : 0;
       lupa.style.translate = Math.max(2, alvo.offsetLeft - 44) + 'px ' + (alvo.offsetTop + alvo.offsetHeight / 2 - 17) + 'px';
-      const feitos = passoDo(1);
-      nos.forEach((no, i) => no.classList.toggle('feito', i < feitos));
     }
-    window.addEventListener('scroll', diagnosticar, { passive: true });
-    window.addEventListener('resize', diagnosticar);
-    diagnosticar();
+
+    // Em telas baixas demais o cartão não cabe: a lista fica solta e completa.
+    function ajustar() {
+      document.body.classList.toggle('animar', !reduzido);
+      const maior = Math.max(...cartoesPassos.map((li) => li.offsetHeight));
+      const titulo = palco.querySelector('h2').offsetHeight;
+      preso = !reduzido && maior + titulo + 90 <= window.innerHeight;
+      document.body.classList.toggle('animar', preso);
+      atualizar();
+    }
+
+    window.addEventListener('scroll', atualizar, { passive: true });
+    window.addEventListener('resize', ajustar);
+    document.fonts.ready.then(ajustar);
+    ajustar();
   })();
 
   // Órbita, parallax e cordões. Na tela larga os cartões giram em volta da copy.
