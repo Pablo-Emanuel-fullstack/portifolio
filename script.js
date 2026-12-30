@@ -253,24 +253,57 @@
     const lupa = trilha.querySelector('.lupa');
     const reduzido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let preso = false;
+    const alvos = itens.map(() => 0); // passos que a rolagem pede
+    const feitos = itens.map(() => 0); // passos já desenhados
+    let fila = 0;
+
+    function moverLupa() {
+      // a lupa para onde o contato se perde ("Ficou sem resposta")
+      const alvo = itens[0][Math.max(0, Math.min(feitos[0], 3) - 1)];
+      lupa.style.opacity = feitos[0] ? 1 : 0;
+      lupa.style.translate = Math.max(2, alvo.offsetLeft - 44) + 'px ' + (alvo.offsetTop + alvo.offsetHeight / 2 - 17) + 'px';
+    }
+
+    // Rolando rápido, os passos entram um atrás do outro; voltando, saem na hora.
+    function avancar() {
+      fila = 0;
+      let falta = false;
+      itens.forEach((lista, i) => {
+        feitos[i] = preso ? Math.min(alvos[i], feitos[i] + 1) : alvos[i];
+        lista.forEach((item, k) => {
+          const feito = k < feitos[i];
+          // o estouro da implantação acontece só na primeira vez
+          if (feito && preso && !item.dataset.visto) { item.dataset.visto = '1'; item.classList.add('novo'); }
+          item.classList.toggle('feito', feito);
+        });
+        falta = falta || feitos[i] < alvos[i];
+      });
+      moverLupa();
+      if (falta) fila = setTimeout(avancar, 180);
+    }
 
     function atualizar() {
       const caixa = trilha.getBoundingClientRect();
-      const trecho = (trilha.offsetHeight - palco.offsetHeight) / 15;
-      const avanco = preso ? -caixa.top / trecho : Infinity;
+      // altura de cada trecho por cartão, na mesma proporção do CSS
+      const PESOS = [14.7, 11, 22];
+      const vh = (trilha.offsetHeight - palco.offsetHeight) / (5 * PESOS[0] + 5 * PESOS[1] + 4 * PESOS[2]);
+      let resto = preso ? -caixa.top : Infinity;
+      let avanco = 0; // em trechos: 0 a 14
+      PESOS.forEach((peso, i) => {
+        const trechos = i < 2 ? 5 : 4;
+        const parte = Math.max(0, Math.min(trechos, resto / (peso * vh)));
+        avanco += parte;
+        resto -= trechos * peso * vh;
+      });
+      if (!preso) avanco = Infinity;
       cartoesPassos.forEach((li, i) => {
         const inicio = i * 5;
         // o primeiro aparece quando a seção chega; os outros, quando o anterior termina
         li.classList.toggle('visto', i === 0 ? caixa.top < window.innerHeight * 0.6 : avanco >= inicio);
         const passo = Math.floor(avanco - inicio - (i === 0 ? 0 : 0.5)) + 1;
-        itens[i].forEach((item, k) => item.classList.toggle('feito', k < passo));
+        alvos[i] = Math.max(0, Math.min(itens[i].length, passo));
       });
-      const barras = itens[0];
-      const feitas = barras.filter((barra) => barra.classList.contains('feito')).length;
-      // a lupa para onde o contato se perde ("Ficou sem resposta")
-      const alvo = barras[Math.max(0, Math.min(feitas, 3) - 1)];
-      lupa.style.opacity = feitas ? 1 : 0;
-      lupa.style.translate = Math.max(2, alvo.offsetLeft - 44) + 'px ' + (alvo.offsetTop + alvo.offsetHeight / 2 - 17) + 'px';
+      if (!fila) avancar();
     }
 
     // Em telas baixas demais o cartão não cabe: a lista fica solta e completa.
@@ -284,7 +317,13 @@
     }
 
     window.addEventListener('scroll', atualizar, { passive: true });
-    window.addEventListener('resize', ajustar);
+    // A barra do navegador no celular muda a altura durante a rolagem: não refaz por isso.
+    let medida = [window.innerWidth, window.innerHeight];
+    window.addEventListener('resize', () => {
+      if (window.innerWidth === medida[0] && Math.abs(window.innerHeight - medida[1]) < 150) return;
+      medida = [window.innerWidth, window.innerHeight];
+      ajustar();
+    });
     document.fonts.ready.then(ajustar);
     ajustar();
   })();
