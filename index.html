@@ -94,6 +94,10 @@
 
       <div id="painel" class="painel" hidden>
         <p class="painel__frase js-frase" aria-live="polite"></p>
+        <figure class="globo">
+          <canvas class="js-globo" role="img" aria-label="Globo mostrando a sua região aproximada"></canvas>
+          <figcaption class="js-globo-legenda" aria-live="polite">Procurando a sua região…</figcaption>
+        </figure>
         <dl>
           <div><dt>Veio de</dt><dd class="js-origem"></dd></div>
           <div><dt>Região aproximada</dt><dd class="js-regiao">Procurando…</dd></div>
@@ -142,6 +146,8 @@
 
   <a class="botao botao--claro flutuante js-whats" data-cta="flutuante" href="https://wa.me/553791317192" target="_blank" rel="noopener noreferrer">Chamar no WhatsApp</a>
 
+  <script src="terra.js"></script>
+  <script src="globo.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

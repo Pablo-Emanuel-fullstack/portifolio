@@ -2,6 +2,7 @@
   'use strict';
 
   const NUMERO = '553791317192';
+  const MARGEM_KM = 50;
   const $ = (seletor) => document.querySelector(seletor);
   const texto = (seletor, valor) => { $(seletor).textContent = valor; };
 
@@ -109,7 +110,12 @@
       regiao = [dados.city, dados.region].filter(Boolean).join(', ');
       texto('.js-regiao', regiao || 'Não deu para estimar pelo seu IP');
       frase();
+      const achou = window.peGlobo.apontar(parseFloat(dados.latitude), parseFloat(dados.longitude), MARGEM_KM);
+      texto('.js-globo-legenda', achou
+        ? 'Região aproximada pelo seu IP, com um círculo de ' + MARGEM_KM + ' km. O erro pode ser maior, principalmente no 4G.'
+        : 'Não deu para marcar a sua região no mapa.');
     } catch (e) {
+      texto('.js-globo-legenda', 'Não deu para marcar a sua região no mapa.');
       texto('.js-regiao', 'Não deu para consultar agora');
     }
   }
@@ -128,6 +134,7 @@
     medirTempo();
     setInterval(medirTempo, 1000);
     window.addEventListener('scroll', medirRolagem, { passive: true });
+    window.peGlobo.iniciar($('.js-globo'));
     buscarRegiao();
   });
   // A rolagem conta desde a chegada, mesmo antes de abrir o painel.
@@ -140,8 +147,12 @@
     }
     texto('.js-gps-texto', 'Esperando sua permissão…');
     navigator.geolocation.getCurrentPosition(
-      ({ coords }) => texto('.js-gps-texto', 'Latitude ' + coords.latitude.toFixed(5) +
-        ', longitude ' + coords.longitude.toFixed(5) + ' (margem de ' + Math.round(coords.accuracy) + ' m).'),
+      ({ coords }) => {
+        texto('.js-gps-texto', 'Latitude ' + coords.latitude.toFixed(5) +
+          ', longitude ' + coords.longitude.toFixed(5) + ' (margem de ' + Math.round(coords.accuracy) + ' m).');
+        window.peGlobo.apontar(coords.latitude, coords.longitude, coords.accuracy / 1000);
+        texto('.js-globo-legenda', 'Agora pelo GPS do seu aparelho, com a permissão que você deu.');
+      },
       () => texto('.js-gps-texto', 'Sem permissão, fico só com a região aproximada.'),
       { enableHighAccuracy: true, timeout: 10000 }
     );

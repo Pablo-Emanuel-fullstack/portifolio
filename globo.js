@@ -1,0 +1,130 @@
+// Globo pontilhado em canvas: gira até o local estimado e mostra a margem em volta.
+(function () {
+  'use strict';
+
+  const RAD = Math.PI / 180;
+  const RAIO_TERRA = 6371; // km
+  const ZOOM = 10;
+  const DURACAO = 2800;
+  const parado = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  let canvas, ctx, lado, visivel = true;
+  let centro = { lat: -10, lon: -40 };
+  let zoom = 1;
+  let alvo = null;    // { lat, lon, km }
+  let viagem = null;  // animação em andamento até o alvo
+
+  function projetar(lon, lat, raio) {
+    const f = lat * RAD, f0 = centro.lat * RAD, l = (lon - centro.lon) * RAD;
+    if (Math.sin(f0) * Math.sin(f) + Math.cos(f0) * Math.cos(f) * Math.cos(l) <= 0) return null;
+    return [
+      lado / 2 + raio * Math.cos(f) * Math.sin(l),
+      lado / 2 - raio * (Math.cos(f0) * Math.sin(f) - Math.sin(f0) * Math.cos(f) * Math.cos(l))
+    ];
+  }
+
+  function desenhar(agora) {
+    const raio = lado * 0.46 * zoom;
+    const { pontos, linhas } = window.PE_TERRA;
+    ctx.clearRect(0, 0, lado, lado);
+
+    ctx.beginPath();
+    ctx.arc(lado / 2, lado / 2, raio, 0, 2 * Math.PI);
+    ctx.fillStyle = '#0f0e0d';
+    ctx.fill();
+    ctx.strokeStyle = '#4a433b';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.fillStyle = '#8a8178';
+    const tam = Math.min(3, 1.5 * Math.sqrt(zoom));
+    for (let i = 0; i < pontos.length; i += 2) {
+      const p = projetar(pontos[i], pontos[i + 1], raio);
+      if (p) ctx.fillRect(p[0] - tam / 2, p[1] - tam / 2, tam, tam);
+    }
+
+    ctx.strokeStyle = 'rgba(183, 156, 126, .75)';
+    ctx.beginPath();
+    for (const linha of linhas) {
+      let solto = true;
+      for (let i = 0; i < linha.length; i += 2) {
+        const p = projetar(linha[i], linha[i + 1], raio);
+        if (!p) { solto = true; continue; }
+        if (solto) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+        solto = false;
+      }
+    }
+    ctx.stroke();
+
+    const p = alvo && projetar(alvo.lon, alvo.lat, raio);
+    if (!p) return;
+    const margem = Math.max(6, raio * alvo.km / RAIO_TERRA);
+    ctx.beginPath();
+    ctx.arc(p[0], p[1], margem, 0, 2 * Math.PI);
+    ctx.fillStyle = 'rgba(74, 222, 128, .18)';
+    ctx.fill();
+    ctx.strokeStyle = '#4ade80';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    if (!parado.matches && !viagem) {
+      const pulso = (agora % 1800) / 1800;
+      ctx.beginPath();
+      ctx.arc(p[0], p[1], margem * (1 + pulso), 0, 2 * Math.PI);
+      ctx.strokeStyle = 'rgba(74, 222, 128, ' + (1 - pulso) * 0.6 + ')';
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.arc(p[0], p[1], 4, 0, 2 * Math.PI);
+    ctx.fillStyle = '#fff';
+    ctx.fill();
+  }
+
+  let antes = 0;
+  function quadro(agora) {
+    const passo = antes ? Math.min(agora - antes, 50) : 0;
+    antes = agora;
+    if (viagem) {
+      const t = parado.matches ? 1 : Math.min(1, (agora - (viagem.inicio ||= agora)) / DURACAO);
+      const suave = (v) => v < 0.5 ? 4 * v ** 3 : 1 - (-2 * v + 2) ** 3 / 2;
+      // Primeiro gira, depois aproxima.
+      const giro = suave(Math.min(1, t / 0.65));
+      const perto = suave(Math.max(0, (t - 0.45) / 0.55));
+      centro = { lat: viagem.lat + viagem.dLat * giro, lon: viagem.lon + viagem.dLon * giro };
+      zoom = viagem.zoom + (ZOOM - viagem.zoom) * perto;
+      if (t === 1) viagem = null;
+    } else if (!alvo && !parado.matches) {
+      centro.lon += passo * 0.012;
+    }
+    if (visivel) desenhar(agora);
+    requestAnimationFrame(quadro);
+  }
+
+  function medir() {
+    lado = canvas.clientWidth;
+    const densidade = window.devicePixelRatio || 1;
+    canvas.width = canvas.height = lado * densidade;
+    ctx.setTransform(densidade, 0, 0, densidade, 0, 0);
+  }
+
+  window.peGlobo = {
+    iniciar(elemento) {
+      canvas = elemento;
+      ctx = canvas.getContext('2d');
+      if (!ctx || !window.PE_TERRA) return;
+      medir();
+      new ResizeObserver(medir).observe(canvas);
+      new IntersectionObserver(([item]) => { visivel = item.isIntersecting; }).observe(canvas);
+      requestAnimationFrame(quadro);
+    },
+    apontar(lat, lon, km) {
+      if (!Number.isFinite(lat) || !Number.isFinite(lon)) return false;
+      alvo = { lat, lon, km };
+      viagem = {
+        lat: centro.lat, lon: centro.lon, zoom,
+        dLat: lat - centro.lat,
+        dLon: ((lon - centro.lon) % 360 + 540) % 360 - 180 // caminho mais curto
+      };
+      return true;
+    }
+  };
+})();

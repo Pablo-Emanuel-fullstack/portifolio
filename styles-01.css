@@ -118,6 +118,9 @@ h2 { font-size: clamp(1.8rem, 4.5vw, 2.75rem); margin-bottom: 1rem; }
   border-radius: 20px; padding: clamp(1.25rem, 4vw, 2rem); text-align: left;
 }
 .painel__frase { font: italic 500 1.35rem/1.4 var(--serifa); margin-bottom: 1.5rem; }
+.globo { max-width: 420px; margin: 0 auto 1.5rem; text-align: center; }
+.globo canvas { display: block; width: 100%; aspect-ratio: 1; border-radius: 16px; }
+.globo figcaption { color: var(--apagado); font-size: .8rem; margin-top: .5rem; }
 .painel dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); column-gap: 2rem; }
 .painel dl div { border-top: 1px solid var(--borda); padding: .75rem 0; }
 .painel dt { color: var(--apagado); font-size: .8rem; }
