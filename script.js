@@ -299,7 +299,8 @@
       // altura de cada trecho por cartão, na mesma proporção do CSS
       const PESOS = [14.7, 11, 22];
       const vh = (trilha.offsetHeight - palco.offsetHeight) / (5 * PESOS[0] + 5 * PESOS[1] + 4 * PESOS[2]);
-      let resto = preso ? -caixa.top : Infinity;
+      const parada = preso ? parseFloat(getComputedStyle(palco).top) : 0;
+      let resto = preso ? parada - caixa.top : Infinity;
       let avanco = 0; // em trechos: 0 a 14
       PESOS.forEach((peso, i) => {
         const trechos = i < 2 ? 5 : 4;
@@ -310,8 +311,8 @@
       if (!preso) avanco = Infinity;
       cartoesPassos.forEach((li, i) => {
         const inicio = i * 5;
-        // o primeiro aparece quando a seção chega; os outros, quando o anterior termina
-        li.classList.toggle('visto', i === 0 ? caixa.top < window.innerHeight * 0.6 : avanco >= inicio);
+        // o primeiro já está no lugar; os outros entram quando o anterior termina
+        li.classList.toggle('visto', i === 0 || avanco >= inicio);
         const passo = Math.floor(avanco - inicio - (i === 0 ? 0 : 0.5)) + 1;
         alvos[i] = Math.max(0, Math.min(itens[i].length, passo));
       });
@@ -326,6 +327,8 @@
       const titulo = palco.querySelector('h2').offsetHeight;
       preso = !reduzido && maior + titulo + 90 <= window.innerHeight;
       document.body.classList.toggle('animar', preso);
+      // para no meio da tela, sem passar por baixo do menu
+      palco.style.top = preso ? Math.max(76, (window.innerHeight - palco.offsetHeight) / 2 + 28) + 'px' : '';
       atualizar();
     }
 
