@@ -248,6 +248,9 @@
     const cartoesPassos = document.querySelectorAll('.passos li');
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       cartoesPassos.forEach((item) => item.classList.add('visto'));
+      document.querySelectorAll('.passos .barra').forEach((barra) => barra.classList.add('acesa'));
+      document.querySelectorAll('.passos .no').forEach((no) => no.classList.add('feito'));
+      document.querySelector('.passos .lupa').hidden = true;
       return;
     }
     document.body.classList.add('animar');
@@ -257,6 +260,34 @@
       olho.unobserve(item.target);
     }), { rootMargin: '0px 0px -20% 0px' });
     cartoesPassos.forEach((item) => olho.observe(item));
+
+    const trilha = document.querySelector('.passos');
+    const barras = [...trilha.querySelectorAll('.barra')];
+    const nos = [...trilha.querySelectorAll('.no')];
+    const lupa = trilha.querySelector('.lupa');
+    const INICIOS = [0.03, 0.25, 0.47, 0.69]; // fração da rolagem com o cartão parado
+    // Quantos passos do cartão já foram alcançados pela rolagem.
+    function passoDo(indice) {
+      const estilo = getComputedStyle(cartoesPassos[indice]);
+      let topo = trilha.getBoundingClientRect().top;
+      for (let i = 0; i < indice; i++) {
+        topo += cartoesPassos[i].offsetHeight + parseFloat(getComputedStyle(cartoesPassos[i]).marginBottom);
+      }
+      const avanco = (parseFloat(estilo.top) - topo) / parseFloat(estilo.marginBottom);
+      return INICIOS.filter((inicio) => avanco >= inicio).length;
+    }
+    function diagnosticar() {
+      const passo = passoDo(0);
+      barras.forEach((barra, i) => barra.classList.toggle('acesa', i < passo));
+      const alvo = barras[Math.max(0, passo - 1)];
+      lupa.style.opacity = passo ? 1 : 0;
+      lupa.style.translate = Math.max(2, alvo.offsetLeft - 44) + 'px ' + (alvo.offsetTop + alvo.offsetHeight / 2 - 17) + 'px';
+      const feitos = passoDo(1);
+      nos.forEach((no, i) => no.classList.toggle('feito', i < feitos));
+    }
+    window.addEventListener('scroll', diagnosticar, { passive: true });
+    window.addEventListener('resize', diagnosticar);
+    diagnosticar();
   })();
 
   // Órbita, parallax e cordões. Na tela larga os cartões giram em volta da copy.
