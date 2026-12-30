@@ -243,6 +243,22 @@
     mover();
   })();
 
+  // Como funciona: cada cartão aparece quando a rolagem chega nele.
+  (function passos() {
+    const cartoesPassos = document.querySelectorAll('.passos li');
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      cartoesPassos.forEach((item) => item.classList.add('visto'));
+      return;
+    }
+    document.body.classList.add('animar');
+    const olho = new IntersectionObserver((itens) => itens.forEach((item) => {
+      if (!item.isIntersecting) return;
+      item.target.classList.add('visto');
+      olho.unobserve(item.target);
+    }), { rootMargin: '0px 0px -20% 0px' });
+    cartoesPassos.forEach((item) => olho.observe(item));
+  })();
+
   // Órbita, parallax e cordões. Na tela larga os cartões giram em volta da copy.
   const hero = $('.hero');
   const svg = $('.cordoes');

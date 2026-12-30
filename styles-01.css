@@ -135,11 +135,6 @@ h2 { font-size: clamp(1.8rem, 4.5vw, 2.75rem); margin-bottom: 1rem; }
 .painel__apoio { color: var(--apagado); margin-bottom: 1.25rem; }
 .painel dd a { font-weight: 400; font-size: .85rem; color: var(--destaque); white-space: nowrap; }
 body:not(.viu-demo) .so-depois { visibility: hidden; }
-.passos { padding-left: 1.25rem; }
-.passos li { border-top: 1px solid var(--borda); padding: 1.25rem 0; }
-.passos li::marker { color: var(--destaque); font-family: var(--titulo); font-size: 1.35rem; }
-.passos h3 { font: 400 1.35rem var(--titulo); }
-.passos p { color: var(--apagado); }
 .sobre p { color: var(--apagado); max-width: 62ch; margin-top: 1rem; }
 .final h2 { margin-bottom: 1.75rem; }
 
@@ -267,3 +262,60 @@ body::after { opacity: .25; }
 .comparar__eu li { min-height: 3.5rem; }
 .comparar__eu strong { color: var(--texto); }
 @media (max-width: 760px) { .comparar { grid-template-columns: 1fr; } }
+
+/* Como funciona: cartões que entram e empilham conforme a rolagem */
+.passos { list-style: none; margin-top: 2rem; }
+.passos li {
+  position: sticky; top: 5rem; min-height: 22rem; margin-bottom: 30vh; padding: 1.75rem;
+  background: var(--painel); border: 1px solid var(--borda); border-radius: 18px;
+  box-shadow: 0 -18px 40px rgba(0, 0, 0, .55);
+}
+.passos li:nth-child(2) { top: 6.25rem; }
+.passos li:nth-child(3) { top: 7.5rem; margin-bottom: 0; }
+.passos__numero { font: .85rem var(--mono); color: var(--destaque); }
+.passos h3 { font: 400 1.6rem var(--titulo); margin: .25rem 0 .5rem; }
+.passos p { color: var(--apagado); max-width: 52ch; }
+.cena { position: relative; margin-top: 1.5rem; font: .8rem var(--mono); }
+
+.cena--diagnostico { display: grid; gap: .5rem; justify-items: center; }
+.barra { display: block; width: 100%; padding: .4rem; text-align: center; border: 1px solid var(--borda); border-radius: 8px; transition: border-color .4s 1.4s, color .4s 1.4s; }
+.barra:nth-child(2) { width: 80%; }
+.barra:nth-child(3) { width: 60%; }
+.barra:nth-child(4) { width: 40%; }
+.visto .barra--vazando { border-color: #ff8fa3; color: #ff8fa3; }
+.lupa { position: absolute; top: 0; left: 8%; width: 34px; height: 34px; border: 3px solid var(--destaque); border-radius: 50%; }
+.lupa::after { content: ''; position: absolute; width: 3px; height: 14px; background: var(--destaque); right: -2px; bottom: -11px; rotate: -45deg; }
+.visto .lupa { animation: procurar 1.6s ease-in-out forwards; }
+@keyframes procurar { 50% { translate: 120px 40px; } 100% { translate: 40px 74px; } }
+
+.cena--implantacao { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; padding-top: 1.5rem; }
+.no { position: relative; display: grid; place-items: center; min-height: 3.5rem; padding: .25rem; text-align: center; overflow-wrap: anywhere; border: 1px solid var(--destaque); border-radius: 10px; }
+.no + .no::before { content: ''; position: absolute; right: 100%; top: 50%; width: 1.25rem; height: 2px; background: var(--destaque); }
+
+.cena--otimizacao { display: grid; gap: .75rem; }
+.campanha { display: grid; grid-template-columns: 6.5rem 1fr 11rem; align-items: center; gap: .75rem; }
+.campanha i { height: 10px; border-radius: 99px; background: var(--apagado); width: 45%; transition: width 1.2s .5s, opacity .6s .5s; }
+.campanha b { font-weight: 400; color: var(--apagado); }
+.visto .campanha i { width: 18%; opacity: .35; }
+.visto .campanha--vendeu i { width: 100%; opacity: 1; background: linear-gradient(90deg, #6ea8ff, #b48cff); }
+.campanha--vendeu b { color: var(--texto); }
+
+/* Entrada: só esconde quando o script está ativo para mostrar depois */
+.animar .passos li { opacity: 0; translate: 0 48px; scale: .96; transition: opacity .5s, translate .6s cubic-bezier(.3, 1.3, .5, 1), scale .6s; }
+.animar .passos li.visto { opacity: 1; translate: 0 0; scale: 1; }
+.animar .no { opacity: 0; scale: .8; transition: opacity .35s, scale .35s; }
+.animar .no + .no::before { width: 0; transition: width .3s; }
+.animar .visto .no { opacity: 1; scale: 1; }
+.animar .visto .no + .no::before { width: 1.25rem; }
+.animar .visto .no:nth-child(1) { transition-delay: .3s; }
+.animar .visto .no:nth-child(2), .animar .visto .no:nth-child(2)::before { transition-delay: .7s; }
+.animar .visto .no:nth-child(3), .animar .visto .no:nth-child(3)::before { transition-delay: 1.1s; }
+.animar .visto .no:nth-child(4), .animar .visto .no:nth-child(4)::before { transition-delay: 1.5s; }
+
+@media (max-width: 600px) {
+  .passos li { padding: 1.25rem; }
+  .cena--implantacao { grid-template-columns: 1fr; gap: 1rem; padding-top: .5rem; }
+  .no { min-height: 2.4rem; }
+  .no + .no::before { right: 50%; top: auto; bottom: 100%; width: 2px !important; height: 1rem; }
+  .campanha { grid-template-columns: 1fr; gap: .25rem; }
+}
