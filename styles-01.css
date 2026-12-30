@@ -579,3 +579,12 @@ body::after { opacity: .25; }
   .presa .lp__foto { height: 100px; }
 }
 .lp__preco { white-space: nowrap; }
+
+/* Escolha do caminho da venda */
+.caminhos { text-align: center; }
+.caminhos p { margin-top: .6rem; color: var(--apagado); }
+.caminhos__botoes { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; max-width: 420px; margin: 1.25rem auto 0; }
+.caminhos button { display: grid; justify-items: center; gap: .5rem; padding: 1.1rem .5rem; font: inherit; font-weight: 600; color: var(--apagado); background: var(--painel); border: 1px solid var(--borda); border-radius: 16px; cursor: pointer; }
+.caminhos button[aria-pressed="true"] { color: var(--texto); border-color: var(--destaque); box-shadow: 0 0 24px rgba(139, 157, 255, .25); }
+.caminhos button:focus-visible { outline: 2px solid var(--vivo); outline-offset: 3px; }
+.caminhos svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }

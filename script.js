@@ -531,6 +531,20 @@
     ajustar();
   })();
 
+  // Comercial: mostra um caminho de venda por vez.
+  (function caminhos() {
+    const botoes = [...document.querySelectorAll('[data-caminho]')];
+    botoes.forEach((botao) => botao.addEventListener('click', () => {
+      botoes.forEach((b) => b.setAttribute('aria-pressed', String(b === botao)));
+      document.querySelectorAll('[data-painel]').forEach((painel) => {
+        painel.hidden = painel.dataset.painel !== botao.dataset.caminho;
+      });
+      // o caminho que apareceu precisa se medir de novo
+      window.dispatchEvent(new Event('aba'));
+      window.dispatchEvent(new Event('scroll'));
+    }));
+  })();
+
   // Órbita, parallax e cordões. Na tela larga os cartões giram em volta da copy.
   const hero = $('.hero');
   const svg = $('.cordoes');
