@@ -129,6 +129,14 @@ h2 { font-size: clamp(1.8rem, 4.5vw, 2.75rem); margin-bottom: 1rem; }
 .painel__gps p { color: var(--apagado); font-size: .85rem; flex: 1 1 220px; }
 .painel__fecho { font: 500 1.35rem var(--serifa); margin-bottom: 1rem; }
 
+.painel__apoio { color: var(--apagado); margin-bottom: 1.25rem; }
+.painel dd a { font-weight: 400; font-size: .85rem; color: var(--areia); white-space: nowrap; }
+body:not(.viu-demo) .so-depois { visibility: hidden; }
+.passos { padding-left: 1.25rem; }
+.passos li { border-top: 1px solid var(--borda); padding: 1.25rem 0; }
+.passos li::marker { color: var(--areia); font-family: var(--serifa); font-size: 1.35rem; }
+.passos h3 { font: 500 1.35rem var(--serifa); }
+.passos p { color: var(--apagado); }
 .servicos { list-style: none; }
 .servicos li { display: grid; grid-template-columns: 14rem 1fr; gap: 1rem; border-top: 1px solid var(--borda); padding: 1.25rem 0; }
 .servicos h3 { font: 500 1.35rem var(--serifa); color: var(--areia); }

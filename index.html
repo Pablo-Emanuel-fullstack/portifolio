@@ -21,7 +21,7 @@
       <a href="#servicos">O que eu faço</a>
       <a href="#sobre">Sobre</a>
     </nav>
-    <a class="botao botao--claro js-whats" data-cta="topo" href="https://wa.me/553791317192" target="_blank" rel="noopener noreferrer">Chamar no WhatsApp</a>
+    <a class="botao botao--claro js-whats so-depois" data-cta="topo" href="https://wa.me/553791317192" target="_blank" rel="noopener noreferrer">Chamar no WhatsApp</a>
   </header>
 
   <main>
@@ -38,8 +38,7 @@
         <h1>Tráfego que você consegue <em>rastrear</em>.</h1>
         <p class="hero__texto">Anúncio, funil e automação montados por um gestor de tráfego que também programa.</p>
         <div class="acoes">
-          <a class="botao botao--claro js-whats" data-cta="hero" href="https://wa.me/553791317192" target="_blank" rel="noopener noreferrer">Chamar no WhatsApp</a>
-          <a class="botao botao--linha" href="#demo">Ver o rastreamento</a>
+          <a class="botao botao--claro" href="#demo">Ver o que eu já sei sobre você</a>
         </div>
       </div>
 
@@ -87,20 +86,20 @@
     </section>
 
     <section id="demo" class="bloco demo">
-      <h2 class="js-saudacao">Opa, primeira vez por aqui?</h2>
-      <p class="bloco__texto js-saudacao-sub">Me manda sua primeira mensagem. Antes, veja o que uma página já consegue saber.</p>
+      <h2>O que eu descubro sobre um lead seu</h2>
+      <p class="bloco__texto">Basta a pessoa entrar no seu funil para eu saber o aparelho dela, de onde veio, a região aproximada e quantas vezes voltou. Veja com os seus próprios dados.</p>
 
       <button type="button" class="botao botao--areia js-revelar" aria-expanded="false" aria-controls="painel">Ver o que eu já sei sobre você</button>
 
       <div id="painel" class="painel" hidden>
         <p class="painel__frase js-frase" aria-live="polite"></p>
-        <figure class="globo">
+        <figure class="globo" id="globo">
           <canvas class="js-globo" role="img" aria-label="Globo mostrando a sua região aproximada"></canvas>
           <figcaption class="js-globo-legenda" aria-live="polite">Procurando a sua região…</figcaption>
         </figure>
         <dl>
           <div><dt>Veio de</dt><dd class="js-origem"></dd></div>
-          <div><dt>Região aproximada</dt><dd class="js-regiao">Procurando…</dd></div>
+          <div><dt>Região aproximada</dt><dd><span class="js-regiao">Procurando…</span> <a href="#globo">Ver no globo</a></dd></div>
           <div><dt>Aparelho</dt><dd class="js-aparelho"></dd></div>
           <div><dt>Visita número</dt><dd class="js-visita"></dd></div>
           <div><dt>Tempo na página</dt><dd class="js-tempo"></dd></div>
@@ -112,9 +111,16 @@
           <button type="button" class="botao botao--linha js-gps">Quer ver com precisão?</button>
           <p class="js-gps-texto" aria-live="polite">Seu navegador vai pedir permissão. A coordenada não é guardada.</p>
         </div>
-        <p class="painel__fecho">É assim que eu identifico um lead. Quer isso no seu negócio?</p>
+        <h3 class="painel__fecho js-saudacao"></h3>
+        <p class="painel__apoio js-saudacao-sub"></p>
         <a class="botao botao--claro js-whats" data-cta="demo" href="https://wa.me/553791317192" target="_blank" rel="noopener noreferrer">Chamar no WhatsApp</a>
       </div>
+    </section>
+
+    <section class="bloco sobre">
+      <h2>O que muda quando o gestor de tráfego programa</h2>
+      <p>Um gestor de tráfego coloca o seu anúncio na frente de quem pode comprar e cuida para o dinheiro render. Quem também programa vai além do painel de anúncios: instala o rastreamento, liga o formulário e o WhatsApp ao CRM e automatiza o retorno ao lead.</p>
+      <p>Na prática, você não precisa juntar três fornecedores para saber de onde veio uma venda.</p>
     </section>
 
     <section id="servicos" class="bloco">
@@ -125,6 +131,15 @@
         <li><h3>Automação</h3><p>Mensagens, avisos e relatórios que rodam sozinhos.</p></li>
         <li><h3>Rastreamento</h3><p>Você sabe de qual anúncio veio cada contato.</p></li>
       </ul>
+    </section>
+
+    <section class="bloco">
+      <h2>Como funciona</h2>
+      <ol class="passos">
+        <li><h3>Diagnóstico</h3><p>Olho o que você vende, para quem, e onde os contatos se perdem hoje.</p></li>
+        <li><h3>Implantação</h3><p>Monto o rastreamento, as campanhas, o funil e as automações.</p></li>
+        <li><h3>Otimização</h3><p>Acompanho os números e ajusto o que não está trazendo venda.</p></li>
+      </ol>
     </section>
 
     <section id="sobre" class="bloco sobre">
@@ -144,7 +159,7 @@
     <p>Pablo Emanuel, Nova Serrana (MG). <a href="mailto:pe72684@gmail.com">Enviar e-mail</a></p>
   </footer>
 
-  <a class="botao botao--claro flutuante js-whats" data-cta="flutuante" href="https://wa.me/553791317192" target="_blank" rel="noopener noreferrer">Chamar no WhatsApp</a>
+  <a class="botao botao--claro flutuante js-whats so-depois" data-cta="flutuante" href="https://wa.me/553791317192" target="_blank" rel="noopener noreferrer">Chamar no WhatsApp</a>
 
   <script src="terra.js"></script>
   <script src="globo.js"></script>

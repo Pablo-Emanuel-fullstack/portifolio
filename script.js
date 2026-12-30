@@ -57,19 +57,24 @@
   const codigo = origem.slice(0, 2).toUpperCase() + '-V' + visita + '-' + id;
 
   // Saudação e mensagem pronta mudam conforme a visita.
+  const vez = 'Essa é a sua ' + visita + 'ª vez aqui na página.';
   let saudacao, apoio, mensagem;
   if (visita === 1) {
-    saudacao = 'Opa, primeira vez por aqui?';
-    apoio = 'Me manda sua primeira mensagem. Antes, veja o que uma página já consegue saber.';
+    saudacao = 'Essa é a sua primeira vez por aqui.';
+    apoio = 'Conheça um pouco mais do meu trabalho, ou já me manda sua primeira mensagem.';
     mensagem = 'Opa, Pablo! Conheci sua página agora e quero conversar.';
   } else if (visita <= 3) {
-    saudacao = 'Você voltou!';
-    apoio = 'Essa é a sua ' + visita + 'ª visita. Ficou alguma dúvida? Me chama.';
+    saudacao = vez;
+    apoio = 'Gostou do que viu? Me chama e a gente conversa.';
     mensagem = 'Opa, Pablo! Voltei na sua página e quero tirar uma dúvida.';
-  } else {
-    saudacao = 'Você de novo por aqui?';
-    apoio = 'Já é a sua ' + visita + 'ª visita. Bora entender o que dá para fazer no seu negócio?';
+  } else if (visita <= 9) {
+    saudacao = 'Já vi que você gostou do meu trabalho.';
+    apoio = vez + ' Bora ver o que dá para fazer no seu negócio?';
     mensagem = 'Opa, Pablo! Já olhei sua página algumas vezes e quero entender o que dá para fazer no meu negócio.';
+  } else {
+    saudacao = vez;
+    apoio = 'Entre em contato agora. Não deixe para amanhã o que pode ser feito hoje.';
+    mensagem = 'Opa, Pablo! Já visitei sua página várias vezes e decidi chamar hoje.';
   }
   texto('.js-saudacao', saudacao);
   texto('.js-saudacao-sub', apoio);
@@ -82,6 +87,12 @@
       texto('.js-clicou', 'Sim');
     });
   });
+
+  // Os botões de WhatsApp do topo e do celular só aparecem depois da demonstração.
+  const liberarChamada = () => document.body.classList.add('viu-demo');
+  new IntersectionObserver(([item]) => {
+    if (!item.isIntersecting && item.boundingClientRect.top < 0) liberarChamada();
+  }).observe($('#demo'));
 
   // Painel "o que eu já sei sobre você"
   const inicio = Date.now();
@@ -124,6 +135,7 @@
     evento.currentTarget.hidden = true;
     evento.currentTarget.setAttribute('aria-expanded', 'true');
     $('#painel').hidden = false;
+    liberarChamada();
     texto('.js-origem', origem);
     texto('.js-aparelho', aparelho);
     texto('.js-visita', visita);
