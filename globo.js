@@ -6,7 +6,7 @@
   const RAIO_TERRA = 6371; // km
   const ZOOM = 10;
   const DURACAO = 2800;
-  const GIRO = 35; // graus para cada lado ao afastar
+  const GIRO = 14; // graus para cada lado depois de afastar
   const parado = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   let canvas, ctx, lado, visivel = true;
@@ -81,22 +81,25 @@
     ctx.fill();
   }
 
+  const suavizar = (v) => v < 0.5 ? 4 * v ** 3 : 1 - (-2 * v + 2) ** 3 / 2;
+
   let antes = 0;
   function quadro(agora) {
     const passo = antes ? Math.min(agora - antes, 50) : 0;
     antes = agora;
     if (viagem && viagem.afastando) {
       const t = parado.matches ? 1 : Math.min(1, (agora - (viagem.inicio ||= agora)) / DURACAO);
-      const suave = 1 - (1 - t) ** 3;
-      zoom = viagem.zoom + (1 - viagem.zoom) * suave;
-      centro = { lat: viagem.lat, lon: viagem.lon + Math.sin(t * 2 * Math.PI) * GIRO };
+      // Primeiro afasta até o planeta, em ritmo proporcional ao zoom; o giro só entra com o mapa longe.
+      const k = suavizar(Math.min(1, t / 0.6));
+      zoom = viagem.zoom * (1 / viagem.zoom) ** k;
+      const balanco = Math.sin(2 * Math.PI * suavizar(Math.max(0, (t - 0.55) / 0.45))) * GIRO;
+      centro = { lat: viagem.lat + viagem.dLat * k, lon: viagem.lon + viagem.dLon * k + balanco };
       if (t === 1) viagem = null;
     } else if (viagem) {
       const t = parado.matches ? 1 : Math.min(1, (agora - (viagem.inicio ||= agora)) / DURACAO);
-      const suave = (v) => v < 0.5 ? 4 * v ** 3 : 1 - (-2 * v + 2) ** 3 / 2;
       // Primeiro gira, depois aproxima.
-      const giro = suave(Math.min(1, t / 0.65));
-      const perto = suave(Math.max(0, (t - 0.45) / 0.55));
+      const giro = suavizar(Math.min(1, t / 0.65));
+      const perto = suavizar(Math.max(0, (t - 0.45) / 0.55));
       centro = { lat: viagem.lat + viagem.dLat * giro, lon: viagem.lon + viagem.dLon * giro };
       zoom = viagem.zoom + (ZOOM - viagem.zoom) * perto;
       if (t === 1) viagem = null;
@@ -164,7 +167,11 @@
     // Afasta até o planeta inteiro, com um giro leve, sem tirar a região do foco.
     afastar() {
       if (!alvo) return;
-      viagem = { afastando: true, lat: alvo.lat, lon: alvo.lon, zoom };
+      viagem = {
+        afastando: true, zoom, lat: centro.lat, lon: centro.lon,
+        dLat: alvo.lat - centro.lat,
+        dLon: ((alvo.lon - centro.lon) % 360 + 540) % 360 - 180
+      };
     },
     apontar(lat, lon, km) {
       if (!Number.isFinite(lat) || !Number.isFinite(lon)) return false;
