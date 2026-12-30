@@ -519,3 +519,5 @@ body::after { opacity: .25; }
 .decisao__sabe { font-weight: 600; }
 .decisao__faz span { color: var(--destaque); }
 @media (max-width: 600px) { .decisoes__lista li { grid-template-columns: 1fr; gap: .6rem; } }
+.areas-vistas em { grid-column: 1 / -1; font-style: normal; font-size: .82rem; color: var(--apagado); }
+.areas-vistas em:empty { display: none; }
