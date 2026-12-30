@@ -157,7 +157,7 @@
     }
   }
 
-  $('.js-ver-globo').addEventListener('click', () => window.peGlobo.repetir());
+  $('.js-ver-globo').addEventListener('click', () => window.peGlobo.afastar());
 
   // O painel carrega sozinho quando a pessoa chega até ele.
   function carregarPainel() {

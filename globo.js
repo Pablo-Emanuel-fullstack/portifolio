@@ -6,6 +6,7 @@
   const RAIO_TERRA = 6371; // km
   const ZOOM = 10;
   const DURACAO = 2800;
+  const GIRO = 35; // graus para cada lado ao afastar
   const parado = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   let canvas, ctx, lado, visivel = true;
@@ -75,7 +76,7 @@
     }
     ctx.beginPath();
     ctx.arc(p[0], p[1], 4, 0, 2 * Math.PI);
-    ctx.fillStyle = '#fff';
+    ctx.fillStyle = '#4ade80';
     ctx.fill();
   }
 
@@ -83,7 +84,13 @@
   function quadro(agora) {
     const passo = antes ? Math.min(agora - antes, 50) : 0;
     antes = agora;
-    if (viagem) {
+    if (viagem && viagem.afastando) {
+      const t = parado.matches ? 1 : Math.min(1, (agora - (viagem.inicio ||= agora)) / DURACAO);
+      const suave = 1 - (1 - t) ** 3;
+      zoom = viagem.zoom + (1 - viagem.zoom) * suave;
+      centro = { lat: viagem.lat, lon: viagem.lon + Math.sin(t * 2 * Math.PI) * GIRO };
+      if (t === 1) viagem = null;
+    } else if (viagem) {
       const t = parado.matches ? 1 : Math.min(1, (agora - (viagem.inicio ||= agora)) / DURACAO);
       const suave = (v) => v < 0.5 ? 4 * v ** 3 : 1 - (-2 * v + 2) ** 3 / 2;
       // Primeiro gira, depois aproxima.
@@ -116,13 +123,10 @@
       new IntersectionObserver(([item]) => { visivel = item.isIntersecting; }).observe(canvas);
       requestAnimationFrame(quadro);
     },
-    // Volta a mostrar o planeta inteiro e refaz a viagem até o local.
-    repetir() {
+    // Afasta até o planeta inteiro, com um giro leve, sem tirar a região do foco.
+    afastar() {
       if (!alvo) return;
-      centro = { lat: -10, lon: alvo.lon + 130 };
-      zoom = 1;
-      viagem = null;
-      this.apontar(alvo.lat, alvo.lon, alvo.km);
+      viagem = { afastando: true, lat: alvo.lat, lon: alvo.lon, zoom };
     },
     apontar(lat, lon, km) {
       if (!Number.isFinite(lat) || !Number.isFinite(lon)) return false;
