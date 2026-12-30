@@ -496,28 +496,70 @@
     ajustar();
   })();
 
-  // Jornada pela página: cada trecho de rolagem avança um passo e troca a tela.
+  // Jornada pela página: a rolagem move a loja dentro do celular, com o dedo rolando e tocando.
   (function jornada() {
     const secao = document.querySelector('.jornada');
     const trilha = secao.querySelector('.jornada__trilha');
     const palco = secao.querySelector('.jornada__palco');
     const passos = [...secao.querySelectorAll('.jornada__passos li')];
+    const area = secao.querySelector('.jornada__telas');
     const telas = [...secao.querySelectorAll('.tela')];
+    const rolo = secao.querySelector('.lp--rolo');
+    const campos = [...secao.querySelectorAll('.lp__campo span')];
+    const dedo = secao.querySelector('.dedo');
     const reduzido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const TELA_DO_PASSO = [0, 1, 1, 1, 1, 2, 3];
+
+    function preencher(total) {
+      secao.querySelectorAll('.ficha dd').forEach((dd) => {
+        const valores = [...dd.querySelectorAll('span')];
+        const atual = valores.filter((v) => total >= Number(v.dataset.em)).pop();
+        valores.forEach((v) => v.classList.toggle('atual', v === atual));
+      });
+    }
+    function tocar(nome) {
+      const alvo = secao.querySelector('[data-toque="' + nome + '"]');
+      const caixa = alvo.getBoundingClientRect();
+      const base = area.getBoundingClientRect();
+      dedo.style.left = (caixa.left - base.left + caixa.width * 0.7) + 'px';
+      dedo.style.top = (caixa.top - base.top + caixa.height * 0.5) + 'px';
+      dedo.className = 'dedo tocando';
+    }
     function atualizar() {
       if (!trilha.offsetParent || !secao.classList.contains('presa')) return;
       const parada = parseFloat(getComputedStyle(palco).top);
       const faixa = trilha.offsetHeight - palco.offsetHeight;
-      const avanco = (parada - trilha.getBoundingClientRect().top) / (faixa * 0.92);
-      const atual = Math.max(0, Math.min(passos.length - 1, Math.floor(avanco * passos.length)));
+      const avanco = (parada - trilha.getBoundingClientRect().top) / (faixa * 0.95);
+      const posicao = Math.max(0, Math.min(passos.length - 0.01, avanco * passos.length));
+      const atual = Math.floor(posicao);
+      const fracao = posicao - atual;
       passos.forEach((passo, i) => {
         passo.classList.toggle('feito', i <= atual);
         passo.classList.toggle('atual', i === atual);
       });
-      telas.forEach((tela, i) => tela.classList.toggle('atual', i === atual));
+      telas.forEach((tela, i) => tela.classList.toggle('atual', i === TELA_DO_PASSO[atual]));
+      preencher(atual + 1);
+
+      // a página rola junto, sem saltos, e termina na oferta
+      const descida = Math.max(0, Math.min(1, (posicao - 1.2) / 2.4));
+      const sobra = Math.max(0, rolo.offsetHeight - area.clientHeight);
+      rolo.style.transform = 'translateY(' + (-descida * sobra) + 'px)';
+      campos.forEach((campo, i) => campo.classList.toggle('escrito', atual > 5 || (atual === 5 && fracao > i * 0.2)));
+
+      const clicou = atual === 4 && fracao > 0.25;
+      secao.querySelector('[data-toque="oferta"]').classList.toggle('lp__botao--clicado', clicou);
+      if (atual === 0 && fracao > 0.4) tocar('anuncio');
+      else if (atual === 4) tocar('oferta');
+      else if (atual === 5 && fracao > 0.65) tocar('comprar');
+      else if (atual >= 1 && atual <= 3 && descida < 1) {
+        dedo.style.left = '';
+        dedo.style.top = '';
+        dedo.className = 'dedo rolando';
+      } else dedo.className = 'dedo';
     }
     function ajustar() {
       secao.classList.toggle('presa', !reduzido && window.innerHeight >= 520);
+      preencher(passos.length);
       atualizar();
     }
     let largura = window.innerWidth;
