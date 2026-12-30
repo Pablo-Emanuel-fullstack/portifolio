@@ -60,7 +60,7 @@
   // Eventos no Supabase (só quando config.js estiver preenchido).
   const { supabaseUrl, supabaseAnonKey } = window.PE_CONFIG || {};
   const gravaNoServidor = Boolean(supabaseUrl && supabaseAnonKey);
-  function registrar(evento) {
+  function registrar(evento, extra) {
     if (!gravaNoServidor) return;
     fetch(supabaseUrl.replace(/\/$/, '') + '/rest/v1/pagina_eventos', {
       method: 'POST',
@@ -71,11 +71,11 @@
         'Content-Type': 'application/json',
         Prefer: 'return=minimal'
       },
-      body: JSON.stringify({ evento, visitante: id, visita, origem: origem.slice(0, 80), aparelho, codigo: codigo.slice(0, 100) })
+      body: JSON.stringify({ evento, visitante: id, visita, origem: origem.slice(0, 80), aparelho, codigo: codigo.slice(0, 100), ...extra })
     }).catch(() => { /* a página funciona mesmo sem o registro */ });
   }
   if (gravaNoServidor) {
-    texto('.js-privacidade', 'registramos a visita, a origem, o tipo de aparelho e os cliques no WhatsApp, com um código aleatório, sem nome nem localização.');
+    texto('.js-privacidade', 'registramos a visita, a origem, o tipo de aparelho, o tempo em cada aba e os cliques no WhatsApp, com um código aleatório, sem nome nem localização.');
   }
   if (!ler('sessionStorage', 'pe_registrada')) {
     registrar('visita');
@@ -123,16 +123,52 @@
 
   // Painel "o que eu já sei sobre você"
   const inicio = Date.now();
-  let rolagem = 0;
-  function medirRolagem() {
-    const total = document.documentElement.scrollHeight;
-    rolagem = Math.max(rolagem, Math.min(100, Math.round((window.scrollY + window.innerHeight) / total * 100)));
-    texto('.js-rolagem', rolagem + '% da página');
+  const duracao = (s) => (s < 60 ? s + ' s' : Math.floor(s / 60) + ' min ' + (s % 60) + ' s');
+
+  // Tempo e quanto a pessoa viu de cada aba, somando todas as visitas neste navegador.
+  let tempos = {};
+  try { tempos = JSON.parse(ler('localStorage', 'pe_tempo')) || {}; } catch (e) { /* começa do zero */ }
+  const porEnviar = {}; // segundos desta visita que ainda não foram para o servidor
+
+  function contar() {
+    if (document.visibilityState !== 'visible') return;
+    const aberta = document.querySelector('.aba:not([hidden])');
+    if (!aberta) return;
+    const area = aberta.dataset.aba;
+    const item = tempos[area] || { s: 0, visto: 0 };
+    const visto = Math.min(100, Math.round((window.scrollY + window.innerHeight) / document.documentElement.scrollHeight * 100));
+    tempos[area] = { s: (Number(item.s) || 0) + 1, visto: Math.max(Number(item.visto) || 0, visto) };
+    porEnviar[area] = (porEnviar[area] || 0) + 1;
+    gravar('localStorage', 'pe_tempo', JSON.stringify(tempos));
+    mostrarTempos();
   }
-  function medirTempo() {
-    const s = Math.floor((Date.now() - inicio) / 1000);
-    texto('.js-tempo', s < 60 ? s + ' s' : Math.floor(s / 60) + ' min ' + (s % 60) + ' s');
+
+  function mostrarTempos() {
+    texto('.js-tempo', duracao(Math.floor((Date.now() - inicio) / 1000)));
+    const linhas = Array.from(document.querySelectorAll('.areas-vistas li'));
+    const segundos = linhas.map((li) => (tempos[li.dataset.area] ? Number(tempos[li.dataset.area].s) || 0 : 0));
+    const total = segundos.reduce((soma, s) => soma + s, 0);
+    const maior = Math.max(...segundos);
+    linhas.forEach((li, i) => {
+      const item = tempos[li.dataset.area];
+      li.querySelector('b').textContent = item ? duracao(segundos[i]) + ', viu ' + (Number(item.visto) || 0) + '%' : 'ainda não abriu';
+      li.querySelector('progress').value = item ? Number(item.visto) || 0 : 0;
+      li.classList.toggle('mais', maior > 0 && segundos[i] === maior);
+    });
+    texto('.js-tempo-total', duracao(total));
+    texto('.js-resumo', 'Você já teve ' + visita + (visita === 1 ? ' visita' : ' visitas') + ' e passou ' + duracao(total) + ' analisando a página. A aba em destaque é onde você mais ficou.');
   }
+  setInterval(contar, 1000);
+
+  // Ao sair ou trocar de aplicativo, manda o tempo de cada aba (se o Supabase estiver ligado).
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'hidden') return;
+    Object.keys(porEnviar).forEach((area) => {
+      if (!porEnviar[area]) return;
+      registrar('tempo_area', { area, segundos: Math.min(porEnviar[area], 86400), visto: tempos[area].visto });
+      porEnviar[area] = 0;
+    });
+  });
 
   let regiao = '';
   function frase() {
@@ -176,9 +212,7 @@
     texto('.js-clicou', ler('localStorage', 'pe_clicou') ? 'Sim' : 'Ainda não');
     texto('.js-codigo', codigo);
     frase();
-    medirRolagem();
-    medirTempo();
-    setInterval(medirTempo, 1000);
+    mostrarTempos();
     window.peGlobo.iniciar($('.js-globo'));
     buscarRegiao();
   }
@@ -188,8 +222,6 @@
     carregarPainel();
   }, { rootMargin: '0px 0px -25% 0px' });
   aoChegar.observe($('#demo'));
-  // A rolagem conta desde a chegada, mesmo antes de abrir o painel.
-  window.addEventListener('scroll', medirRolagem, { passive: true });
 
   $('.js-gps').addEventListener('click', () => {
     if (!navigator.geolocation) {

@@ -91,16 +91,16 @@
 
     <section class="bloco quem">
       <h2 data-cmd="whoami">Quem é o Pablo</h2>
+      <p class="bloco__texto">Gestor de tráfego com base em desenvolvimento de sistemas. Não paro no anúncio: acompanho o lead até a venda e construo o que falta no caminho.</p>
       <div class="quem__grade">
+        <div class="quem__lado">
+          <div class="quem__card"><h3>Formação</h3><p>Análise e Desenvolvimento de Sistemas, na Unicesumar</p></div>
+          <div class="quem__card"><h3>Onde atuo hoje</h3><p>Em uma agência, com tráfego, funil de vendas e automação</p></div>
+        </div>
         <img src="foto-perfil.png" alt="Pablo Emanuel" width="520" height="925">
-        <div>
-          <p>Gestor de tráfego com base em desenvolvimento de sistemas. Não paro no anúncio: acompanho o lead até a venda e construo o que falta no caminho.</p>
-          <dl>
-            <div><dt>Formação</dt><dd>Análise e Desenvolvimento de Sistemas, na Unicesumar</dd></div>
-            <div><dt>Onde atuo hoje</dt><dd>Em uma agência, com tráfego, funil de vendas e automação</dd></div>
-            <div><dt>Antes disso</dt><dd>Assistente de TI e suporte técnico</dd></div>
-            <div><dt>Onde estou</dt><dd>Nova Serrana (MG)</dd></div>
-          </dl>
+        <div class="quem__lado">
+          <div class="quem__card"><h3>Antes disso</h3><p>Assistente de TI e suporte técnico</p></div>
+          <div class="quem__card"><h3>Onde estou</h3><p>Nova Serrana (MG)</p></div>
         </div>
       </div>
     </section>
@@ -149,11 +149,20 @@
           <div><dt>Região aproximada</dt><dd><span class="js-regiao">Procurando…</span> <a class="js-ver-globo" href="#globo">Ver no globo</a></dd></div>
           <div><dt>Aparelho</dt><dd class="js-aparelho"></dd></div>
           <div><dt>Visita número</dt><dd class="js-visita"></dd></div>
-          <div><dt>Tempo na página</dt><dd class="js-tempo"></dd></div>
-          <div><dt>Até onde rolou</dt><dd class="js-rolagem"></dd></div>
+          <div><dt>Tempo agora</dt><dd class="js-tempo"></dd></div>
+          <div><dt>Tempo somado das visitas</dt><dd class="js-tempo-total"></dd></div>
           <div><dt>Já clicou no WhatsApp</dt><dd class="js-clicou"></dd></div>
           <div><dt>Código do seu contato</dt><dd class="js-codigo"></dd></div>
         </dl>
+        <div class="areas-vistas">
+          <p class="areas-vistas__resumo js-resumo"></p>
+          <ul>
+            <li data-area="perfil"><span>Perfil</span><b>ainda não abriu</b><progress max="100" value="0" aria-label="Quanto você viu de Perfil"></progress></li>
+            <li data-area="rastreamento"><span>Rastreamento</span><b>ainda não abriu</b><progress max="100" value="0" aria-label="Quanto você viu de Rastreamento"></progress></li>
+            <li data-area="demanda"><span>Demanda</span><b>ainda não abriu</b><progress max="100" value="0" aria-label="Quanto você viu de Demanda"></progress></li>
+            <li data-area="comercial"><span>Comercial</span><b>ainda não abriu</b><progress max="100" value="0" aria-label="Quanto você viu de Comercial"></progress></li>
+          </ul>
+        </div>
         <div class="painel__gps">
           <button type="button" class="botao botao--linha js-gps">Quer ver com precisão?</button>
           <p class="js-gps-texto" aria-live="polite">Seu navegador vai pedir permissão. A coordenada não é guardada.</p>
@@ -343,7 +352,7 @@
   </main>
 
   <footer class="rodape">
-    <p><strong>Privacidade:</strong> <span class="js-privacidade">a contagem de visitas fica guardada só no seu navegador.</span> A região é consultada pelo seu IP, no serviço GeoJS, quando você chega à parte de rastreamento.</p>
+    <p><strong>Privacidade:</strong> <span class="js-privacidade">a contagem de visitas e o tempo em cada aba ficam guardados só no seu navegador.</span> A região é consultada pelo seu IP, no serviço GeoJS, quando você chega à parte de rastreamento.</p>
     <p class="rodape__eco" aria-hidden="true">$ echo "feito no terminal, em Nova Serrana"<span class="cursor"></span></p>
     <p>Pablo Emanuel, Nova Serrana (MG). <a href="mailto:pe72684@gmail.com">Enviar e-mail</a></p>
   </footer>
