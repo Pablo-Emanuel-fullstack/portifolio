@@ -6,7 +6,7 @@
   const RAIO_TERRA = 6371; // km
   const ZOOM = 10;
   const DURACAO = 2800;
-  const GIRO = 14; // graus para cada lado depois de afastar
+  const DURACAO_CURTA = 1600;
   const parado = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   let canvas, ctx, lado, visivel = true;
@@ -87,13 +87,14 @@
   function quadro(agora) {
     const passo = antes ? Math.min(agora - antes, 50) : 0;
     antes = agora;
-    if (viagem && viagem.afastando) {
-      const t = parado.matches ? 1 : Math.min(1, (agora - (viagem.inicio ||= agora)) / DURACAO);
-      // Primeiro afasta até o planeta, em ritmo proporcional ao zoom; o giro só entra com o mapa longe.
-      const k = suavizar(Math.min(1, t / 0.6));
-      zoom = viagem.zoom * (1 / viagem.zoom) ** k;
-      const balanco = Math.sin(2 * Math.PI * suavizar(Math.max(0, (t - 0.55) / 0.45))) * GIRO;
-      centro = { lat: viagem.lat + viagem.dLat * k, lon: viagem.lon + viagem.dLon * k + balanco };
+    if (viagem && viagem.ate) {
+      const t = parado.matches ? 1 : Math.min(1, (agora - (viagem.inicio ||= agora)) / DURACAO_CURTA);
+      const aproximando = viagem.ate > viagem.zoom;
+      // Ao aproximar, primeiro centraliza e depois amplia.
+      const mover = suavizar(aproximando ? Math.min(1, t / 0.6) : t);
+      const escala = suavizar(aproximando ? Math.max(0, (t - 0.25) / 0.75) : t);
+      zoom = viagem.zoom * (viagem.ate / viagem.zoom) ** escala;
+      centro = { lat: viagem.lat + viagem.dLat * mover, lon: viagem.lon + viagem.dLon * mover };
       if (t === 1) viagem = null;
     } else if (viagem) {
       const t = parado.matches ? 1 : Math.min(1, (agora - (viagem.inicio ||= agora)) / DURACAO);
@@ -120,30 +121,36 @@
     return (performance.now() - inicio) / 3 < 24; // milissegundos por desenho
   }
 
-  function liberarInteracao(controles) {
-    let ultimo = null;
+  // Um ponteiro arrasta o globo; dois dedos fazem a pinça.
+  function liberarInteracao() {
+    const dedos = new Map();
+    const distancia = () => {
+      const [a, b] = [...dedos.values()];
+      return Math.hypot(a.x - b.x, a.y - b.y);
+    };
     canvas.classList.add('arrastavel');
-    controles.hidden = false;
     canvas.addEventListener('pointerdown', (e) => {
-      ultimo = { x: e.clientX, y: e.clientY };
+      dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
       viagem = null;
       girando = false;
       canvas.setPointerCapture(e.pointerId);
     });
     canvas.addEventListener('pointermove', (e) => {
-      if (!ultimo) return;
+      const antes = dedos.get(e.pointerId);
+      if (!antes) return;
+      const abertura = dedos.size === 2 ? distancia() : 0;
+      dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (dedos.size === 2) {
+        if (abertura) zoom = Math.max(1, Math.min(ZOOM, zoom * distancia() / abertura));
+        return;
+      }
       const graus = 1 / (lado * 0.46 * zoom * RAD); // graus por pixel arrastado
-      centro.lon -= (e.clientX - ultimo.x) * graus;
-      centro.lat = Math.max(-80, Math.min(80, centro.lat + (e.clientY - ultimo.y) * graus));
-      ultimo = { x: e.clientX, y: e.clientY };
+      centro.lon -= (e.clientX - antes.x) * graus;
+      centro.lat = Math.max(-80, Math.min(80, centro.lat + (e.clientY - antes.y) * graus));
     });
-    ['pointerup', 'pointercancel'].forEach((tipo) => canvas.addEventListener(tipo, () => { ultimo = null; }));
-    controles.addEventListener('click', (e) => {
-      const fator = Number(e.target.dataset.zoom);
-      if (!fator) return;
-      viagem = null;
-      zoom = Math.max(1, Math.min(ZOOM, zoom * fator));
-    });
+    ['pointerup', 'pointercancel'].forEach((tipo) => canvas.addEventListener(tipo, (e) => dedos.delete(e.pointerId)));
+    // Com dois dedos no globo, a página não rola nem amplia junto.
+    canvas.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
   }
 
   function medir() {
@@ -154,24 +161,26 @@
   }
 
   window.peGlobo = {
-    iniciar(elemento, controles) {
+    iniciar(elemento) {
       canvas = elemento;
       ctx = canvas.getContext('2d');
       if (!ctx || !window.PE_TERRA) return;
       medir();
       new ResizeObserver(medir).observe(canvas);
       new IntersectionObserver(([item]) => { visivel = item.isIntersecting; }).observe(canvas);
-      if (aparelhoAguenta()) liberarInteracao(controles);
+      if (aparelhoAguenta()) liberarInteracao();
       requestAnimationFrame(quadro);
     },
     // Afasta até o planeta inteiro, com um giro leve, sem tirar a região do foco.
-    afastar() {
-      if (!alvo) return;
+    // false: planeta inteiro. true: de volta à região.
+    focar(perto) {
+      if (!alvo) return false;
       viagem = {
-        afastando: true, zoom, lat: centro.lat, lon: centro.lon,
+        ate: perto ? ZOOM : 1, zoom, lat: centro.lat, lon: centro.lon,
         dLat: alvo.lat - centro.lat,
         dLon: ((alvo.lon - centro.lon) % 360 + 540) % 360 - 180
       };
+      return true;
     },
     apontar(lat, lon, km) {
       if (!Number.isFinite(lat) || !Number.isFinite(lon)) return false;

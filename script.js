@@ -149,7 +149,7 @@
       frase();
       const achou = window.peGlobo.apontar(parseFloat(dados.latitude), parseFloat(dados.longitude), MARGEM_KM);
       texto('.js-globo-legenda', achou
-        ? 'Região aproximada pelo seu IP, com um círculo de ' + MARGEM_KM + ' km. O erro pode ser maior, principalmente no 4G.'
+        ? 'Região aproximada a partir do seu IP.'
         : 'Não deu para marcar a sua região no mapa.');
     } catch (e) {
       texto('.js-globo-legenda', 'Não deu para marcar a sua região no mapa.');
@@ -157,7 +157,13 @@
     }
   }
 
-  $('.js-ver-globo').addEventListener('click', () => window.peGlobo.afastar());
+  // O mesmo link alterna entre o planeta inteiro e a região.
+  let afastado = false;
+  $('.js-ver-globo').addEventListener('click', () => {
+    if (!window.peGlobo.focar(afastado)) return;
+    afastado = !afastado;
+    texto('.js-ver-globo', afastado ? 'Ver em foco' : 'Ver no globo');
+  });
 
   // O painel carrega sozinho quando a pessoa chega até ele.
   function carregarPainel() {
@@ -172,7 +178,7 @@
     medirRolagem();
     medirTempo();
     setInterval(medirTempo, 1000);
-    window.peGlobo.iniciar($('.js-globo'), $('.js-globo-controles'));
+    window.peGlobo.iniciar($('.js-globo'));
     buscarRegiao();
   }
   const aoChegar = new IntersectionObserver(([item]) => {
@@ -195,6 +201,8 @@
         texto('.js-gps-texto', 'Latitude ' + coords.latitude.toFixed(5) +
           ', longitude ' + coords.longitude.toFixed(5) + ' (margem de ' + Math.round(coords.accuracy) + ' m).');
         window.peGlobo.apontar(coords.latitude, coords.longitude, coords.accuracy / 1000);
+        afastado = false;
+        texto('.js-ver-globo', 'Ver no globo');
         texto('.js-globo-legenda', 'Agora pelo GPS do seu aparelho, com a permissão que você deu.');
       },
       () => texto('.js-gps-texto', 'Sem permissão, fico só com a região aproximada.'),
