@@ -307,6 +307,41 @@
     });
   }
 
+  // Chuva de caracteres discreta atrás do topo; fica de fora em aparelho fraco.
+  (function chuva() {
+    const tela = hero.querySelector('.chuva');
+    const ctx = tela.getContext('2d');
+    if (!ctx || semMovimento.matches || (navigator.hardwareConcurrency || 4) < 4) return;
+    const LETRA = 16;
+    const SINAIS = '01<>{}=/;';
+    let gotas = [];
+    let ultimo = 0;
+    function medir() {
+      tela.width = tela.clientWidth;
+      tela.height = tela.clientHeight;
+      gotas = Array.from({ length: Math.ceil(tela.width / (LETRA * 2)) }, () => Math.random() * tela.height / LETRA);
+    }
+    function pingar(agora) {
+      requestAnimationFrame(pingar);
+      if (!visivel || agora - ultimo < 90) return;
+      ultimo = agora;
+      // Apaga aos poucos o que já caiu, mantendo o fundo transparente.
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.fillStyle = 'rgba(0, 0, 0, .14)';
+      ctx.fillRect(0, 0, tela.width, tela.height);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = '#3ee08f';
+      ctx.font = LETRA - 3 + 'px monospace';
+      gotas.forEach((linha, i) => {
+        ctx.fillText(SINAIS[Math.floor(Math.random() * SINAIS.length)], i * LETRA * 2, linha * LETRA);
+        gotas[i] = linha * LETRA > tela.height && Math.random() > 0.97 ? 0 : linha + 1;
+      });
+    }
+    medir();
+    new ResizeObserver(medir).observe(tela);
+    requestAnimationFrame(pingar);
+  })();
+
   function quadro(agora) {
     const passo = antes ? Math.min(agora - antes, 50) : 0;
     antes = agora;

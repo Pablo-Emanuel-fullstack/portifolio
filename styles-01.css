@@ -1,12 +1,13 @@
 :root {
-  --fundo: #0b0a09;
-  --painel: #161412;
-  --borda: #2c2824;
-  --texto: #f5f2ee;
-  --apagado: #a8a29a;
-  --areia: #b79c7e;
+  --fundo: #060908;
+  --painel: #0c1210;
+  --borda: #1e2c26;
+  --texto: #eef5f1;
+  --apagado: #93a59c;
+  --destaque: #3ee08f;
   --vivo: #4ade80;
-  --serifa: 'Playfair Display', Georgia, serif;
+  --titulo: 'Space Grotesk', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
   --sans: 'Inter', system-ui, sans-serif;
 }
 
@@ -16,13 +17,13 @@ html { scroll-behavior: smooth; }
 body { background: var(--fundo); color: var(--texto); font: 16px/1.6 var(--sans); }
 a { color: inherit; }
 img { display: block; max-width: 100%; }
-:focus-visible { outline: 2px solid var(--areia); outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--destaque); outline-offset: 3px; }
 
 .topo {
   display: flex; align-items: center; gap: 2rem;
   padding: 1rem clamp(1rem, 4vw, 2.5rem);
 }
-.topo__nome { font: italic 700 1.35rem var(--serifa); text-decoration: none; }
+.topo__nome { font: 700 1.2rem var(--titulo); text-decoration: none; }
 .topo__links { display: flex; gap: 1.5rem; margin-right: auto; }
 .topo__links a { color: var(--apagado); text-decoration: none; font-size: .85rem; }
 .topo__links a:hover { color: var(--texto); }
@@ -31,10 +32,10 @@ img { display: block; max-width: 100%; }
   display: inline-block; border: 1px solid transparent; border-radius: 999px;
   padding: .7rem 1.4rem; font: 600 .9rem var(--sans); text-decoration: none; cursor: pointer;
 }
-.botao--claro { background: #fff; color: #0b0a09; }
-.botao--areia { background: var(--areia); color: #0b0a09; }
+.botao--claro { background: #fff; color: #060908; }
+.botao--destaque { background: var(--destaque); color: #060908; }
 .botao--linha { background: transparent; color: var(--texto); border-color: var(--borda); }
-.botao--linha:hover { border-color: var(--areia); }
+.botao--linha:hover { border-color: var(--destaque); }
 
 /* Hero: copy no centro, cartões orbitando e ligados por cordões */
 .hero {
@@ -48,13 +49,13 @@ img { display: block; max-width: 100%; }
 .fundo__camada { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: bottom; }
 .fundo::after {
   content: ''; position: absolute; inset: 0;
-  background: linear-gradient(to bottom, var(--fundo), rgba(11, 10, 9, .45) 25%, rgba(11, 10, 9, .45) 75%, var(--fundo));
+  background: linear-gradient(to bottom, var(--fundo), rgba(6, 9, 8, .45) 25%, rgba(6, 9, 8, .45) 75%, var(--fundo));
 }
 .hero__copy { position: relative; z-index: 2; max-width: 600px; margin: 0 auto; }
 .cordoes { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .cordoes path { fill: none; stroke-linecap: round; }
-.cordoes .fio { stroke: rgba(183, 156, 126, .28); stroke-width: 1.5; }
-.cordoes .luz { stroke: #e9d8c2; stroke-width: 2.5; stroke-dasharray: 2 14; animation: correr 1.6s linear infinite; }
+.cordoes .fio { stroke: rgba(62, 224, 143, .2); stroke-width: 1.5; }
+.cordoes .luz { stroke: #8ff5c0; stroke-width: 2.5; stroke-dasharray: 2 14; animation: correr 1.6s linear infinite; }
 @keyframes correr { to { stroke-dashoffset: -32; } }
 
 .selo {
@@ -70,11 +71,11 @@ img { display: block; max-width: 100%; }
 }
 .cartao {
   position: relative; z-index: 1; background: var(--painel);
-  border: 6px solid #1d1a17; border-radius: 16px; overflow: hidden;
+  border: 6px solid #131b18; border-radius: 16px; overflow: hidden;
   box-shadow: 0 30px 60px rgba(0, 0, 0, .6);
 }
 .cartao figcaption {
-  position: absolute; left: .6rem; bottom: .6rem; background: rgba(11, 10, 9, .78);
+  position: absolute; left: .6rem; bottom: .6rem; background: rgba(6, 9, 8, .78);
   border-radius: 999px; padding: .2rem .75rem; font-size: .75rem; font-weight: 600;
 }
 .cartao--centro { grid-column: 1 / -1; order: -1; margin: 0 12%; aspect-ratio: 1; }
@@ -101,9 +102,9 @@ svg.arte { padding: 1rem 1rem 2rem; fill: none; stroke: #e8e4de; stroke-width: 2
 .arte--codigo { padding: .9rem; color: #d9d4cc; }
 .arte--codigo pre { font: .72rem/1.7 ui-monospace, Menlo, monospace; }
 
-h1, h2 { font-family: var(--serifa); font-weight: 500; line-height: 1.1; }
+h1, h2 { font-family: var(--titulo); font-weight: 700; line-height: 1.08; letter-spacing: -.02em; }
 h1 { position: relative; font-size: clamp(2.5rem, 7vw, 4.75rem); max-width: 14ch; margin: 2rem auto 1rem; }
-h1 em { color: var(--areia); }
+h1 em { color: var(--destaque); font-style: normal; }
 h2 { font-size: clamp(1.8rem, 4.5vw, 2.75rem); margin-bottom: 1rem; }
 .hero__texto { position: relative; color: var(--apagado); max-width: 46ch; margin: 0 auto 1.75rem; }
 .acoes { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; }
@@ -117,7 +118,7 @@ h2 { font-size: clamp(1.8rem, 4.5vw, 2.75rem); margin-bottom: 1rem; }
   margin-top: 2rem; background: var(--painel); border: 1px solid var(--borda);
   border-radius: 20px; padding: clamp(1.25rem, 4vw, 2rem); text-align: left;
 }
-.painel__frase { font: italic 500 1.35rem/1.4 var(--serifa); margin-bottom: 1.5rem; }
+.painel__frase { font: 500 1.05rem/1.6 var(--mono); margin-bottom: 1.5rem; }
 .globo { max-width: 420px; margin: 0 auto 1.5rem; text-align: center; }
 .globo canvas { display: block; width: 100%; aspect-ratio: 1; border-radius: 16px; }
 .globo canvas.arrastavel { cursor: grab; touch-action: pan-y; }
@@ -129,19 +130,19 @@ h2 { font-size: clamp(1.8rem, 4.5vw, 2.75rem); margin-bottom: 1rem; }
 .painel dd { font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .painel__gps { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin: 1rem 0 2rem; }
 .painel__gps p { color: var(--apagado); font-size: .85rem; flex: 1 1 220px; }
-.painel__fecho { font: 500 1.35rem var(--serifa); margin-bottom: 1rem; }
+.painel__fecho { font: 500 1.35rem var(--titulo); margin-bottom: 1rem; }
 
 .painel__apoio { color: var(--apagado); margin-bottom: 1.25rem; }
-.painel dd a { font-weight: 400; font-size: .85rem; color: var(--areia); white-space: nowrap; }
+.painel dd a { font-weight: 400; font-size: .85rem; color: var(--destaque); white-space: nowrap; }
 body:not(.viu-demo) .so-depois { visibility: hidden; }
 .passos { padding-left: 1.25rem; }
 .passos li { border-top: 1px solid var(--borda); padding: 1.25rem 0; }
-.passos li::marker { color: var(--areia); font-family: var(--serifa); font-size: 1.35rem; }
-.passos h3 { font: 500 1.35rem var(--serifa); }
+.passos li::marker { color: var(--destaque); font-family: var(--titulo); font-size: 1.35rem; }
+.passos h3 { font: 500 1.35rem var(--titulo); }
 .passos p { color: var(--apagado); }
 .servicos { list-style: none; }
 .servicos li { display: grid; grid-template-columns: 14rem 1fr; gap: 1rem; border-top: 1px solid var(--borda); padding: 1.25rem 0; }
-.servicos h3 { font: 500 1.35rem var(--serifa); color: var(--areia); }
+.servicos h3 { font: 500 1.35rem var(--titulo); color: var(--destaque); }
 .servicos p { color: var(--apagado); }
 .sobre p { color: var(--apagado); max-width: 62ch; margin-top: 1rem; }
 .final h2 { margin-bottom: 1.75rem; }
@@ -168,3 +169,7 @@ body:not(.viu-demo) .so-depois { visibility: hidden; }
   html { scroll-behavior: auto; }
   .cordoes .luz { animation: none; }
 }
+
+/* Detalhes de terminal: um toque, sem virar tela de filme */
+.chuva { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .16; }
+.selo, .painel dd, .cartao figcaption { font-family: var(--mono); }

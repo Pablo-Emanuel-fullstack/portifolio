@@ -32,20 +32,20 @@
 
     ctx.beginPath();
     ctx.arc(lado / 2, lado / 2, raio, 0, 2 * Math.PI);
-    ctx.fillStyle = '#0f0e0d';
+    ctx.fillStyle = '#08100d';
     ctx.fill();
-    ctx.strokeStyle = '#4a433b';
+    ctx.strokeStyle = '#1f4535';
     ctx.lineWidth = 1;
     ctx.stroke();
 
-    ctx.fillStyle = '#8a8178';
+    ctx.fillStyle = '#5d8a74';
     const tam = Math.min(3, 1.5 * Math.sqrt(zoom));
     for (let i = 0; i < pontos.length; i += 2) {
       const p = projetar(pontos[i], pontos[i + 1], raio);
       if (p) ctx.fillRect(p[0] - tam / 2, p[1] - tam / 2, tam, tam);
     }
 
-    ctx.strokeStyle = 'rgba(183, 156, 126, .75)';
+    ctx.strokeStyle = 'rgba(62, 224, 143, .45)';
     ctx.beginPath();
     for (const linha of linhas) {
       let solto = true;
