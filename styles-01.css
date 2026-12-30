@@ -404,7 +404,7 @@ h1, h2 { text-wrap: balance; }
 .ficha > p { margin-top: .5rem; font-size: .75rem; color: var(--apagado); }
 .nota { font-size: .92rem; line-height: 1.5; padding: .9rem 1.1rem; border-radius: 14px; border: 1px solid var(--borda); background: var(--painel); }
 
-.presa .conversa__trilha::after { content: ''; display: block; height: 130vh; }
+.presa .conversa__trilha::after { content: ''; display: block; height: min(130vh, 900px); }
 .presa .conversa__palco { position: sticky; top: 5rem; margin-top: 1rem; }
 .presa .fone { height: min(610px, calc(100vh - 6.5rem)); height: min(610px, calc(100svh - 6.5rem)); }
 .presa .msg:not(.visivel) { display: none; }
@@ -552,7 +552,7 @@ h1, h2 { text-wrap: balance; }
 .lp--fim { align-items: center; text-align: center; padding-top: 4rem; }
 .lp__ok { width: 72px; height: 72px; display: grid; place-items: center; border-radius: 50%; background: #d1f4e0; color: #0a5c36; font-size: 2rem; }
 
-.presa .jornada__trilha::after { content: ''; display: block; height: 190vh; }
+.presa .jornada__trilha::after { content: ''; display: block; height: min(190vh, 1200px); }
 .presa .jornada__palco { position: sticky; top: 5rem; margin-top: 1rem; }
 .presa .jornada__passos li:not(.feito) { opacity: .3; }
 .presa .jornada__passos li.atual { border-color: var(--destaque); box-shadow: 0 0 22px rgba(139, 157, 255, .22); }

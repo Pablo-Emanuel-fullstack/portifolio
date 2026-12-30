@@ -356,6 +356,20 @@
     });
   })();
 
+  // As animações presas à rolagem começam quando o bloco passa de 60% da altura da tela,
+  // antes mesmo de parar, e terminam um pouco antes de soltar. Devolve de 0 a 1.
+  function andamento(trilha, palco, folga) {
+    const parada = parseFloat(getComputedStyle(palco).top) || 0;
+    const faixa = (trilha.offsetHeight - palco.offsetHeight) * folga;
+    const inicio = Math.max(parada, window.innerHeight * 0.6);
+    return Math.max(0, Math.min(1, (inicio - trilha.getBoundingClientRect().top) / (inicio - parada + faixa)));
+  }
+  // Para no meio da tela, sem passar por baixo do menu.
+  function centralizar(palco, presa) {
+    palco.style.top = '';
+    if (presa) palco.style.top = Math.max(74, (window.innerHeight - palco.offsetHeight) / 2 + 20) + 'px';
+  }
+
   // Como funciona: a tela fica presa e a rolagem avança um passo por vez.
   // Cada cartão usa 5 trechos (4 passos e uma pausa) antes de o próximo entrar.
   (function passos() {
@@ -397,12 +411,10 @@
 
     function atualizar() {
       if (!trilha.offsetParent) return;
-      const caixa = trilha.getBoundingClientRect();
       // altura de cada trecho por cartão, na mesma proporção do CSS
       const PESOS = [14.7, 11, 22];
       const vh = (trilha.offsetHeight - palco.offsetHeight) / (5 * PESOS[0] + 5 * PESOS[1] + 4 * PESOS[2]);
-      const parada = preso ? parseFloat(getComputedStyle(palco).top) : 0;
-      let resto = preso ? parada - caixa.top : Infinity;
+      let resto = preso ? andamento(trilha, palco, 1) * (trilha.offsetHeight - palco.offsetHeight) : Infinity;
       let avanco = 0; // em trechos: 0 a 14
       PESOS.forEach((peso, i) => {
         const trechos = i < 2 ? 5 : 4;
@@ -465,9 +477,7 @@
     }
     function atualizar() {
       if (!trilha.offsetParent || !secao.classList.contains('presa')) return;
-      const parada = parseFloat(getComputedStyle(palco).top);
-      const faixa = trilha.offsetHeight - palco.offsetHeight;
-      const avanco = (parada - trilha.getBoundingClientRect().top) / (faixa * 0.92);
+      const avanco = andamento(trilha, palco, 0.92);
       const total = Math.max(1, Math.min(mensagens.length, Math.floor(avanco * mensagens.length) + 1));
       mensagens.forEach((msg, i) => msg.classList.toggle('visivel', i < total));
       preencher(total);
@@ -483,6 +493,7 @@
       // tela baixa demais para o telefone: a conversa fica solta e completa
       secao.classList.toggle('presa', !reduzido && window.innerHeight >= 520);
       preencher(mensagens.length);
+      centralizar(palco, secao.classList.contains('presa'));
       atualizar();
     }
     let largura = window.innerWidth;
@@ -527,9 +538,7 @@
     }
     function atualizar() {
       if (!trilha.offsetParent || !secao.classList.contains('presa')) return;
-      const parada = parseFloat(getComputedStyle(palco).top);
-      const faixa = trilha.offsetHeight - palco.offsetHeight;
-      const avanco = (parada - trilha.getBoundingClientRect().top) / (faixa * 0.95);
+      const avanco = andamento(trilha, palco, 0.95);
       const posicao = Math.max(0, Math.min(passos.length - 0.01, avanco * passos.length));
       const atual = Math.floor(posicao);
       const fracao = posicao - atual;
@@ -560,6 +569,7 @@
     function ajustar() {
       secao.classList.toggle('presa', !reduzido && window.innerHeight >= 520);
       preencher(passos.length);
+      centralizar(palco, secao.classList.contains('presa'));
       atualizar();
     }
     let largura = window.innerWidth;
