@@ -425,3 +425,4 @@ body::after { opacity: .25; }
 .final__botoes { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; }
 .final__nota { margin-top: 1rem; font-size: .9rem; color: var(--apagado); }
 @media (max-width: 600px) { .final__passos { grid-template-columns: 1fr; } }
+.final__pergunta { margin-top: .6rem; font: 400 clamp(1.15rem, 2.6vw, 1.5rem)/1.3 var(--titulo); color: var(--destaque); }
