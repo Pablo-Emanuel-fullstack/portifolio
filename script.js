@@ -151,15 +151,19 @@
     const maior = Math.max(...segundos);
     linhas.forEach((li, i) => {
       const item = tempos[li.dataset.area];
-      // barra = parte do tempo; a rolagem vai escrita por extenso
+      // barra larga ao fundo = rolagem; barra fina por cima = parte do tempo
       const parte = total ? Math.round(segundos[i] / total * 100) : 0;
+      const visto = item ? Number(item.visto) || 0 : 0;
       li.querySelector('b').textContent = item ? 'ficou ' + duracao(segundos[i]) : 'ainda não abriu';
-      li.querySelector('progress').value = parte;
-      li.querySelector('em').textContent = item ? parte + '% do seu tempo. Rolou até ' + (Number(item.visto) || 0) + '% da aba.' : '';
+      li.querySelector('.duas__rolagem').value = visto;
+      li.querySelector('.duas__tempo').value = parte;
+      li.querySelector('.v-rolagem').textContent = visto + '%';
+      li.querySelector('.v-tempo').textContent = parte + '%';
+      li.querySelector('em').hidden = !item;
       li.classList.toggle('mais', maior > 0 && segundos[i] === maior);
     });
     texto('.js-tempo-total', duracao(total));
-    texto('.js-resumo', 'Você já teve ' + visita + (visita === 1 ? ' visita' : ' visitas') + ' e passou ' + duracao(total) + ' analisando a página. Abaixo, a barra mostra como esse tempo se dividiu entre as abas.');
+    texto('.js-resumo', 'Você já teve ' + visita + (visita === 1 ? ' visita' : ' visitas') + ' e passou ' + duracao(total) + ' analisando a página. Abaixo, o que você viu de cada aba e onde o tempo ficou.');
   }
   setInterval(contar, 1000);
 
