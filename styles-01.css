@@ -302,7 +302,7 @@ h1, h2 { text-wrap: balance; }
 .quem .bloco__texto { margin-inline: auto; }
 .quem h2, .quem .bloco__texto { text-align: center; }
 .quem__grade { display: grid; grid-template-columns: 1fr 260px 1fr; gap: 1.25rem; margin-top: 2rem; align-items: center; }
-.quem__grade img { width: 100%; height: 340px; object-fit: cover; object-position: center 85%; border-radius: 22px; border: 1px solid var(--borda); box-shadow: 0 0 60px rgba(255, 108, 10, .18); }
+.quem__grade img { width: 100%; height: 340px; object-fit: cover; object-position: center 20%; border-radius: 22px; border: 1px solid var(--borda); box-shadow: 0 0 60px rgba(255, 108, 10, .18); }
 .quem__lado { display: grid; gap: 1rem; }
 .quem__card { padding: 1.1rem; background: var(--painel); border: 1px solid var(--borda); border-radius: 14px; }
 .quem__card h3 { font: .8rem var(--mono); color: var(--destaque); margin-bottom: .35rem; }
