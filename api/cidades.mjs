@@ -23,16 +23,24 @@ async function consultar(consulta) {
 }
 
 async function peloPhoton(lat, lon) {
-  try {
-    const resposta = await fetch('https://photon.komoot.io/reverse?lat=' + lat + '&lon=' + lon +
-      '&osm_tag=place:city&osm_tag=place:town&radius=500&limit=8', {
-      headers: { 'User-Agent': 'pagina-pessoal/1.0' },
-      signal: AbortSignal.timeout(6000)
-    });
-    if (!resposta.ok) { console.error('cidades: photon respondeu', resposta.status); return []; }
-    const nomes = ((await resposta.json()).features || []).map((f) => f.properties && f.properties.name).filter(Boolean);
-    return [...new Set(nomes)].slice(0, 3);
-  } catch (e) { console.error('cidades: photon', e.name); return []; }
+  // o serviço não devolve em ordem de distância: peço vários dentro do raio e ordeno aqui
+  for (const raio of [40, 120, 500]) {
+    try {
+      const resposta = await fetch('https://photon.komoot.io/reverse?lat=' + lat + '&lon=' + lon +
+        '&osm_tag=place:city&osm_tag=place:town&radius=' + raio + '&limit=50', {
+        headers: { 'User-Agent': 'pagina-pessoal/1.0' },
+        signal: AbortSignal.timeout(5000)
+      });
+      if (!resposta.ok) { console.error('cidades: photon respondeu', resposta.status); return []; }
+      const distancia = (f) => km(Number(lat), Number(lon), f.geometry.coordinates[1], f.geometry.coordinates[0]);
+      const nomes = [...new Set(((await resposta.json()).features || [])
+        .filter((f) => f.properties && f.properties.name && f.geometry)
+        .sort((x, y) => distancia(x) - distancia(y))
+        .map((f) => f.properties.name))].slice(0, 3);
+      if (nomes.length === 3 || (nomes.length && raio === 500)) return nomes;
+    } catch (e) { console.error('cidades: photon', e.name); return []; }
+  }
+  return [];
 }
 
 export default async function handler(req, res) {
