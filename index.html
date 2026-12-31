@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://get.geojs.io; base-uri 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'self';">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Pablo Emanuel | Gestor de tráfego com base em desenvolvimento de sistemas</title>
   <meta name="description" content="Pablo Emanuel, gestor de tráfego: copy, landing page, funil, vendas, automação e rastreamento.">
@@ -108,6 +108,8 @@
         <dl>
           <div><dt>Veio de</dt><dd class="js-origem">…</dd></div>
           <div><dt>Região aproximada</dt><dd><span class="js-regiao">Procurando…</span> <a class="js-ver-globo" href="#globo">Ver no globo</a> <button type="button" class="link js-nao-e-ai">Não é aí?</button></dd></div>
+          <div><dt>IP</dt><dd class="js-ip">consultando…</dd></div>
+          <div><dt>Operadora</dt><dd class="js-operadora">consultando…</dd></div>
           <div><dt>Aparelho</dt><dd class="js-aparelho"></dd></div>
           <div><dt>Visita número</dt><dd class="js-visita"></dd></div>
           <div><dt>Tempo agora</dt><dd class="js-tempo"></dd></div>
@@ -425,7 +427,7 @@
   </main>
 
   <footer class="rodape">
-    <p><strong>Privacidade:</strong> a visita, a origem, o tipo de aparelho, o tempo em cada aba e os cliques no WhatsApp são registrados, se você aceitar, em um banco de dados próprio, com um código aleatório. A região é consultada pelo seu IP, no serviço GeoJS, quando você chega à parte de rastreamento. <a href="privacidade.html">Política de privacidade</a> · <button type="button" class="js-rever">Rever minha escolha</button></p>
+    <p><strong>Privacidade:</strong> a visita, a origem, o tipo de aparelho, o tempo em cada aba e os cliques no WhatsApp são registrados, se você aceitar, em um banco de dados próprio, com um código aleatório. Se você aceitar, o seu IP é consultado no serviço GeoJS para mostrar a região e a operadora na parte de rastreamento. <a href="privacidade.html">Política de privacidade</a> · <button type="button" class="js-rever">Rever minha escolha</button></p>
     <p class="rodape__eco" aria-hidden="true">$ echo "feito no terminal, em Nova Serrana"<span class="cursor"></span></p>
     <p>Pablo Emanuel, Nova Serrana (MG). <a href="mailto:pe72684@gmail.com">Enviar e-mail</a></p>
   </footer>

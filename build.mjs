@@ -38,7 +38,7 @@ for (const item of PUBLICOS) cpSync(item, 'dist/' + item, { recursive: true });
 writeFileSync('dist/config.js', 'window.PE_CONFIG = ' + JSON.stringify({ supabaseUrl: url, supabaseAnonKey: chave }) + ';\n');
 
 if (origem) {
-  const marca = "connect-src 'self' https://get.geojs.io";
+  const marca = "connect-src 'self'";
   const html = readFileSync('dist/index.html', 'utf8');
   if (!html.includes(marca)) parar('não achei o connect-src no index.html.');
   writeFileSync('dist/index.html', html.replace(marca, marca + ' ' + origem));

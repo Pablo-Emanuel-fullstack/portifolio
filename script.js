@@ -248,11 +248,13 @@
   let peloGps = false; // depois do GPS, a resposta atrasada do IP não vale mais
   async function buscarRegiao() {
     try {
-      const resposta = await fetch('https://get.geojs.io/v1/ip/geo.json', { signal: AbortSignal.timeout(6000) });
+      const resposta = await fetch('/api/ip', { signal: AbortSignal.timeout(8000) });
       if (!resposta.ok) throw new Error(resposta.status);
       const dados = await resposta.json();
+      texto('.js-ip', dados.ip || 'não detectado');
+      texto('.js-operadora', dados.operadora ? dados.operadora + (dados.asn ? ' (AS' + dados.asn + ')' : '') : 'não detectado');
       if (peloGps) return;
-      regiao = [dados.city, dados.region].filter(Boolean).join(', ');
+      regiao = [dados.cidade, dados.uf].filter(Boolean).join(', ');
       texto('.js-regiao', regiao || 'Não deu para estimar pelo seu IP');
       frase();
       const achou = window.peGlobo.apontar(parseFloat(dados.latitude), parseFloat(dados.longitude), MARGEM_KM);
@@ -260,6 +262,8 @@
         ? 'Pelo IP, que mostra onde a sua operadora se conecta. Às vezes é a capital.'
         : 'Não deu para marcar a sua região no mapa.');
     } catch (e) {
+      texto('.js-ip', 'não detectado');
+      texto('.js-operadora', 'não detectado');
       if (peloGps) return;
       texto('.js-globo-legenda', 'Não deu para marcar a sua região no mapa.');
       texto('.js-regiao', 'Não deu para consultar agora');
