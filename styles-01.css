@@ -123,6 +123,10 @@ h2 { font-size: clamp(1.8rem, 4.5vw, 2.75rem); margin-bottom: 1rem; }
 .globo canvas { display: block; width: 100%; aspect-ratio: 1; border-radius: 16px; }
 .globo canvas.arrastavel { cursor: grab; touch-action: pan-y; }
 .globo canvas.arrastavel:active { cursor: grabbing; }
+/* luz atrás do globo, mais forte quando mostra o mundo todo */
+.globo { position: relative; isolation: isolate; }
+.globo::before { content: ''; position: absolute; z-index: -1; inset: -12% -12% 0; background: radial-gradient(closest-side, rgba(139, 157, 255, .7), rgba(139, 157, 255, .28) 72%, transparent); opacity: .45; transition: opacity .6s, scale .6s; pointer-events: none; }
+.globo--mundo::before { opacity: 1; scale: 1.06; }
 .globo figcaption { color: var(--apagado); font-size: .8rem; margin-top: .5rem; }
 .painel dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); column-gap: 2rem; }
 .painel dl div { border-top: 1px solid var(--borda); padding: .75rem 0; }

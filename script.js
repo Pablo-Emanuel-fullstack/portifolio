@@ -206,6 +206,7 @@
   $('.js-ver-globo').addEventListener('click', () => {
     if (!window.peGlobo.focar(afastado)) return;
     afastado = !afastado;
+    document.getElementById('globo').classList.toggle('globo--mundo', afastado);
     texto('.js-ver-globo', afastado ? 'Ver em foco' : 'Ver no globo');
   });
 
@@ -243,6 +244,7 @@
         window.peGlobo.apontar(coords.latitude, coords.longitude, coords.accuracy / 1000);
         afastado = false;
         texto('.js-ver-globo', 'Ver no globo');
+        document.getElementById('globo').classList.remove('globo--mundo');
         texto('.js-globo-legenda', 'Agora pelo GPS do seu aparelho, com a permissão que você deu.');
       },
       () => texto('.js-gps-texto', 'Sem permissão, fico só com a região aproximada.'),
