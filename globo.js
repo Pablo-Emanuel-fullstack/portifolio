@@ -25,6 +25,40 @@
     ];
   }
 
+  // Pontos extras para a visão de perto: um no meio de cada quadrado da grade, o que dobra a densidade.
+  // Calculados uma vez só, e desenhados apenas quando o mapa está ampliado.
+  let extras = null;
+  function calcularExtras(pontos) {
+    const linhas = new Map();
+    for (let i = 0; i < pontos.length; i += 2) {
+      if (!linhas.has(pontos[i + 1])) linhas.set(pontos[i + 1], []);
+      linhas.get(pontos[i + 1]).push(pontos[i]);
+    }
+    const lats = [...linhas.keys()].sort((a, b) => a - b);
+    const metade = (lats[1] - lats[0]) / 2;
+    const novos = [];
+    linhas.forEach((lons, lat) => {
+      let passo = Infinity;
+      for (let i = 1; i < lons.length; i++) passo = Math.min(passo, lons[i] - lons[i - 1]);
+      for (let i = 1; i < lons.length; i++) {
+        if (lons[i] - lons[i - 1] < passo * 1.5) novos.push((lons[i] + lons[i - 1]) / 2, lat + metade);
+      }
+    });
+    return novos;
+  }
+
+  function pintarPontos(lista, raio, tam) {
+    // de perto, descarta o que está fora da tela antes de fazer a conta da projeção
+    const alcance = zoom > 6 ? 90 / zoom : 360;
+    for (let i = 0; i < lista.length; i += 2) {
+      if (Math.abs(lista[i + 1] - centro.lat) > alcance || Math.abs(((lista[i] - centro.lon) % 360 + 540) % 360 - 180) > alcance * 1.6) continue;
+      const p = projetar(lista[i], lista[i + 1], raio);
+      if (p && p[0] > -tam && p[0] < lado + tam && p[1] > -tam && p[1] < lado + tam) {
+        ctx.fillRect(p[0] - tam / 2, p[1] - tam / 2, tam, tam);
+      }
+    }
+  }
+
   function desenhar(agora) {
     const raio = lado * 0.46 * zoom;
     const { pontos, linhas } = window.PE_TERRA;
@@ -40,9 +74,13 @@
 
     ctx.fillStyle = '#7d82b8';
     const tam = Math.min(3, 1.5 * Math.sqrt(zoom));
-    for (let i = 0; i < pontos.length; i += 2) {
-      const p = projetar(pontos[i], pontos[i + 1], raio);
-      if (p) ctx.fillRect(p[0] - tam / 2, p[1] - tam / 2, tam, tam);
+    pintarPontos(pontos, raio, tam);
+    // aparecem aos poucos durante a aproximação
+    if (zoom > 3) {
+      extras ||= calcularExtras(pontos);
+      ctx.globalAlpha = Math.min(1, (zoom - 3) / 5);
+      pintarPontos(extras, raio, tam);
+      ctx.globalAlpha = 1;
     }
 
     ctx.strokeStyle = 'rgba(139, 157, 255, .45)';
