@@ -138,6 +138,32 @@ window.peRadar = (function () {
       if (!whats) registrar('clique_cta', { rotulo: alvo.textContent.trim().slice(0, 40) }, true);
     });
 
+    // 3 ou mais toques seguidos no mesmo lugar: algo irritou ou não respondeu
+    let toques = [];
+    document.addEventListener('pointerdown', (evento) => {
+      const agora = Date.now();
+      toques = toques.filter((t) => agora - t.em < 1000 && Math.hypot(t.x - evento.clientX, t.y - evento.clientY) < 30);
+      toques.push({ em: agora, x: evento.clientX, y: evento.clientY });
+      if (toques.length !== 3) return;
+      anotar('tocou várias vezes seguidas no mesmo lugar');
+      registrar('rage_click', {}, true);
+    }, { passive: true });
+
+    // intenção de saída: mouse escapando pelo topo, ou a página indo para o fundo
+    let avisouTopo = 0;
+    document.addEventListener('mouseout', (evento) => {
+      if (evento.relatedTarget || evento.clientY > 0 || Date.now() - avisouTopo < 30000) return;
+      avisouTopo = Date.now();
+      anotar('levou o mouse para sair da página');
+      registrar('intencao_saida', { como: 'mouse' }, true);
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        anotar('saiu para outra aba ou aplicativo');
+        registrar('intencao_saida', { como: 'troca_de_app' }, true);
+      } else anotar('voltou para a página');
+    });
+
     // o bloco que está no meio da tela agora
     function blocoNoMeio() {
       const aba = abaAberta();
