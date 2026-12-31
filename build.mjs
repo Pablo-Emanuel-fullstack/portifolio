@@ -2,7 +2,7 @@
 // Variáveis (Settings > Environment Variables): SUPABASE_URL e SUPABASE_ANON_KEY.
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 
-const PUBLICOS = ['index.html', 'privacidade.html', 'styles-01.css', 'script.js', 'voltar.js', 'globo.js', 'terra.js', 'favicon.ico', 'foto-perfil.webp', 'fotos'];
+const PUBLICOS = ['index.html', 'privacidade.html', 'styles-01.css', 'script.js', 'radar.js', 'voltar.js', 'globo.js', 'terra.js', 'favicon.ico', 'foto-perfil.webp', 'fotos'];
 const url = (process.env.SUPABASE_URL || '').trim();
 const chave = (process.env.SUPABASE_ANON_KEY || '').trim();
 

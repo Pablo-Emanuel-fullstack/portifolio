@@ -21,7 +21,7 @@
   }
   const escolha = lerEscolha();
   const aceitou = escolha === 'sim';
-  const DO_RASTREIO = ['pe_visitas', 'pe_id', 'pe_clicou', 'pe_tempo', 'pe_contada', 'pe_origem', 'pe_registrada', 'pe_primeira', 'pe_ultima', 'pe_anterior', 'pe_inicio', 'pe_aba_atual'];
+  const DO_RASTREIO = ['pe_visitas', 'pe_id', 'pe_clicou', 'pe_tempo', 'pe_contada', 'pe_origem', 'pe_registrada', 'pe_primeira', 'pe_ultima', 'pe_anterior', 'pe_inicio', 'pe_aba_atual', 'pe_feed'];
   function apagarRastreio() {
     DO_RASTREIO.forEach((chave) => {
       try { localStorage.removeItem(chave); sessionStorage.removeItem(chave); } catch (e) { /* nada guardado */ }
@@ -129,6 +129,8 @@
   document.body.classList.toggle('sem-rastreio', !aceitou);
   if (!aceitou) texto('.js-selo', 'Rastreamento desligado');
 
+  const radar = window.peRadar({ aceitou, ler, gravar, registrar });
+
   // Rolagem de 50% e 90%: uma vez por carregamento, só na dataLayer.
   const marcos = [50, 90];
   window.addEventListener('scroll', () => {
@@ -222,6 +224,7 @@
     tempos[area] = { ...item, s: (Number(item.s) || 0) + 1, visto: Math.max(Number(item.visto) || 0, visto) };
     porEnviar[area] = (porEnviar[area] || 0) + 1;
     gravar('localStorage', 'pe_tempo', JSON.stringify(tempos));
+    radar.cadaSegundo();
     mostrarTempos();
   }
 
