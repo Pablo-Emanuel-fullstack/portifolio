@@ -139,7 +139,6 @@ h2 { font-size: clamp(1.8rem, 4.5vw, 2.75rem); margin-bottom: 1rem; }
 .painel__apoio { color: var(--apagado); margin-bottom: 1.25rem; }
 .painel dd a { font-weight: 400; font-size: .85rem; color: var(--destaque); white-space: nowrap; }
 body:not(.viu-demo) .so-depois { visibility: hidden; }
-.sobre p { color: var(--apagado); max-width: 62ch; margin-top: 1rem; }
 .final h2 { margin-bottom: 1.75rem; }
 
 .rodape { border-top: 1px solid var(--borda); padding: 2rem 1.25rem 3rem; color: var(--apagado); font-size: .8rem; text-align: center; }
@@ -617,3 +616,21 @@ h1, h2 { text-wrap: balance; }
 /* botão com cara de link */
 .link { display: block; margin-top: .35rem; padding: 0; font: .8rem var(--mono); color: var(--destaque); background: none; border: 0; text-decoration: underline; cursor: pointer; }
 .link[hidden] { display: none; }
+
+/* no celular a foto aparece uma vez só, em "Quem é o Pablo" */
+@media (max-width: 760px) { .cartao--centro { display: none; } }
+
+/* página de privacidade */
+.politica h1 { margin: 1.5rem 0 .5rem; text-align: left; font-size: clamp(2rem, 6vw, 2.6rem); }
+.politica h2 { font: 400 1.25rem var(--titulo); margin: 2.25rem 0 .75rem; }
+.politica p, .politica li { color: var(--apagado); max-width: 68ch; }
+.politica p { margin-bottom: .75rem; }
+.politica ul { padding-left: 1.2rem; }
+.politica li { margin-bottom: .4rem; }
+.politica strong { color: var(--texto); }
+
+/* leitura no celular: nada de texto abaixo de 12px e links fáceis de tocar */
+.painel dt, .dado dt, .anuncio b, .decisao__sabe span, .decisao__faz span { font-size: .75rem; }
+.painel dd a, .painel dd .link, .rodape a { display: inline-block; padding-block: .45rem; }
+.painel dd .link { margin: 0 0 0 .75rem; font-size: .85rem; }
+.painel dd .link[hidden] { display: none; }

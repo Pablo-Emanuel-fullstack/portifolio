@@ -74,9 +74,6 @@
       body: JSON.stringify({ evento, visitante: id, visita, origem: origem.slice(0, 80), aparelho, codigo: codigo.slice(0, 100), ...extra })
     }).catch(() => { /* a página funciona mesmo sem o registro */ });
   }
-  if (gravaNoServidor) {
-    texto('.js-privacidade', 'registramos a visita, a origem, o tipo de aparelho, o tempo em cada aba e os cliques no WhatsApp, com um código aleatório, sem nome nem localização.');
-  }
   if (!ler('sessionStorage', 'pe_registrada')) {
     registrar('visita');
     gravar('sessionStorage', 'pe_registrada', '1');
@@ -163,7 +160,6 @@
       li.classList.toggle('mais', maior > 0 && segundos[i] === maior);
     });
     texto('.js-tempo-total', duracao(total));
-    texto('.js-resumo', 'Você já teve ' + visita + (visita === 1 ? ' visita' : ' visitas') + ' e passou ' + duracao(total) + ' analisando a página. Abaixo, o que você viu de cada aba e onde o tempo ficou.');
   }
   setInterval(contar, 1000);
 
@@ -357,11 +353,11 @@
       const jaViu = juntar(ordem.filter((p) => vistas.has(p)).map((p) => PARTES[p].viu));
       let titulo, frase;
       if (!alvo) {
-        titulo = 'Você já conhece todo o meu potencial.';
+        titulo = 'Você viu o caminho inteiro.';
         frase = 'Que tal me mandar uma mensagem e contar o que o seu negócio precisa?';
       } else if (faltam.length === 1) {
-        titulo = 'Você conhece quase todo o meu potencial.';
-        frase = 'Falta só entender ' + PARTES[alvo].falta + '.';
+        titulo = 'Falta ver ' + PARTES[alvo].falta + '.';
+        frase = 'Você já viu ' + jaViu + '.';
       } else {
         titulo = vistas.size === 1 && atual === 'perfil' ? 'Vai parar na melhor parte?' : PARTES[alvo].chamada;
         frase = 'Você já viu ' + jaViu + '.';
@@ -682,6 +678,11 @@
     montarTabela(rx, ry);
 
     cartoes.forEach((cartao, i) => {
+      // no celular a foto do topo não aparece, então não tem cordão até ela
+      if (!cartao.offsetWidth) {
+        fios[i].forEach((fio) => fio.setAttribute('d', ''));
+        return;
+      }
       let fim;
       if (telaLarga.matches) {
         const ponto = naCurva(volta + i / cartoes.length);

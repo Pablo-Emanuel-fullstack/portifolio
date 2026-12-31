@@ -164,7 +164,7 @@
           <div><dt>Código do seu contato</dt><dd class="js-codigo"></dd></div>
         </dl>
         <div class="areas-vistas">
-          <p class="areas-vistas__resumo js-resumo"></p>
+          <p class="areas-vistas__resumo">O que você viu de cada aba e onde o tempo ficou.</p>
           <p class="legenda"><span><svg class="sinal sinal--rolagem" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/></svg>Quanto você viu da aba</span><span><svg class="sinal sinal--tempo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Parte do seu tempo</span></p>
           <ul>
             <li data-area="perfil"><span>Perfil</span><b>ainda não abriu</b><div class="duas"><p><svg class="sinal sinal--rolagem" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/></svg><progress class="duas__rolagem" max="100" value="0" aria-label="Quanto você viu de Perfil"></progress><i class="v-rolagem"></i></p><p><svg class="sinal sinal--tempo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><progress class="duas__tempo" max="100" value="0" aria-label="Parte do seu tempo em Perfil"></progress><i class="v-tempo"></i></p></div></li>
@@ -193,12 +193,6 @@
         <li><p class="decisao__sabe"><span>Você sabe</span>Quantas vezes voltou</p><p class="decisao__faz"><span>Você faz</span>Chama primeiro quem está mais perto de comprar.</p></li>
         <li><p class="decisao__sabe"><span>Você sabe</span>Que viu e não chamou</p><p class="decisao__faz"><span>Você faz</span>Mostra um novo anúncio para essa pessoa, em vez de perder o contato.</p></li>
       </ul>
-    </section>
-
-    <section class="bloco sobre">
-      <h2 data-cmd="diff so-anuncio anuncio-com-sistema">O que muda quando o gestor de tráfego também desenvolve sistemas</h2>
-      <p>Um gestor de tráfego coloca o seu anúncio na frente de quem pode comprar e cuida para o dinheiro render. Quem também desenvolve sistemas vai além do painel de anúncios: instala o rastreamento, liga o formulário e o WhatsApp ao CRM e automatiza o retorno ao lead.</p>
-      <p>Na prática, você não precisa juntar três fornecedores para saber de onde veio uma venda.</p>
     </section>
 
     <section class="bloco proximo">
@@ -278,14 +272,7 @@
     <section class="bloco">
       <h2 data-cmd="./vender.sh">Processo comercial</h2>
       <p class="bloco__texto">O lead chegou. Agora é não deixar ele esfriar.</p>
-      <ul class="areas">
-        <li><h3>Atendimento do lead</h3><p>Resposta rápida e um bot para quem chama fora de hora.</p></li>
-        <li><h3>Funil</h3><p>Cada contato em uma etapa, para saber quem falta chamar.</p></li>
-        <li><h3>CRM</h3><p>Tudo registrado, sem depender da memória.</p></li>
-        <li><h3>Retorno</h3><p>Mensagens e avisos automáticos na hora certa.</p></li>
-        <li><h3>Venda</h3><p>Acompanho em que ponto as pessoas desistem e ajusto o processo.</p></li>
-      </ul>
-      <p class="areas__fecho">E não paro em coletar o dado: transformo em informação que dá para usar, como quantos contatos viram venda e em que ponto eles desistem.</p>
+      <p class="areas__fecho">Bot para quem chama fora de hora, funil por etapa, CRM, retorno automático e acompanhamento até a venda. No fim você vê quantos contatos viraram venda e em que ponto eles desistem.</p>
     </section>
 
     <section class="bloco caminhos">
@@ -444,7 +431,6 @@
         <a class="botao botao--linha" href="#rastreamento">Rastreamento</a>
       </div>
     </section>
-    </div>
 
     <section class="bloco final">
       <h2 data-cmd="./contato">Gostou do que viu?</h2>
@@ -461,10 +447,12 @@
       </div>
       <p class="final__nota">Procurando alguém para o seu time? Pode chamar também.</p>
     </section>
+    </div>
+
   </main>
 
   <footer class="rodape">
-    <p><strong>Privacidade:</strong> <span class="js-privacidade">a contagem de visitas e o tempo em cada aba ficam guardados só no seu navegador.</span> A região é consultada pelo seu IP, no serviço GeoJS, quando você chega à parte de rastreamento.</p>
+    <p><strong>Privacidade:</strong> a visita, a origem, o tipo de aparelho, o tempo em cada aba e os cliques no WhatsApp são registrados em um banco de dados próprio, com um código aleatório. A região é consultada pelo seu IP, no serviço GeoJS, quando você chega à parte de rastreamento. <a href="privacidade.html">Política de privacidade</a></p>
     <p class="rodape__eco" aria-hidden="true">$ echo "feito no terminal, em Nova Serrana"<span class="cursor"></span></p>
     <p>Pablo Emanuel, Nova Serrana (MG). <a href="mailto:pe72684@gmail.com">Enviar e-mail</a></p>
   </footer>
