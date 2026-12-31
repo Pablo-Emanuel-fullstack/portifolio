@@ -15,7 +15,8 @@ async function consultar(consulta) {
         signal: AbortSignal.timeout(6000)
       });
       if (resposta.ok) return (await resposta.json()).elements || [];
-    } catch (e) { /* tenta o próximo servidor */ }
+      console.error('cidades:', new URL(servidor).hostname, 'respondeu', resposta.status);
+    } catch (e) { console.error('cidades:', new URL(servidor).hostname, e.name); } // tenta o próximo servidor
   }
   return null;
 }
