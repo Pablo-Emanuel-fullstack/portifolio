@@ -29,14 +29,6 @@
   <main>
     <div class="aba" data-aba="perfil">
     <section id="inicio" class="hero">
-      <div class="fundo" aria-hidden="true">
-        <img class="fundo__camada" data-velocidade="0.6" src="fundo-ceu.svg" alt="">
-        <img class="fundo__camada" data-velocidade="0.4" src="fundo-serra.svg" alt="">
-        <img class="fundo__camada" data-velocidade="0.15" src="fundo-frente.svg" alt="">
-        <canvas class="chuva"></canvas>
-      </div>
-      <svg class="cordoes" aria-hidden="true" focusable="false"></svg>
-
       <div class="hero__copy">
         <a class="selo" href="#rastreamento"><span class="selo__ponto"></span> Ao vivo: você está sendo traqueado</a>
         <h1>Do anúncio até a <em>venda</em><span class="cursor" aria-hidden="true"></span></h1>
@@ -45,50 +37,9 @@
           <a class="botao botao--claro" href="#demo">Ver o que eu já sei sobre você</a>
         </div>
       </div>
-
-      <div class="mural">
-        <figure class="cartao cartao--centro">
-          <img src="foto-perfil.png" alt="Pablo Emanuel" width="520" height="925">
-          <figcaption>Gestor de tráfego</figcaption>
-        </figure>
-
-        <figure class="cartao cartao--lead">
-          <div class="arte arte--conversa" aria-hidden="true">
-            <p>Oi! Vi seu anúncio.</p>
-            <p>Ainda tem horário?</p>
-            <p class="resposta">Tem sim. Qual dia?</p>
-          </div>
-          <figcaption>Lead</figcaption>
-        </figure>
-
-        <figure class="cartao cartao--venda">
-          <svg class="arte" viewBox="0 0 200 120" aria-hidden="true">
-            <path d="M30 18h140l-24 24H54zM58 50h84l-20 22H78zM80 80h40v22H80z"/>
-          </svg>
-          <figcaption>Venda</figcaption>
-        </figure>
-
-        <figure class="cartao cartao--marketing">
-          <svg class="arte" viewBox="0 0 200 120" aria-hidden="true">
-            <path d="M24 100h152M40 100V76M70 100V62M100 100V68M130 100V44M160 100V26M38 58l32-18 30 8 30-24 30-14"/>
-          </svg>
-          <figcaption>Marketing</figcaption>
-        </figure>
-
-        <figure class="cartao cartao--codigo">
-          <div class="arte arte--codigo" aria-hidden="true">
-<pre>botao.onclick = () => {
-  registrar('lead', {
-    origem: 'instagram',
-    visita: 3
-  });
-};</pre>
-          </div>
-          <figcaption>Desenvolvimento</figcaption>
-        </figure>
-      </div>
     </section>
 
+    <div class="sobe">
     <section class="bloco quem">
       <h2 data-cmd="whoami">Quem é o Pablo</h2>
       <p class="bloco__texto">Gestor de tráfego com base em desenvolvimento de sistemas. Não paro no anúncio: acompanho o lead até a venda e construo o que falta no caminho.</p>
@@ -141,6 +92,7 @@
       </div>
     </section>
     </div>
+    </div>
     <div class="aba" data-aba="rastreamento">
     <section id="demo" class="bloco demo">
       <h2 data-cmd="rastrear --visitante">O que eu descubro sobre um lead seu</h2>
@@ -183,7 +135,7 @@
       </div>
     </section>
 
-    <section class="bloco decisoes">
+    <section class="bloco decisoes com-foto com-foto--decisoes">
       <h2 data-cmd="./decidir.sh">E o que você faz com esses dados?</h2>
       <p class="bloco__texto">Cada dado vira uma decisão:</p>
       <ul class="decisoes__lista">
@@ -205,7 +157,7 @@
     </section>
     </div>
     <div class="aba" data-aba="demanda">
-    <section class="bloco">
+    <section class="bloco com-foto com-foto--demanda">
       <h2 data-cmd="./atrair.sh">Geração de demanda</h2>
       <p class="bloco__texto">Fazer a pessoa certa ver, entender e chamar.</p>
       <ul class="areas">
@@ -213,6 +165,27 @@
         <li><h3>Copy</h3><p>Escrevo o texto do anúncio e da página falando do problema de quem compra.</p></li>
         <li><h3>Landing page</h3><p>Monto a página para onde o anúncio leva, já com o rastreamento instalado.</p></li>
       </ul>
+    </section>
+
+    <section class="bloco anuncio-feed">
+      <h2 data-cmd="./anuncio.sh">É assim que o seu cliente te vê</h2>
+      <p class="bloco__texto">No meio do feed, o anúncio tem poucos segundos para fazer a pessoa parar.</p>
+      <div class="anuncio-feed__grade">
+        <div class="feed" role="img" aria-label="Exemplo desenhado de um anúncio no meio de um feed">
+          <div class="feed__rolo">
+            <div class="post post--vago"><p class="post__topo"><i></i><span></span></p><p class="post__linha"></p><p class="post__linha post__linha--curta"></p><div class="post__foto"></div></div>
+            <div class="post post--ad"><p class="post__topo"><i>LE</i><span><b>Loja Exemplo</b><small>Patrocinado</small></span></p><p class="post__texto">Cansado de comprar tudo separado? O kit completo chega em um pedido só.</p><svg class="post__arte" viewBox="0 0 240 150" aria-hidden="true"><rect width="240" height="150" rx="12" fill="#f2f4f2"/><ellipse cx="120" cy="132" rx="84" ry="9" fill="#ff6c0a"/><g fill="#ff6c0a"><rect x="66" y="52" width="40" height="80" rx="10"/><rect x="78" y="36" width="16" height="18" rx="3"/></g><g fill="#ff6c0a"><rect x="112" y="30" width="44" height="102" rx="14"/><rect x="124" y="14" width="20" height="18" rx="4"/></g><g fill="#fff"><rect x="72" y="80" width="28" height="28" rx="5"/><rect x="119" y="66" width="30" height="38" rx="5"/><rect x="162" y="96" width="36" height="36" rx="10"/></g><rect x="160" y="86" width="40" height="14" rx="5" fill="#ff6c0a"/></svg><p class="post__chamada"><span><small>lojaexemplo.com</small><b>Kit de cuidados</b></span><em>Saiba mais</em></p><p class="post__acoes"><span>♡ 214</span><span>💬 38</span><span>↗ 12</span></p></div>
+            <div class="post post--vago"><p class="post__topo"><i></i><span></span></p><p class="post__linha"></p><p class="post__linha post__linha--curta"></p><div class="post__foto"></div></div>
+          </div>
+        </div>
+        <ol class="feed__notas">
+          <li><b>Para quem aparece</b><span>Público escolhido pela região e pelo interesse.</span></li>
+          <li><b>O texto</b><span>Começa pelo problema de quem compra.</span></li>
+          <li><b>A imagem</b><span>Testo várias e fico com a que mais vende.</span></li>
+          <li><b>O botão</b><span>Leva para o WhatsApp ou para a página.</span></li>
+        </ol>
+      </div>
+      <p class="funil__nota">Anúncio, loja e números de exemplo.</p>
     </section>
 
     <section class="bloco como">
@@ -275,7 +248,7 @@
       <p class="areas__fecho">Bot para quem chama fora de hora, funil por etapa, CRM, retorno automático e acompanhamento até a venda. No fim você vê quantos contatos viraram venda e em que ponto eles desistem.</p>
     </section>
 
-    <section class="bloco caminhos">
+    <section class="bloco caminhos com-foto com-foto--comercial">
       <h2>Por onde o seu cliente compra?</h2>
       <p>Escolha um caminho para ver o exemplo.</p>
       <div class="caminhos__botoes" role="group" aria-label="Caminho da venda">

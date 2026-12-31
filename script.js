@@ -641,158 +641,23 @@
     }));
   })();
 
-  // Órbita, parallax e cordões. Na tela larga os cartões giram em volta da copy.
-  const hero = $('.hero');
-  const svg = $('.cordoes');
-  const cartoes = Array.from(hero.querySelectorAll('.cartao'));
-  const telaLarga = window.matchMedia('(min-width: 1200px)');
-  const semMovimento = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const VOLTA = 90000; // milissegundos por volta completa
-  const fios = cartoes.map(() => ['fio', 'luz'].map((classe) => {
-    const fio = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    fio.setAttribute('class', classe);
-    svg.appendChild(fio);
-    return fio;
-  }));
-
-  // Curva com cantos cheios: mantém os cartões nas bordas, longe do texto.
-  // A tabela de distâncias deixa a velocidade igual nas retas e nos cantos.
-  const canto = (v) => Math.sign(v) * Math.abs(v) ** (1 / 3);
-  const PASSOS = 720;
-  let tabela = null;
-
-  function montarTabela(rx, ry) {
-    if (tabela && tabela.rx === rx && tabela.ry === ry) return;
-    const pontos = [];
-    const distancias = [0];
-    for (let i = 0; i <= PASSOS; i++) {
-      const t = i / PASSOS * 2 * Math.PI;
-      pontos.push({ x: canto(Math.cos(t)) * rx, y: canto(Math.sin(t)) * ry });
-      if (i) distancias.push(distancias[i - 1] + Math.hypot(pontos[i].x - pontos[i - 1].x, pontos[i].y - pontos[i - 1].y));
+  // Parallax do topo: ele fica parado e o resto do perfil sobe por cima.
+  (function topoParado() {
+    const hero = $('.hero');
+    const copia = hero.querySelector('.hero__copy');
+    const semMovimento = window.matchMedia('(prefers-reduced-motion: reduce)');
+    function mover() {
+      if (!hero.offsetParent) return;
+      // em tela baixa o topo rola até o fim antes de parar
+      hero.style.top = Math.min(0, window.innerHeight - hero.offsetHeight) + 'px';
+      const parte = semMovimento.matches ? 0 : Math.min(1, window.scrollY / window.innerHeight);
+      copia.style.transform = 'translateY(' + -90 * parte + 'px)';
+      copia.style.opacity = 1 - parte * 1.2;
+      hero.style.filter = 'brightness(' + (1 - parte * 0.55) + ')';
     }
-    tabela = { rx, ry, pontos, distancias };
-  }
-
-  // fracao: quanto da volta já foi percorrido, de 0 a 1.
-  function naCurva(fracao) {
-    const { pontos, distancias } = tabela;
-    const alvo = (fracao % 1) * distancias[PASSOS];
-    let i = 1;
-    let fim = PASSOS;
-    while (i < fim) {
-      const meio = (i + fim) >> 1;
-      if (distancias[meio] < alvo) i = meio + 1; else fim = meio;
-    }
-    const parte = (alvo - distancias[i - 1]) / (distancias[i] - distancias[i - 1] || 1);
-    return {
-      x: pontos[i - 1].x + (pontos[i].x - pontos[i - 1].x) * parte,
-      y: pontos[i - 1].y + (pontos[i].y - pontos[i - 1].y) * parte
-    };
-  }
-
-  let volta = 0.5; // o cartão da foto começa à esquerda
-  let antes = 0;
-  let visivel = true;
-  let pausado = false;
-
-  // A órbita passa por fora da copy: o raio vertical acompanha a altura dela.
-  function posicionar() {
-    const ry = $('.hero__copy').offsetHeight / 2 + 140;
-    hero.style.minHeight = telaLarga.matches ? 2 * ry + 240 + 'px' : '';
-    const base = hero.getBoundingClientRect();
-    const meio = { x: base.width / 2, y: base.height / 2 };
-    const rx = Math.min(meio.x - 115, 540);
-
-    montarTabela(rx, ry);
-
-    cartoes.forEach((cartao, i) => {
-      // no celular a foto do topo não aparece, então não tem cordão até ela
-      if (!cartao.offsetWidth) {
-        fios[i].forEach((fio) => fio.setAttribute('d', ''));
-        return;
-      }
-      let fim;
-      if (telaLarga.matches) {
-        const ponto = naCurva(volta + i / cartoes.length);
-        const x = ponto.x;
-        const y = ponto.y;
-        cartao.style.transform = 'translate(' + x + 'px, ' + y + 'px)';
-        fim = { x: meio.x + x, y: meio.y + y };
-      } else {
-        cartao.style.transform = '';
-        const r = cartao.getBoundingClientRect();
-        fim = { x: r.left - base.left + r.width / 2, y: r.top - base.top + r.height / 2 };
-      }
-      const copy = $('.hero__copy');
-      const inicio = telaLarga.matches ? meio
-        : { x: meio.x, y: copy.offsetTop + copy.offsetHeight };
-      const d = 'M' + inicio.x + ' ' + inicio.y + ' Q' + (inicio.x + (fim.x - inicio.x) * 0.3) + ' ' +
-        (Math.max(inicio.y, fim.y) + 90) + ' ' + fim.x + ' ' + fim.y;
-      fios[i].forEach((fio) => fio.setAttribute('d', d));
-    });
-  }
-
-  const camadas = Array.from(hero.querySelectorAll('.fundo__camada'));
-  function moverFundo() {
-    if (semMovimento.matches) return;
-    const rolou = Math.max(0, -hero.getBoundingClientRect().top);
-    camadas.forEach((camada) => {
-      camada.style.transform = 'translateY(' + rolou * camada.dataset.velocidade + 'px)';
-    });
-  }
-
-  // Chuva de caracteres discreta atrás do topo; fica de fora em aparelho fraco.
-  (function chuva() {
-    const tela = hero.querySelector('.chuva');
-    const ctx = tela.getContext('2d');
-    if (!ctx || semMovimento.matches || (navigator.hardwareConcurrency || 4) < 4) return;
-    const LETRA = 16;
-    const SINAIS = '01<>{}=/;';
-    let gotas = [];
-    let ultimo = 0;
-    function medir() {
-      tela.width = tela.clientWidth;
-      tela.height = tela.clientHeight;
-      gotas = Array.from({ length: Math.ceil(tela.width / (LETRA * 2)) }, () => Math.random() * tela.height / LETRA);
-    }
-    function pingar(agora) {
-      requestAnimationFrame(pingar);
-      if (!visivel || agora - ultimo < 90) return;
-      ultimo = agora;
-      // Apaga aos poucos o que já caiu, mantendo o fundo transparente.
-      ctx.globalCompositeOperation = 'destination-out';
-      ctx.fillStyle = 'rgba(0, 0, 0, .14)';
-      ctx.fillRect(0, 0, tela.width, tela.height);
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.fillStyle = '#ff6c0a';
-      ctx.font = LETRA - 3 + 'px monospace';
-      gotas.forEach((linha, i) => {
-        ctx.fillText(SINAIS[Math.floor(Math.random() * SINAIS.length)], i * LETRA * 2, linha * LETRA);
-        gotas[i] = linha * LETRA > tela.height && Math.random() > 0.97 ? 0 : linha + 1;
-      });
-    }
-    medir();
-    new ResizeObserver(medir).observe(tela);
-    requestAnimationFrame(pingar);
+    window.addEventListener('scroll', mover, { passive: true });
+    window.addEventListener('resize', mover);
+    window.addEventListener('aba', mover);
+    mover();
   })();
-
-  function quadro(agora) {
-    const passo = antes ? Math.min(agora - antes, 50) : 0;
-    antes = agora;
-    if (visivel) {
-      if (telaLarga.matches && !pausado && !semMovimento.matches) volta = (volta + passo / VOLTA) % 1;
-      posicionar();
-      moverFundo();
-    }
-    requestAnimationFrame(quadro);
-  }
-
-  // Parar o mouse sobre um cartão segura a órbita.
-  cartoes.forEach((cartao) => {
-    cartao.addEventListener('mouseenter', () => { pausado = true; });
-    cartao.addEventListener('mouseleave', () => { pausado = false; });
-  });
-  new IntersectionObserver(([item]) => { visivel = item.isIntersecting; }).observe(hero);
-  posicionar();
-  requestAnimationFrame(quadro);
 })();
