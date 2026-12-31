@@ -660,13 +660,23 @@
     mover();
   })();
 
-  // O botão fixo de WhatsApp sai da frente enquanto há um celular de exemplo na tela.
-  (function liberarCelular() {
-    const naTela = new Set();
-    const observador = new IntersectionObserver((itens) => {
-      itens.forEach((item) => (item.isIntersecting ? naTela.add(item.target) : naTela.delete(item.target)));
-      document.body.classList.toggle('vendo-fone', naTela.size > 0);
-    });
-    document.querySelectorAll('.fone, .feed').forEach((fone) => observador.observe(fone));
+  // O botão fixo de WhatsApp só aparece no fim da aba, depois que a pessoa viu o conteúdo,
+  // e nunca junto de outro botão de WhatsApp que já esteja na tela.
+  (function botaoNoFim() {
+    const flutuante = $('.flutuante');
+    const outros = [...document.querySelectorAll('main .js-whats')];
+    function atualizar() {
+      const falta = document.documentElement.scrollHeight - window.scrollY - window.innerHeight;
+      const repetido = outros.some((botao) => {
+        const caixa = botao.getBoundingClientRect();
+        return caixa.height && caixa.bottom > 0 && caixa.top < window.innerHeight;
+      });
+      const noFim = window.scrollY > window.innerHeight && falta < window.innerHeight * 0.6;
+      flutuante.classList.toggle('no-fim', noFim && !repetido);
+    }
+    window.addEventListener('scroll', atualizar, { passive: true });
+    window.addEventListener('resize', atualizar);
+    window.addEventListener('aba', atualizar);
+    atualizar();
   })();
 })();

@@ -720,4 +720,4 @@ body { overflow-x: clip; }
 .aba[data-aba="comercial"] .com-foto.caminhos { padding-top: 2.5rem; padding-bottom: 2rem; }
 .aba[data-aba="comercial"] .com-foto.caminhos::before { top: -9rem; bottom: -2rem; opacity: .36; }
 .quem .bloco__texto { margin-inline: 0; }
-@media (max-width: 760px) { .vendo-fone .flutuante { visibility: hidden; } }
+.flutuante:not(.no-fim) { visibility: hidden; }
