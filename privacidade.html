@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; base-uri 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; base-uri 'self';">
   <meta name="color-scheme" content="light dark">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Política de privacidade | Pablo Emanuel</title>
@@ -15,7 +15,7 @@
 </head>
 <body class="legal">
   <main class="bloco politica">
-    <p><a href="index.html">← Voltar para a página</a></p>
+    <p><a class="js-voltar" href="index.html">← Voltar para a página</a></p>
     <h1>Política de privacidade</h1>
     <p>Atualizada em dezembro de 2026.</p>
     <p>Esta é a página pessoal de <strong>Pablo Emanuel</strong>, de Nova Serrana (MG), responsável pelos dados tratados aqui. Contato: <a href="mailto:pe72684@gmail.com">pe72684@gmail.com</a>.</p>
@@ -34,7 +34,7 @@
     <p>Esses registros <strong>não incluem</strong> nome, telefone, e-mail, gênero, região nem coordenadas.</p>
 
     <h2>O que fica no seu navegador</h2>
-    <p>A página não usa cookies. A sua escolha, com a data e a versão do texto, e as partes que você abriu (só até fechar a aba) são guardadas no armazenamento do navegador. Se você aceitar, ele guarda também o número de visitas, o código aleatório, o tempo em cada aba, quantas vezes abriu cada uma, se você já clicou no WhatsApp e a origem da visita. Se recusar, ou mudar de ideia, esses dados são apagados do navegador.</p>
+    <p>A página não usa cookies. A sua escolha, com a data e a versão do texto, e as partes que você abriu (só até fechar a aba) são guardadas no armazenamento do navegador. Se você aceitar, ele guarda também o número de visitas, a data da primeira e da última, o código aleatório, o tempo em cada aba, quantas vezes abriu cada uma, se você já clicou no WhatsApp e a origem da visita. Se recusar, ou mudar de ideia, esses dados são apagados do navegador.</p>
 
     <h2>Localização</h2>
     <p>Se você aceitou, quando chega à parte de rastreamento o seu endereço IP passa por uma função da própria página e pelo serviço GeoJS, para estimar a cidade e a operadora. O IP, a operadora e a cidade aparecem só na sua tela e não são guardados pela página.</p>
@@ -52,5 +52,6 @@
     <h2>Por quanto tempo e quais são os seus direitos</h2>
     <p>Os registros são guardados enquanto forem úteis para essas finalidades. Você pode pedir acesso, correção ou exclusão pelo e-mail acima, informando o código do contato que aparece na parte de rastreamento.</p>
   </main>
+  <script src="voltar.js"></script>
 </body>
 </html>

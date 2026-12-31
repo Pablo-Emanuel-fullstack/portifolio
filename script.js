@@ -21,7 +21,7 @@
   }
   const escolha = lerEscolha();
   const aceitou = escolha === 'sim';
-  const DO_RASTREIO = ['pe_visitas', 'pe_id', 'pe_clicou', 'pe_tempo', 'pe_contada', 'pe_origem', 'pe_registrada'];
+  const DO_RASTREIO = ['pe_visitas', 'pe_id', 'pe_clicou', 'pe_tempo', 'pe_contada', 'pe_origem', 'pe_registrada', 'pe_primeira', 'pe_ultima', 'pe_anterior', 'pe_inicio', 'pe_aba_atual'];
   function apagarRastreio() {
     DO_RASTREIO.forEach((chave) => {
       try { localStorage.removeItem(chave); sessionStorage.removeItem(chave); } catch (e) { /* nada guardado */ }
@@ -36,8 +36,16 @@
 
   // Uma visita por aba aberta: recarregar a página não conta de novo.
   let visita = Number(ler('localStorage', 'pe_visitas')) || 0;
+  const agora = Date.now();
+  // quem já tinha visitas antes deste registro passa a ter a data de hoje como a mais antiga conhecida
+  const primeira = Number(ler('localStorage', 'pe_primeira')) || agora;
   if (!ler('sessionStorage', 'pe_contada') || !visita) {
     visita += 1;
+    // "última visita" é a anterior a esta: guardo à parte antes de marcar a de agora
+    gravar('sessionStorage', 'pe_anterior', ler('localStorage', 'pe_ultima') || '');
+    gravar('sessionStorage', 'pe_inicio', agora);
+    gravar('localStorage', 'pe_primeira', primeira);
+    gravar('localStorage', 'pe_ultima', agora);
     gravar('localStorage', 'pe_visitas', visita);
     gravar('sessionStorage', 'pe_contada', '1');
   }
@@ -170,7 +178,20 @@
   }).observe($('#demo'));
 
   // Painel "o que eu já sei sobre você"
-  const inicio = Date.now();
+  const inicio = Number(ler('sessionStorage', 'pe_inicio')) || agora; // voltar da privacidade não zera
+  const anterior = Number(ler('sessionStorage', 'pe_anterior')) || 0;
+  const quando = (ms) => {
+    const d = new Date(ms);
+    return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' às ' +
+      d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }).replace(':', 'h');
+  };
+  function fraseDeRetorno() {
+    if (visita < 2 || !anterior) return '';
+    const min = Math.floor((inicio - anterior) / 60000);
+    const passou = min < 60 ? Math.max(1, min) + ' min' : min < 1440 ? Math.floor(min / 60) + ' h'
+      : Math.floor(min / 1440) + (min < 2880 ? ' dia' : ' dias');
+    return 'Você entrou pela primeira vez em ' + quando(primeira) + '. Voltou depois de ' + passou + '.';
+  }
   const duracao = (s) => (s < 60 ? s + ' s' : Math.floor(s / 60) + ' min ' + (s % 60) + ' s');
 
   // Tempo e quanto a pessoa viu de cada aba, somando todas as visitas neste navegador.
@@ -179,11 +200,12 @@
   const porEnviar = {}; // segundos desta visita que ainda não foram para o servidor
 
   // Quantas vezes cada aba foi aberta, somando todas as visitas neste navegador.
-  let ultimaAba = '';
+  let ultimaAba = ler('sessionStorage', 'pe_aba_atual') || '';
   window.addEventListener('aba', () => {
     const aberta = document.querySelector('.aba:not([hidden])');
     if (!aceitou || !aberta || aberta.dataset.aba === ultimaAba) return;
     ultimaAba = aberta.dataset.aba;
+    gravar('sessionStorage', 'pe_aba_atual', ultimaAba);
     const item = tempos[ultimaAba] || { s: 0, visto: 0 };
     tempos[ultimaAba] = { ...item, vezes: (Number(item.vezes) || 0) + 1 };
     gravar('localStorage', 'pe_tempo', JSON.stringify(tempos));
@@ -287,6 +309,9 @@
     texto('.js-origem', origem);
     texto('.js-aparelho', aparelho);
     texto('.js-visita', visita);
+    texto('.js-primeira', quando(primeira));
+    texto('.js-ultima', anterior ? quando(anterior) : 'esta é a primeira');
+    texto('.js-retorno', fraseDeRetorno());
     texto('.js-clicou', ler('localStorage', 'pe_clicou') ? 'Sim' : 'Ainda não');
     texto('.js-codigo', codigo);
     frase();
