@@ -387,7 +387,7 @@
         titulo = 'Falta ver ' + PARTES[alvo].falta + '.';
         frase = 'Você já viu ' + jaViu + '.';
       } else {
-        titulo = vistas.size === 1 && atual === 'perfil' ? 'Vai parar na melhor parte?' : PARTES[alvo].chamada;
+        titulo = vistas.size === 1 && atual === 'perfil' ? 'Falta ver como eu trabalho' : PARTES[alvo].chamada;
         frase = 'Você já viu ' + jaViu + '.';
       }
       bloco.querySelector('.proximo__passo').textContent = 'Você viu ' + vistas.size + ' de 4 partes';

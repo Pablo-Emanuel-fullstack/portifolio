@@ -184,7 +184,7 @@ h1 em { text-shadow: 0 0 24px rgba(255, 108, 10, .35); }
 @keyframes piscar { 50% { opacity: 0; } }
 
 /* Comando antes de cada título */
-h2[data-cmd]::before {
+.aba[data-aba="rastreamento"] h2[data-cmd]::before {
   content: '$ ' attr(data-cmd); display: block; margin-bottom: .75rem;
   font: 400 .85rem var(--mono); letter-spacing: 0; color: var(--destaque);
 }
@@ -675,9 +675,8 @@ h1 em { background: linear-gradient(100deg, #ff6600, #ff6600); -webkit-backgroun
 :root { --vermelho: #ff0000; --vermelho-escuro: #b00000; }
 .pilula__marca { background: linear-gradient(100deg, #ff0000, #b00000); }
 .cursor { background: #ff0000; }
-/* luz vermelha esfumaçada no canto inferior direito dos cartões */
-.areas li, .quem__card, .passos li, .passos li:nth-child(2), .decisoes__lista li, .ficha, .painel dl div, .areas-vistas li,
-.jornada__passos li, .nota, .comparar > div, .final__passos li {
+/* luz vermelha só no que merece destaque: a ficha do lead, o que eu faço a mais e os números do visitante */
+.ficha, .comparar > div:last-child, .painel dl div {
   background-image: radial-gradient(130% 110% at 100% 100%, rgba(255, 0, 0, .26), rgba(176, 0, 0, .10) 38%, transparent 68%);
 }
 .msg--lead small::after { color: #0b84d8; }
@@ -698,3 +697,10 @@ h1 em { background: linear-gradient(100deg, #ff6600, #ff6600); -webkit-backgroun
 .com-aviso .flutuante { visibility: hidden; }
 /* horários da conversa e textos pequenos em fundo claro: contraste mínimo de 4.5 */
 .fone__topo div span, .msg small, .fone__barra span, .lp__marca small { color: #5c5c5c; }
+
+/* títulos de seção alinhados à esquerda, como o resto; só as chamadas de fim de página ficam centralizadas */
+.quem h2, .quem .bloco__texto, .caminhos, .demo > h2, .demo > .bloco__texto { text-align: left; }
+.demo > .bloco__texto { margin-inline: 0; }
+/* chamar no WhatsApp é sempre verde */
+a.botao.js-whats { background: #25d366; border-color: #25d366; color: #04210f; }
+.caminhos__botoes { margin-inline: 0; }
