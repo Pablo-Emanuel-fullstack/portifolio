@@ -365,6 +365,20 @@
     $('.js-gps').click();
   });
 
+  // Três cidades possíveis: consulta aberta no OpenStreetMap; se falhar, a lista local.
+  async function mostrarCidades(lat, lon) {
+    texto('.js-regiao', 'Procurando cidades por perto…');
+    let cidades = [];
+    try {
+      const resposta = await fetch('/api/cidades?lat=' + lat.toFixed(2) + '&lon=' + lon.toFixed(2), { signal: AbortSignal.timeout(20000) });
+      cidades = (await resposta.json()).cidades || [];
+    } catch (e) { /* cai na lista local */ }
+    if (!cidades.length) cidades = window.peCidades(lat, lon);
+    const juntas = cidades.length > 1 ? cidades.slice(0, -1).join(', ') + ' ou ' + cidades[cidades.length - 1] : cidades[0];
+    texto('.js-regiao', !juntas ? 'Sua posição, pelo GPS'
+      : (cidades.length > 1 ? 'Possivelmente uma destas: ' : 'Possivelmente: ') + juntas);
+  }
+
   $('.js-gps').addEventListener('click', () => {
     if (!navigator.geolocation) {
       texto('.js-gps-texto', 'Este navegador não informa a localização.');
@@ -381,10 +395,7 @@
         texto('.js-ver-globo', 'Ver no globo');
         document.getElementById('globo').classList.remove('globo--mundo');
         texto('.js-globo-legenda', 'Agora pelo GPS do seu aparelho, com a permissão que você deu.');
-        const cidades = window.peCidades(coords.latitude, coords.longitude);
-        texto('.js-regiao', cidades.length
-          ? 'Possivelmente uma destas: ' + cidades[0] + ', ' + cidades[1] + ' ou ' + cidades[2]
-          : 'Sua posição, pelo GPS');
+        mostrarCidades(coords.latitude, coords.longitude);
         regiao = ''; // a cidade estimada pelo IP deixa de valer
         frase();
         $('.js-nao-e-ai').hidden = true;

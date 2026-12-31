@@ -1,0 +1,42 @@
+// Função da Vercel: três cidades perto de um ponto, pelo Overpass (OpenStreetMap), sem conta nem chave.
+// Recebe a posição já arredondada (cerca de 1 km) e não guarda nada.
+const SERVIDORES = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+const RAIOS = [60000, 400000]; // em lugar isolado, procura mais longe
+
+const km = (lat1, lon1, lat2, lon2) => Math.hypot(lat2 - lat1, (((lon2 - lon1 + 540) % 360) - 180) * Math.cos(lat1 * Math.PI / 180)) * 111.2;
+
+async function consultar(consulta) {
+  for (const servidor of SERVIDORES) {
+    try {
+      const resposta = await fetch(servidor, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'pagina-pessoal/1.0' },
+        body: 'data=' + encodeURIComponent(consulta),
+        signal: AbortSignal.timeout(6000)
+      });
+      if (resposta.ok) return (await resposta.json()).elements || [];
+    } catch (e) { /* tenta o próximo servidor */ }
+  }
+  return null;
+}
+
+export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+  if (req.method !== 'GET') return res.status(405).json({ erro: 'use GET' });
+  const { searchParams } = new URL(req.url, 'http://local');
+  const ler = (nome) => (searchParams.get(nome) ? Number(searchParams.get(nome)) : NaN);
+  const lat = ler('lat'), lon = ler('lon');
+  if (!(Math.abs(lat) <= 90 && Math.abs(lon) <= 180)) return res.status(400).json({ erro: 'lat e lon inválidas' });
+  const a = lat.toFixed(2), o = lon.toFixed(2);
+
+  for (const raio of RAIOS) {
+    const lugares = await consultar('[out:json][timeout:5];node(around:' + raio + ',' + a + ',' + o + ')["place"~"^(city|town)$"];out body 500;');
+    if (!lugares) break;
+    const cidades = [...new Set(lugares
+      .filter((l) => l.tags && l.tags.name)
+      .sort((x, y) => km(a * 1, o * 1, x.lat, x.lon) - km(a * 1, o * 1, y.lat, y.lon))
+      .map((l) => l.tags['name:pt'] || l.tags.name))].slice(0, 3);
+    if (cidades.length === 3 || (cidades.length && raio === RAIOS[RAIOS.length - 1])) return res.status(200).json({ cidades });
+  }
+  res.status(200).json({ cidades: [] });
+}
