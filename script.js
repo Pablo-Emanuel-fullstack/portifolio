@@ -361,6 +361,33 @@
     );
   });
 
+  // Troca de conteúdo sem corte seco. Sem suporte no navegador, entra só um esmaecer em CSS.
+  const calmo = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function comTransicao(trocar, entrando) {
+    const cascata = () => {
+      const alvo = entrando();
+      if (!alvo || calmo.matches) return;
+      alvo.classList.remove('entrando');
+      void alvo.offsetWidth; // reinicia a animação
+      alvo.classList.add('entrando');
+    };
+    if (!document.startViewTransition || calmo.matches) { trocar(); cascata(); return; }
+    document.startViewTransition(() => { trocar(); cascata(); });
+  }
+
+  // Barra de leitura no topo.
+  (function progresso() {
+    const barra = $('.progresso');
+    function medir() {
+      const total = document.documentElement.scrollHeight - window.innerHeight;
+      barra.style.transform = 'scaleX(' + (total > 0 ? Math.min(1, window.scrollY / total) : 0) + ')';
+    }
+    window.addEventListener('scroll', medir, { passive: true });
+    window.addEventListener('resize', medir);
+    window.addEventListener('aba', medir);
+    medir();
+  })();
+
   // Abas: o endereço (#perfil, #rastreamento...) diz qual área aparece.
   (function abas() {
     const nav = $('.pilula');
@@ -406,6 +433,7 @@
       // endereço que não é de área (rodapé, fecho): fica onde está
       if (!painel && nome && trocou) return;
       const aberto = painel || paineis[0];
+      const mudar = () => {
       paineis.forEach((p) => { p.hidden = p !== aberto; });
       atual = links.find((link) => link.hash === '#' + aberto.dataset.aba);
       links.forEach((link) => (link === atual ? link.setAttribute('aria-current', 'page') : link.removeAttribute('aria-current')));
@@ -414,6 +442,9 @@
       if (dentro && !dentro.matches('.aba') && aberto.contains(dentro)) dentro.scrollIntoView();
       else if (trocou) window.scrollTo({ top: 0, behavior: 'instant' });
       window.dispatchEvent(new Event('scroll'));
+      };
+      if (trocou && aberto.hidden) comTransicao(mudar, () => aberto);
+      else mudar();
     }
     links.forEach((link) => {
       link.addEventListener('pointerenter', () => { apontado = link; mover(); });
@@ -722,13 +753,15 @@
   (function caminhos() {
     const botoes = [...document.querySelectorAll('[data-caminho]')];
     botoes.forEach((botao) => botao.addEventListener('click', () => {
+      if (botao.getAttribute('aria-pressed') === 'true') return;
       botoes.forEach((b) => b.setAttribute('aria-pressed', String(b === botao)));
-      document.querySelectorAll('[data-painel]').forEach((painel) => {
-        painel.hidden = painel.dataset.painel !== botao.dataset.caminho;
-      });
-      // o caminho que apareceu precisa se medir de novo
-      window.dispatchEvent(new Event('aba'));
-      window.dispatchEvent(new Event('scroll'));
+      const paineis = [...document.querySelectorAll('[data-painel]')];
+      comTransicao(() => {
+        paineis.forEach((painel) => { painel.hidden = painel.dataset.painel !== botao.dataset.caminho; });
+        // o caminho que apareceu precisa se medir de novo
+        window.dispatchEvent(new Event('aba'));
+        window.dispatchEvent(new Event('scroll'));
+      }, () => paineis.find((painel) => !painel.hidden));
     }));
   })();
 

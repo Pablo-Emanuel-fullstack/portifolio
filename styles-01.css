@@ -760,3 +760,12 @@ body { overflow-x: clip; }
 .portao .portao__dados { font-size: .66rem; margin-top: .4rem; }
 .portao .portao__cmd { color: #ff6a2b; line-height: 1.4; }
 .painel__retorno { font: .9rem var(--mono); color: var(--destaque); margin: -.8rem 0 1.5rem; } .painel__retorno:empty { display: none; }
+/* transição entre áreas: o menu fica parado, o conteúdo entra em cascata */
+.topo { view-transition-name: topo; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; }
+.entrando section > h2, .entrando section > p, .entrando section > ul, .entrando section > ol { animation: entra .45s ease both; }
+.entrando section > p { animation-delay: .07s; }
+.entrando section > ul, .entrando section > ol { animation-delay: .14s; }
+@keyframes entra { from { opacity: 0; translate: 0 14px; } }
+.progresso { position: fixed; z-index: 30; inset: 0 0 auto; height: 3px; transform-origin: left; transform: scaleX(0); background: linear-gradient(90deg, #e60000, #ff6c0a); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .entrando * { animation: none !important; } }
