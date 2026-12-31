@@ -399,13 +399,12 @@
     });
   })();
 
-  // As animações presas à rolagem começam quando o bloco passa de 60% da altura da tela,
-  // antes mesmo de parar, e terminam um pouco antes de soltar. Devolve de 0 a 1.
+  // As animações presas à rolagem só começam quando o bloco para na tela, com o celular
+  // inteiro à vista, e terminam um pouco antes de soltar. Devolve de 0 a 1.
   function andamento(trilha, palco, folga) {
     const parada = parseFloat(getComputedStyle(palco).top) || 0;
     const faixa = (trilha.offsetHeight - palco.offsetHeight) * folga;
-    const inicio = Math.max(parada, window.innerHeight * 0.6);
-    return Math.max(0, Math.min(1, (inicio - trilha.getBoundingClientRect().top) / (inicio - parada + faixa)));
+    return Math.max(0, Math.min(1, (parada - trilha.getBoundingClientRect().top) / faixa));
   }
   // Para no meio da tela, sem passar por baixo do menu.
   function centralizar(palco, presa) {
@@ -659,5 +658,15 @@
     window.addEventListener('resize', mover);
     window.addEventListener('aba', mover);
     mover();
+  })();
+
+  // O botão fixo de WhatsApp sai da frente enquanto há um celular de exemplo na tela.
+  (function liberarCelular() {
+    const naTela = new Set();
+    const observador = new IntersectionObserver((itens) => {
+      itens.forEach((item) => (item.isIntersecting ? naTela.add(item.target) : naTela.delete(item.target)));
+      document.body.classList.toggle('vendo-fone', naTela.size > 0);
+    });
+    document.querySelectorAll('.fone, .feed').forEach((fone) => observador.observe(fone));
   })();
 })();
