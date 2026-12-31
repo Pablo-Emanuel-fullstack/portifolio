@@ -63,9 +63,12 @@
   // Nada vai para o banco sem o "Aceitar" do aviso. Até a escolha, os eventos esperam na fila.
   let consentimento = ler('localStorage', 'pe_consent');
   const fila = [];
-  function registrar(evento, extra) {
-    if (!gravaNoServidor || consentimento === 'nao') return;
-    if (consentimento !== 'sim') { fila.push([evento, extra]); return; }
+  // Os mesmos eventos ficam na dataLayer, prontos para o GTM (que ainda não está instalado).
+  function registrar(evento, extra, soTag) {
+    if (consentimento === 'nao') return;
+    if (consentimento !== 'sim') { fila.push([evento, extra, soTag]); return; }
+    (window.dataLayer = window.dataLayer || []).push({ event: 'pe_' + evento, ...extra });
+    if (soTag || !gravaNoServidor) return;
     fetch(supabaseUrl.replace(/\/$/, '') + '/rest/v1/pagina_eventos', {
       method: 'POST',
       keepalive: true, // o envio termina mesmo se a pessoa sair para o WhatsApp
@@ -85,12 +88,20 @@
     gravar('localStorage', 'pe_consent', consentimento);
     aviso.hidden = true;
     document.body.classList.remove('com-aviso');
-    fila.splice(0).forEach(([evento, extra]) => registrar(evento, extra));
+    fila.splice(0).forEach(([evento, extra, soTag]) => registrar(evento, extra, soTag));
   }));
   if (!ler('sessionStorage', 'pe_registrada')) {
     registrar('visita');
     gravar('sessionStorage', 'pe_registrada', '1');
   }
+
+  // Rolagem de 50% e 90%: uma vez por carregamento, só na dataLayer.
+  const marcos = [50, 90];
+  window.addEventListener('scroll', () => {
+    if (!marcos.length || !window.scrollY) return;
+    const visto = (window.scrollY + window.innerHeight) / document.documentElement.scrollHeight * 100;
+    while (marcos.length && visto >= marcos[0]) registrar('rolagem', { porcentagem: marcos.shift() }, true);
+  }, { passive: true });
 
   // Saudação e mensagem pronta mudam conforme a visita.
   const vez = 'Essa é a sua ' + visita + 'ª vez aqui na página.';
