@@ -183,11 +183,13 @@
       (regiao ? ', na região de ' + regiao : '') + '.');
   }
 
+  let peloGps = false; // depois do GPS, a resposta atrasada do IP não vale mais
   async function buscarRegiao() {
     try {
       const resposta = await fetch('https://get.geojs.io/v1/ip/geo.json', { signal: AbortSignal.timeout(6000) });
       if (!resposta.ok) throw new Error(resposta.status);
       const dados = await resposta.json();
+      if (peloGps) return;
       regiao = [dados.city, dados.region].filter(Boolean).join(', ');
       texto('.js-regiao', regiao || 'Não deu para estimar pelo seu IP');
       frase();
@@ -196,6 +198,7 @@
         ? 'Pelo IP, que mostra onde a sua operadora se conecta. Às vezes é a capital.'
         : 'Não deu para marcar a sua região no mapa.');
     } catch (e) {
+      if (peloGps) return;
       texto('.js-globo-legenda', 'Não deu para marcar a sua região no mapa.');
       texto('.js-regiao', 'Não deu para consultar agora');
     }
@@ -245,6 +248,7 @@
     texto('.js-gps-texto', 'Esperando sua permissão…');
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
+        peloGps = true;
         texto('.js-gps-texto', 'Latitude ' + coords.latitude.toFixed(5) +
           ', longitude ' + coords.longitude.toFixed(5) + ' (margem de ' + Math.round(coords.accuracy) + ' m).');
         window.peGlobo.apontar(coords.latitude, coords.longitude, coords.accuracy / 1000);
@@ -258,7 +262,9 @@
         $('.js-nao-e-ai').hidden = true;
         $('#globo').scrollIntoView({ block: 'center', behavior: 'smooth' });
       },
-      () => texto('.js-gps-texto', 'Sem permissão, fico só com a região aproximada.'),
+      (erro) => texto('.js-gps-texto', erro.code === 1
+        ? 'Sem permissão, fico só com a região aproximada.'
+        : 'O aparelho não respondeu a localização. Tente de novo.'),
       { enableHighAccuracy: true, timeout: 10000 }
     );
   });
