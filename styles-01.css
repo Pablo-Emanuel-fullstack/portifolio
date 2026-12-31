@@ -776,3 +776,4 @@ body { overflow-x: clip; }
 .ao-vivo li { display: flex; gap: .7rem; }
 .ao-vivo time { flex: none; color: #8a8a8a; }
 .ao-vivo span { overflow-wrap: anywhere; }
+.painel dd small { display: block; font-weight: 400; font-size: .8rem; color: var(--apagado); }

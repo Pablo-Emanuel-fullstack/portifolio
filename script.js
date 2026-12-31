@@ -21,7 +21,7 @@
   }
   const escolha = lerEscolha();
   const aceitou = escolha === 'sim';
-  const DO_RASTREIO = ['pe_visitas', 'pe_id', 'pe_clicou', 'pe_tempo', 'pe_contada', 'pe_origem', 'pe_registrada', 'pe_primeira', 'pe_ultima', 'pe_anterior', 'pe_inicio', 'pe_aba_atual', 'pe_feed'];
+  const DO_RASTREIO = ['pe_visitas', 'pe_id', 'pe_clicou', 'pe_tempo', 'pe_contada', 'pe_origem', 'pe_registrada', 'pe_primeira', 'pe_ultima', 'pe_anterior', 'pe_inicio', 'pe_aba_atual', 'pe_feed', 'pe_campanha'];
   function apagarRastreio() {
     DO_RASTREIO.forEach((chave) => {
       try { localStorage.removeItem(chave); sessionStorage.removeItem(chave); } catch (e) { /* nada guardado */ }
@@ -72,6 +72,32 @@
   const origem = ler('sessionStorage', 'pe_origem') || descobrirOrigem();
   gravar('sessionStorage', 'pe_origem', origem);
 
+  // Campanha e identificadores de clique que vieram no endereço. Ficam com a visita.
+  function descobrirCampanha() {
+    const params = new URLSearchParams(location.search);
+    const limpo = (nome) => (params.get(nome) || '').replace(/[^\w .+-]/g, '').slice(0, 60);
+    const dados = {};
+    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach((nome) => {
+      if (limpo(nome)) dados[nome] = limpo(nome);
+    });
+    ['fbclid', 'gclid', 'ttclid'].forEach((nome) => {
+      if (params.get(nome)) dados[nome] = params.get(nome).replace(/[^\w.-]/g, '').slice(0, 200);
+    });
+    return dados;
+  }
+  let campanha = null;
+  try { campanha = JSON.parse(ler('sessionStorage', 'pe_campanha')); } catch (e) { /* nada guardado */ }
+  if (!campanha) campanha = descobrirCampanha();
+  gravar('sessionStorage', 'pe_campanha', JSON.stringify(campanha));
+  function detalheDaOrigem() {
+    const nomes = { utm_campaign: 'campanha', utm_medium: 'meio', utm_content: 'anúncio', utm_term: 'termo' };
+    const cliques = { fbclid: 'clique da Meta', gclid: 'clique do Google', ttclid: 'clique do TikTok' };
+    return [
+      ...Object.keys(nomes).filter((k) => campanha[k]).map((k) => nomes[k] + ' ' + campanha[k]),
+      ...Object.keys(cliques).filter((k) => campanha[k]).map((k) => cliques[k])
+    ].join(' · ');
+  }
+
   function descobrirAparelho() {
     const ua = navigator.userAgent;
     if (/iPhone/.test(ua)) return 'iPhone';
@@ -106,7 +132,9 @@
     }).catch(() => { /* a página funciona mesmo sem o registro */ });
   }
   if (aceitou && !ler('sessionStorage', 'pe_registrada')) {
-    registrar('visita');
+    registrar('visita', {}, false);
+    // o GTM e os pixels, quando entrarem, leem a campanha daqui
+    registrar('campanha', campanha, true);
     gravar('sessionStorage', 'pe_registrada', '1');
   }
 
@@ -310,6 +338,7 @@
     liberarChamada();
     registrar('viu_rastreamento');
     texto('.js-origem', origem);
+    texto('.js-origem-detalhe', detalheDaOrigem());
     texto('.js-aparelho', aparelho);
     texto('.js-visita', visita);
     texto('.js-primeira', quando(primeira));
