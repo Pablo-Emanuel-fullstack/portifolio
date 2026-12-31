@@ -60,8 +60,12 @@
   // Eventos no Supabase (só quando config.js estiver preenchido).
   const { supabaseUrl, supabaseAnonKey } = window.PE_CONFIG || {};
   const gravaNoServidor = Boolean(supabaseUrl && supabaseAnonKey);
+  // Nada vai para o banco sem o "Aceitar" do aviso. Até a escolha, os eventos esperam na fila.
+  let consentimento = ler('localStorage', 'pe_consent');
+  const fila = [];
   function registrar(evento, extra) {
-    if (!gravaNoServidor) return;
+    if (!gravaNoServidor || consentimento === 'nao') return;
+    if (consentimento !== 'sim') { fila.push([evento, extra]); return; }
     fetch(supabaseUrl.replace(/\/$/, '') + '/rest/v1/pagina_eventos', {
       method: 'POST',
       keepalive: true, // o envio termina mesmo se a pessoa sair para o WhatsApp
@@ -74,6 +78,15 @@
       body: JSON.stringify({ evento, visitante: id, visita, origem: origem.slice(0, 80), aparelho, codigo: codigo.slice(0, 100), ...extra })
     }).catch(() => { /* a página funciona mesmo sem o registro */ });
   }
+  const aviso = $('.aviso');
+  if (!consentimento) { aviso.hidden = false; document.body.classList.add('com-aviso'); }
+  aviso.querySelectorAll('button').forEach((botao) => botao.addEventListener('click', () => {
+    consentimento = botao.value;
+    gravar('localStorage', 'pe_consent', consentimento);
+    aviso.hidden = true;
+    document.body.classList.remove('com-aviso');
+    fila.splice(0).forEach(([evento, extra]) => registrar(evento, extra));
+  }));
   if (!ler('sessionStorage', 'pe_registrada')) {
     registrar('visita');
     gravar('sessionStorage', 'pe_registrada', '1');

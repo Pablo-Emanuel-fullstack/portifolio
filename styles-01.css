@@ -687,3 +687,14 @@ h1 em { background: linear-gradient(100deg, #ff6600, #ff6600); -webkit-backgroun
 .no.feito::before { background: #5a5a5a; }
 @media (max-width: 600px) { .no.feito { font-size: .85rem; } }
 .no.feito::after { background: #25d366; border-color: #25d366; color: #fff; }
+
+/* aviso de privacidade: aceitar ou recusar, com o mesmo peso */
+.aviso { position: fixed; z-index: 50; left: .75rem; right: .75rem; bottom: .75rem; max-width: 640px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; padding: 1rem 1.1rem; background: var(--painel); border: 1px solid var(--borda); border-radius: 16px; box-shadow: 0 10px 40px rgba(0, 0, 0, .6); }
+.aviso[hidden] { display: none; }
+.aviso p { flex: 1 1 16rem; font-size: .85rem; line-height: 1.45; }
+.aviso a { color: var(--texto); text-decoration: underline; }
+.aviso div { display: flex; gap: .5rem; flex: 1 0 auto; justify-content: flex-end; }
+.aviso button { min-height: 44px; padding: 0 1.1rem; border-radius: 999px; border: 1px solid #6a6a6a; background: transparent; color: var(--texto); font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; }
+.com-aviso .flutuante { visibility: hidden; }
+/* horários da conversa e textos pequenos em fundo claro: contraste mínimo de 4.5 */
+.fone__topo div span, .msg small, .fone__barra span, .lp__marca small { color: #5c5c5c; }
