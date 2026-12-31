@@ -645,23 +645,31 @@ h1 em { background: linear-gradient(100deg, #ff6600, #ff6600); -webkit-backgroun
 @media (max-width: 600px) { .no.feito { font-size: .85rem; } }
 .no.feito::after { background: #25d366; border-color: #25d366; color: #fff; }
 
-/* tela de consentimento */
-.portao { width: min(440px, calc(100% - 1.5rem)); max-height: calc(100% - 1.5rem); overflow: auto; margin: auto; padding: 1.5rem 1.4rem 1.1rem; background: #0a0a0a; color: var(--texto); border: 1px solid #e60000; border-radius: 18px; box-shadow: 0 0 60px rgba(230, 0, 0, .25); }
-.portao::backdrop { background: rgba(0, 0, 0, .72); -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px); }
+/* tela de consentimento, no desenho aprovado */
+.portao { width: min(430px, calc(100% - 2.5rem)); max-height: calc(100% - 1.5rem); overflow: auto; margin: auto; padding: 1.4rem 1.4rem 1rem; color: var(--texto); border: 1px solid #b3241a; border-radius: 26px; background: linear-gradient(165deg, #1d1718 0%, #111011 55%, #170b0a 100%); box-shadow: 0 0 45px rgba(255, 40, 10, .28), 0 14px 34px -10px rgba(255, 60, 20, .55); }
+.portao::backdrop { background: rgba(0, 0, 0, .68); -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px); }
 html:has(.portao[open]) { overflow: hidden; }
-.portao__cmd { font: .75rem var(--mono); color: var(--destaque); margin-bottom: .8rem; }
-.portao h2 { font: 400 1.5rem/1.2 var(--titulo); margin-bottom: .8rem; }
-.portao p { font-size: .9rem; }
-.portao .portao__dados { margin-top: .7rem; font-size: .8rem; color: var(--apagado); }
-.portao__botoes { display: grid; gap: .6rem; margin: 1.2rem 0 .8rem; }
-.portao__botoes button { min-height: 48px; border-radius: 999px; border: 1px solid #8a8a8a; background: transparent; color: var(--texto); font: 600 .95rem var(--sans); cursor: pointer; }
-.portao__botoes .portao__aceitar { border-color: transparent; background: linear-gradient(100deg, #d40000, #c24e00); color: #fff; }
-.portao__politica { text-align: center; color: var(--apagado); }
-.portao__politica a { text-decoration: underline; }
+.portao__cmd { display: flex; align-items: center; gap: .65rem; padding: .55rem .6rem; margin-bottom: 1.4rem; border: 1px solid #3a1d1b; border-radius: 12px; background: #120c0c; font: .78rem var(--mono); color: #ff6a2b; white-space: nowrap; }
+.portao .portao__cmd { font-size: .76rem; }
+.portao__cmd span { padding: .25rem .4rem; border: 1px solid #3a1d1b; border-radius: 7px; line-height: 1; }
+.portao__cmd i { width: 6px; height: 6px; margin: 0 26px 0 auto; border-radius: 50%; background: #7a2420; box-shadow: 10px 0 0 #7a2420, 20px 0 0 #4a4444; }
+.portao h2 { font: 700 1.6rem/1.2 var(--sans); letter-spacing: -.01em; margin-bottom: 1rem; }
+.portao h2:focus { outline: none; }
+.portao p { font-size: .93rem; line-height: 1.65; color: #b9b3b3; }
+.portao p strong { color: #e8e4e4; font-weight: 600; }
+.portao__botoes { display: grid; gap: .8rem; margin: 1.6rem 0 1.2rem; }
+.portao__botoes button { display: flex; align-items: center; justify-content: center; gap: .6rem; min-height: 54px; padding: 0 .6rem; border-radius: 13px; border: 1px solid #5a3330; background: #140d0d; color: #fff; font: 600 .98rem var(--sans); cursor: pointer; }
+.portao__botoes .portao__aceitar { border-color: #ff3b2a; background: linear-gradient(95deg, #bd0012, #e8230c 55%, #f5420c); box-shadow: 0 0 26px rgba(255, 50, 10, .45); }
+.portao svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.portao__botoes button[value="nao"] svg { color: #9d9595; }
+.portao .portao__politica { display: flex; align-items: center; justify-content: center; gap: .45rem; font-size: .85rem; }
+.portao__politica svg { width: 17px; height: 17px; }
+.portao__politica a { text-decoration: underline; text-underline-offset: 3px; color: #b9b3b3; }
+.portao .portao__dados { margin-top: .55rem; text-align: center; font-size: .72rem; line-height: 1.45; color: #938b8b; }
 .rodape button { background: none; border: 0; padding: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
 /* cadeado nas áreas trancadas e nos botões que levam a elas */
 .pilula a.trancada::after, .sem-rastreio .proximo__botoes a[href="#demanda"]::after, .sem-rastreio .proximo__botoes a[href="#rastreamento"]::after { content: ''; display: inline-block; width: .72em; height: .85em; margin-left: .35em; vertical-align: -.05em; background: currentColor; -webkit-mask: var(--cadeado) center / contain no-repeat; mask: var(--cadeado) center / contain no-repeat; }
-:root { --cadeado: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 14'%3E%3Cpath d='M3 6V4a3 3 0 0 1 6 0v2h1.5v8h-9V6zm1.5 0h3V4a1.5 1.5 0 0 0-3 0z'/%3E%3C/svg%3E"); }
+:root { --cadeado: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 14' fill='none' stroke='black' stroke-width='1.3' stroke-linejoin='round'%3E%3Crect x='1.5' y='6' width='9' height='7' rx='1.5'/%3E%3Cpath d='M3.5 6V4a2.5 2.5 0 0 1 5 0v2'/%3E%3C/svg%3E"); }
 /* horários da conversa e textos pequenos em fundo claro: contraste mínimo de 4.5 */
 .fone__topo div span, .msg small, .fone__barra span, .lp__marca small { color: #5c5c5c; }
 
@@ -731,7 +739,23 @@ body { overflow-x: clip; }
 .quem .bloco__texto { margin-inline: 0; }
 .flutuante:not(.no-fim) { visibility: hidden; }
 @media (max-width: 860px) { .presa .conversa__palco .fone { height: min(580px, calc(100vh - 12.25rem)); height: min(580px, calc(100svh - 12.25rem)); } }
-/* celular estreito ou baixo: menu com cadeados e tela de consentimento sem cortes */
-@media (max-width: 374px) { .pilula a { padding-left: .5rem; padding-right: .5rem; font-size: .74rem; } .pilula a.trancada::after { margin-left: .2em; } }
-@media (max-height: 620px) { .portao { padding: 1.1rem 1.1rem .8rem; } .portao h2 { font-size: 1.2rem; } .portao p { font-size: .84rem; } .portao .portao__dados { font-size: .75rem; } .portao__botoes { margin: .8rem 0 .5rem; } .portao__botoes button { min-height: 44px; } }
-.portao h2:focus { outline: none; }
+/* menu e tela em cantos arredondados, como no desenho */
+.pilula { border-radius: 20px; }
+.pilula a, .pilula__marca { border-radius: 14px; }
+.pilula a svg { width: 1.1em; height: 1.1em; margin-right: .35em; vertical-align: -.17em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.pilula__marca, .pilula__marca:hover { background: linear-gradient(115deg, #a80010, #c81f06); box-shadow: 0 0 18px rgba(255, 40, 10, .3); }
+@media (max-width: 389px) { .pilula a { padding-left: .5rem; padding-right: .5rem; font-size: .74rem; } .pilula a svg { display: none; } .pilula a.trancada::after { margin-left: .2em; } }
+@media (max-height: 700px) { .portao { padding: 1rem 1rem .7rem; } .portao__cmd { margin-bottom: .8rem; } .portao h2 { font-size: 1.25rem; margin-bottom: .6rem; } .portao p { font-size: .84rem; line-height: 1.5; } .portao__botoes { gap: .55rem; margin: .9rem 0 .7rem; } .portao__botoes button { min-height: 46px; } }
+/* janela compacta, com o fundo borrado aparecendo em volta */
+.portao { width: min(336px, calc(100% - 3rem)); padding: 1rem 1.05rem .75rem; border-radius: 22px; }
+.portao::backdrop { background: rgba(0, 0, 0, .42); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.portao .portao__cmd { font-size: .7rem; padding: .4rem .5rem; margin-bottom: .85rem; }
+.portao__cmd i { margin-right: 24px; }
+.portao h2 { font-size: 1.2rem; line-height: 1.25; margin-bottom: .6rem; }
+.portao p { font-size: .82rem; line-height: 1.5; }
+.portao__botoes { gap: .55rem; margin: .95rem 0 .7rem; }
+.portao__botoes button { min-height: 44px; font-size: .88rem; border-radius: 12px; }
+.portao svg { width: 17px; height: 17px; }
+.portao .portao__politica { font-size: .76rem; }
+.portao .portao__dados { font-size: .66rem; margin-top: .4rem; }
+.portao .portao__cmd { color: #ff6a2b; line-height: 1.4; }
