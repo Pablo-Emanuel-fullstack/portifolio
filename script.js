@@ -381,7 +381,10 @@
         texto('.js-ver-globo', 'Ver no globo');
         document.getElementById('globo').classList.remove('globo--mundo');
         texto('.js-globo-legenda', 'Agora pelo GPS do seu aparelho, com a permissão que você deu.');
-        texto('.js-regiao', 'Sua posição, pelo GPS');
+        const cidades = window.peCidades(coords.latitude, coords.longitude);
+        texto('.js-regiao', cidades.length
+          ? 'Possivelmente uma destas: ' + cidades[0] + ', ' + cidades[1] + ' ou ' + cidades[2]
+          : 'Sua posição, pelo GPS');
         regiao = ''; // a cidade estimada pelo IP deixa de valer
         frase();
         $('.js-nao-e-ai').hidden = true;
