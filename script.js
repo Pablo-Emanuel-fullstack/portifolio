@@ -306,6 +306,7 @@
       const dados = await resposta.json();
       texto('.js-ip', dados.ip || 'não detectado');
       texto('.js-operadora', dados.operadora ? dados.operadora + (dados.asn ? ' (AS' + dados.asn + ')' : '') : 'não detectado');
+      radar.compararFuso(dados.fuso, dados.cidade);
       if (peloGps) return;
       regiao = [dados.cidade, dados.uf].filter(Boolean).join(', ');
       texto('.js-regiao', regiao || 'Não deu para estimar pelo seu IP');

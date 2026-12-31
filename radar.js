@@ -5,8 +5,67 @@ window.peRadar = (function () {
   const MAX_LINHAS = 40;
   const calmo = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+  // Nada aqui é inventado: o que o navegador não informa vira "não detectado".
+  const NAO = 'não detectado';
+  const poe = (seletor, valor) => { document.querySelector(seletor).textContent = valor || NAO; };
+
+  function navegador(ua) {
+    const nomes = [['Instagram', /Instagram (\d+)/], ['Edge', /Edg(?:A|iOS)?\/(\d+)/], ['Opera', /OPR\/(\d+)/],
+      ['Samsung Internet', /SamsungBrowser\/(\d+)/], ['Chrome', /(?:CriOS|Chrome)\/(\d+)/], ['Firefox', /(?:FxiOS|Firefox)\/(\d+)/],
+      ['Safari', /Version\/(\d+).*Safari/]];
+    const achou = nomes.find(([, regra]) => regra.test(ua));
+    return achou ? achou[0] + ' ' + ua.match(achou[1])[1] : '';
+  }
+  async function sistema(ua) {
+    const ios = ua.match(/(?:iPhone|CPU) OS (\d+)[_.](\d+)/);
+    if (ios) return (/iPad/.test(ua) ? 'iPadOS ' : 'iOS ') + ios[1] + '.' + ios[2];
+    // Android e Windows escondem a versão no user agent; os Client Hints contam, onde existem
+    let versao = '';
+    try { versao = (await navigator.userAgentData.getHighEntropyValues(['platformVersion'])).platformVersion.split('.')[0]; } catch (e) { /* sem hints */ }
+    if (/Android/.test(ua)) return 'Android' + (versao ? ' ' + versao : '');
+    if (/Windows/.test(ua)) return versao ? (Number(versao) >= 13 ? 'Windows 11' : 'Windows 10') : 'Windows';
+    if (/Macintosh/.test(ua)) return 'macOS';
+    return /Linux/.test(ua) ? 'Linux' : '';
+  }
+
+  async function aparelhoEConexao() {
+    const ua = navigator.userAgent;
+    poe('.js-navegador', navegador(ua));
+    poe('.js-sistema', await sistema(ua));
+    poe('.js-tela', screen.width + ' × ' + screen.height + ' (densidade ' + Math.round(window.devicePixelRatio * 100) / 100 + ')');
+    poe('.js-idioma', navigator.language);
+    poe('.js-fuso', Intl.DateTimeFormat().resolvedOptions().timeZone);
+
+    const rede = navigator.connection;
+    const tipos = { wifi: 'Wi-Fi', cellular: 'rede móvel', ethernet: 'cabo' };
+    function conexao() {
+      poe('.js-conexao', rede && rede.effectiveType
+        ? [tipos[rede.type], 'ritmo de ' + rede.effectiveType.toUpperCase(), rede.downlink ? 'cerca de ' + String(rede.downlink).replace('.', ',') + ' Mbps' : ''].filter(Boolean).join(', ')
+        : '');
+    }
+    conexao();
+    if (rede && rede.addEventListener) rede.addEventListener('change', conexao);
+
+    try {
+      const bateria = await navigator.getBattery();
+      const mostrar = () => poe('.js-bateria', Math.round(bateria.level * 100) + '%' + (bateria.charging ? ', carregando' : ''));
+      mostrar();
+      bateria.addEventListener('levelchange', mostrar);
+      bateria.addEventListener('chargingchange', mostrar);
+    } catch (e) { poe('.js-bateria', ''); }
+  }
+
+  // o fuso do aparelho contra o da região do IP
+  function compararFuso(fusoDoIp, cidadeDoIp) {
+    const meu = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const nome = (fuso) => fuso.split('/').pop().replace(/_/g, ' ');
+    document.querySelector('.js-fuso-aviso').textContent = fusoDoIp && meu && fusoDoIp !== meu
+      ? 'Seu aparelho diz ' + nome(meu) + ', seu IP diz ' + (cidadeDoIp || nome(fusoDoIp)) + '.' : '';
+  }
+
   return function iniciar({ aceitou, ler, gravar, registrar }) {
-    if (!aceitou) return { anotar() {}, cadaSegundo() {} };
+    if (!aceitou) return { anotar() {}, cadaSegundo() {}, compararFuso() {} };
+    aparelhoEConexao();
 
     let linhas = [];
     try { linhas = JSON.parse(ler('sessionStorage', 'pe_feed')) || []; } catch (e) { /* começa vazio */ }
@@ -96,6 +155,6 @@ window.peRadar = (function () {
       if (blocos[nome] === 20) anotar('parou 20 s em "' + nome + '"');
     }
 
-    return { anotar, cadaSegundo };
+    return { anotar, cadaSegundo, compararFuso };
   };
 })();
