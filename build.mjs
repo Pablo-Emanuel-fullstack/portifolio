@@ -1,0 +1,47 @@
+// Build da Vercel: copia a página para dist/ e preenche o config.js com as variáveis do projeto.
+// Variáveis (Settings > Environment Variables): SUPABASE_URL e SUPABASE_ANON_KEY.
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+
+const PUBLICOS = ['index.html', 'privacidade.html', 'styles-01.css', 'script.js', 'globo.js', 'terra.js', 'favicon.ico', 'foto-perfil.png', 'fotos'];
+const url = (process.env.SUPABASE_URL || '').trim();
+const chave = (process.env.SUPABASE_ANON_KEY || '').trim();
+
+function parar(motivo) {
+  console.error('Build interrompido: ' + motivo);
+  process.exit(1);
+}
+
+// A chave vai para o navegador de quem visita: só a pública (anon) pode entrar aqui.
+function chaveSecreta(valor) {
+  if (valor.startsWith('sb_secret_')) return true;
+  try {
+    return JSON.parse(Buffer.from(valor.split('.')[1], 'base64url')).role !== 'anon';
+  } catch (e) {
+    return !valor.startsWith('sb_publishable_');
+  }
+}
+
+let origem = '';
+if (url || chave) {
+  if (!url || !chave) parar('preencha SUPABASE_URL e SUPABASE_ANON_KEY juntas.');
+  if (chaveSecreta(chave)) parar('SUPABASE_ANON_KEY não é a chave pública (anon). Nunca use a service_role aqui.');
+  let endereco;
+  try { endereco = new URL(url); } catch (e) { parar('SUPABASE_URL não é um endereço válido.'); }
+  if (endereco.protocol !== 'https:') parar('SUPABASE_URL precisa começar com https://.');
+  origem = endereco.origin;
+}
+
+rmSync('dist', { recursive: true, force: true });
+mkdirSync('dist');
+for (const item of PUBLICOS) cpSync(item, 'dist/' + item, { recursive: true });
+
+writeFileSync('dist/config.js', 'window.PE_CONFIG = ' + JSON.stringify({ supabaseUrl: url, supabaseAnonKey: chave }) + ';\n');
+
+if (origem) {
+  const marca = "connect-src 'self' https://get.geojs.io";
+  const html = readFileSync('dist/index.html', 'utf8');
+  if (!html.includes(marca)) parar('não achei o connect-src no index.html.');
+  writeFileSync('dist/index.html', html.replace(marca, marca + ' ' + origem));
+}
+
+console.log(origem ? 'Página pronta, gravando em ' + origem : 'Página pronta, sem banco (variáveis vazias).');
