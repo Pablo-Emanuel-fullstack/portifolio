@@ -127,6 +127,18 @@
   try { tempos = JSON.parse(ler('localStorage', 'pe_tempo')) || {}; } catch (e) { /* começa do zero */ }
   const porEnviar = {}; // segundos desta visita que ainda não foram para o servidor
 
+  // Quantas vezes cada aba foi aberta, somando todas as visitas neste navegador.
+  let ultimaAba = '';
+  window.addEventListener('aba', () => {
+    const aberta = document.querySelector('.aba:not([hidden])');
+    if (!aberta || aberta.dataset.aba === ultimaAba) return;
+    ultimaAba = aberta.dataset.aba;
+    const item = tempos[ultimaAba] || { s: 0, visto: 0 };
+    tempos[ultimaAba] = { ...item, vezes: (Number(item.vezes) || 0) + 1 };
+    gravar('localStorage', 'pe_tempo', JSON.stringify(tempos));
+    mostrarTempos();
+  });
+
   function contar() {
     if (document.visibilityState !== 'visible') return;
     const aberta = document.querySelector('.aba:not([hidden])');
@@ -134,7 +146,7 @@
     const area = aberta.dataset.aba;
     const item = tempos[area] || { s: 0, visto: 0 };
     const visto = Math.min(100, Math.round((window.scrollY + window.innerHeight) / document.documentElement.scrollHeight * 100));
-    tempos[area] = { s: (Number(item.s) || 0) + 1, visto: Math.max(Number(item.visto) || 0, visto) };
+    tempos[area] = { ...item, s: (Number(item.s) || 0) + 1, visto: Math.max(Number(item.visto) || 0, visto) };
     porEnviar[area] = (porEnviar[area] || 0) + 1;
     gravar('localStorage', 'pe_tempo', JSON.stringify(tempos));
     mostrarTempos();
@@ -151,7 +163,10 @@
       // barra larga ao fundo = rolagem; barra fina por cima = parte do tempo
       const parte = total ? Math.round(segundos[i] / total * 100) : 0;
       const visto = item ? Number(item.visto) || 0 : 0;
-      li.querySelector('b').textContent = item ? 'ficou ' + duracao(segundos[i]) : 'ainda não abriu';
+      const vezes = item ? Number(item.vezes) || 1 : 0;
+      li.querySelector('b').textContent = item
+        ? vezes + (vezes === 1 ? ' vez' : ' vezes') + ' · ' + duracao(segundos[i])
+        : 'ainda não abriu';
       li.querySelector('.duas__rolagem').value = visto;
       li.querySelector('.duas__tempo').value = parte;
       li.querySelector('.v-rolagem').textContent = visto + '%';
