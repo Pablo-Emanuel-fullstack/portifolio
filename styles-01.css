@@ -689,7 +689,7 @@ a.botao.js-whats { background: #25d366; border-color: #25d366; color: #04210f; }
 
 /* topo: a imagem é o fundo, o texto fica à esquerda, e o perfil sobe por cima (parallax) */
 .hero { position: sticky; z-index: 0; display: flex; flex-direction: column; justify-content: center; min-height: max(600px, 92vh); margin-top: -4.5rem; padding: 6rem 1.25rem 4rem; text-align: left;
-  background: linear-gradient(90deg, rgba(0, 0, 0, .75) 0%, rgba(0, 0, 0, .35) 38%, transparent 55%), linear-gradient(0deg, var(--fundo) 0%, transparent 14%), url(fotos/topo.jpg) right center / cover no-repeat #000; }
+  background: linear-gradient(90deg, rgba(0, 0, 0, .75) 0%, rgba(0, 0, 0, .35) 38%, transparent 55%), linear-gradient(0deg, var(--fundo) 0%, transparent 14%), url(fotos/topo.webp) right center / cover no-repeat #000; }
 .hero::before { display: none; }
 .hero .hero__copy { width: 100%; max-width: 1100px; margin: 0 auto; }
 .hero .hero__copy h1 { max-width: 12ch; margin-inline: 0; font-size: clamp(2.6rem, 5.2vw, 4.3rem); }
@@ -698,7 +698,7 @@ a.botao.js-whats { background: #25d366; border-color: #25d366; color: #04210f; }
 .sobe { position: relative; z-index: 1; background: var(--fundo); border-radius: 28px 28px 0 0; border-top: 1px solid var(--borda); box-shadow: 0 -30px 60px rgba(0, 0, 0, .7); }
 @media (max-width: 760px) {
   .hero { justify-content: flex-end; min-height: 100svh;
-    background: linear-gradient(0deg, #000 24%, rgba(0, 0, 0, .72) 40%, transparent 58%), url(fotos/topo-celular.jpg) center top / 100% auto no-repeat #000; }
+    background: linear-gradient(0deg, #000 24%, rgba(0, 0, 0, .72) 40%, transparent 58%), url(fotos/topo-celular.webp) center top / 100% auto no-repeat #000; }
   .hero .hero__copy h1 { font-size: clamp(2.5rem, 11vw, 3rem); }
 }
 
@@ -707,9 +707,9 @@ body { overflow-x: clip; }
 .com-foto { position: relative; isolation: isolate; }
 .com-foto::before { content: ''; position: absolute; z-index: -1; top: -3rem; bottom: -3rem; left: 50%; width: 100vw; translate: -50% 0; opacity: .34; background-position: center; background-size: cover;
   -webkit-mask-image: linear-gradient(transparent, #000 28%, #000 72%, transparent); mask-image: linear-gradient(transparent, #000 28%, #000 72%, transparent); }
-.com-foto--demanda::before { background-image: url(fotos/demanda.jpg); background-position: right center; top: -5rem; opacity: .55; }
-.com-foto--decisoes::before { background-image: url(fotos/decisoes.jpg); background-position: center top; opacity: .3; }
-.com-foto--comercial::before { background-image: url(fotos/comercial.jpg); }
+.com-foto--demanda::before { background-image: url(fotos/demanda.webp); background-position: right center; top: -5rem; opacity: .55; }
+.com-foto--decisoes::before { background-image: url(fotos/decisoes.webp); background-position: center top; opacity: .3; }
+.com-foto--comercial::before { background-image: url(fotos/comercial.webp); }
 .com-foto .comparar__base { background: rgba(8, 8, 8, .9); }
 
 /* Comercial mais junta */
