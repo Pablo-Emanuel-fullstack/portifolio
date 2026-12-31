@@ -21,7 +21,7 @@
   }
   const escolha = lerEscolha();
   const aceitou = escolha === 'sim';
-  const DO_RASTREIO = ['pe_visitas', 'pe_id', 'pe_clicou', 'pe_tempo', 'pe_contada', 'pe_origem', 'pe_registrada', 'pe_primeira', 'pe_ultima', 'pe_anterior', 'pe_inicio', 'pe_aba_atual', 'pe_feed', 'pe_campanha'];
+  const DO_RASTREIO = ['pe_visitas', 'pe_id', 'pe_clicou', 'pe_tempo', 'pe_contada', 'pe_origem', 'pe_registrada', 'pe_primeira', 'pe_ultima', 'pe_anterior', 'pe_inicio', 'pe_aba_atual', 'pe_feed', 'pe_campanha', 'pe_blocos'];
   function apagarRastreio() {
     DO_RASTREIO.forEach((chave) => {
       try { localStorage.removeItem(chave); sessionStorage.removeItem(chave); } catch (e) { /* nada guardado */ }

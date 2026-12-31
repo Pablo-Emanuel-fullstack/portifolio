@@ -147,12 +147,39 @@ window.peRadar = (function () {
       const titulo = secao.querySelector('h2, h1');
       return titulo ? titulo.textContent.trim().replace(/\s+/g, ' ').slice(0, 60) : '';
     }
-    const blocos = {};
+    // tempo por bloco, somando as visitas neste navegador; o campeão fica em destaque
+    let blocos = {};
+    try { blocos = JSON.parse(ler('localStorage', 'pe_blocos')) || {}; } catch (e) { /* começa do zero */ }
+    const avisados = new Set();
+    function mostrarBlocos() {
+      const total = Object.values(blocos).reduce((soma, s) => soma + s, 0);
+      const maiores = Object.entries(blocos).sort((a, b) => b[1] - a[1]).slice(0, 3);
+      const parte = (s) => Math.round(s / total * 100);
+      document.querySelector('.atencao__frase').textContent = total
+        ? 'Você passou ' + parte(maiores[0][1]) + '% do tempo no bloco "' + maiores[0][0] + '".'
+        : 'Ainda medindo onde você para.';
+      document.querySelector('.atencao ol').replaceChildren(...maiores.map(([nome, s]) => {
+        const li = document.createElement('li');
+        const rotulo = document.createElement('span');
+        const valor = document.createElement('b');
+        const barra = document.createElement('progress');
+        rotulo.textContent = nome;
+        valor.textContent = parte(s) + '%';
+        barra.max = 100;
+        barra.value = parte(s);
+        barra.setAttribute('aria-hidden', 'true');
+        li.append(rotulo, valor, barra);
+        return li;
+      }));
+    }
+    mostrarBlocos();
     function cadaSegundo() {
       const nome = blocoNoMeio();
       if (!nome) return;
       blocos[nome] = (blocos[nome] || 0) + 1;
-      if (blocos[nome] === 20) anotar('parou 20 s em "' + nome + '"');
+      gravar('localStorage', 'pe_blocos', JSON.stringify(blocos));
+      mostrarBlocos();
+      if (blocos[nome] >= 20 && !avisados.has(nome)) { avisados.add(nome); anotar('parou 20 s em "' + nome + '"'); }
     }
 
     return { anotar, cadaSegundo, compararFuso };
