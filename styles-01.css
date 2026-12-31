@@ -645,14 +645,23 @@ h1 em { background: linear-gradient(100deg, #ff6600, #ff6600); -webkit-backgroun
 @media (max-width: 600px) { .no.feito { font-size: .85rem; } }
 .no.feito::after { background: #25d366; border-color: #25d366; color: #fff; }
 
-/* aviso de privacidade: aceitar ou recusar, com o mesmo peso */
-.aviso { position: fixed; z-index: 50; left: .75rem; right: .75rem; bottom: .75rem; max-width: 640px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; padding: 1rem 1.1rem; background: var(--painel); border: 1px solid var(--borda); border-radius: 16px; box-shadow: 0 10px 40px rgba(0, 0, 0, .6); }
-.aviso[hidden] { display: none; }
-.aviso p { flex: 1 1 16rem; font-size: .85rem; line-height: 1.45; }
-.aviso a { color: var(--texto); text-decoration: underline; }
-.aviso div { display: flex; gap: .5rem; flex: 1 0 auto; justify-content: flex-end; }
-.aviso button { min-height: 44px; padding: 0 1.1rem; border-radius: 999px; border: 1px solid #6a6a6a; background: transparent; color: var(--texto); font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; }
-.com-aviso .flutuante { visibility: hidden; }
+/* tela de consentimento */
+.portao { width: min(440px, calc(100% - 1.5rem)); max-height: calc(100% - 1.5rem); overflow: auto; margin: auto; padding: 1.5rem 1.4rem 1.1rem; background: #0a0a0a; color: var(--texto); border: 1px solid #e60000; border-radius: 18px; box-shadow: 0 0 60px rgba(230, 0, 0, .25); }
+.portao::backdrop { background: rgba(0, 0, 0, .72); -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px); }
+html:has(.portao[open]) { overflow: hidden; }
+.portao__cmd { font: .75rem var(--mono); color: var(--destaque); margin-bottom: .8rem; }
+.portao h2 { font: 400 1.5rem/1.2 var(--titulo); margin-bottom: .8rem; }
+.portao p { font-size: .9rem; }
+.portao .portao__dados { margin-top: .7rem; font-size: .8rem; color: var(--apagado); }
+.portao__botoes { display: grid; gap: .6rem; margin: 1.2rem 0 .8rem; }
+.portao__botoes button { min-height: 48px; border-radius: 999px; border: 1px solid #8a8a8a; background: transparent; color: var(--texto); font: 600 .95rem var(--sans); cursor: pointer; }
+.portao__botoes .portao__aceitar { border-color: transparent; background: linear-gradient(100deg, #d40000, #c24e00); color: #fff; }
+.portao__politica { text-align: center; color: var(--apagado); }
+.portao__politica a { text-decoration: underline; }
+.rodape button { background: none; border: 0; padding: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+/* cadeado nas áreas trancadas e nos botões que levam a elas */
+.pilula a.trancada::after, .sem-rastreio .proximo__botoes a[href="#demanda"]::after, .sem-rastreio .proximo__botoes a[href="#rastreamento"]::after { content: ''; display: inline-block; width: .72em; height: .85em; margin-left: .35em; vertical-align: -.05em; background: currentColor; -webkit-mask: var(--cadeado) center / contain no-repeat; mask: var(--cadeado) center / contain no-repeat; }
+:root { --cadeado: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 14'%3E%3Cpath d='M3 6V4a3 3 0 0 1 6 0v2h1.5v8h-9V6zm1.5 0h3V4a1.5 1.5 0 0 0-3 0z'/%3E%3C/svg%3E"); }
 /* horários da conversa e textos pequenos em fundo claro: contraste mínimo de 4.5 */
 .fone__topo div span, .msg small, .fone__barra span, .lp__marca small { color: #5c5c5c; }
 
@@ -722,3 +731,7 @@ body { overflow-x: clip; }
 .quem .bloco__texto { margin-inline: 0; }
 .flutuante:not(.no-fim) { visibility: hidden; }
 @media (max-width: 860px) { .presa .conversa__palco .fone { height: min(580px, calc(100vh - 12.25rem)); height: min(580px, calc(100svh - 12.25rem)); } }
+/* celular estreito ou baixo: menu com cadeados e tela de consentimento sem cortes */
+@media (max-width: 374px) { .pilula a { padding-left: .5rem; padding-right: .5rem; font-size: .74rem; } .pilula a.trancada::after { margin-left: .2em; } }
+@media (max-height: 620px) { .portao { padding: 1.1rem 1.1rem .8rem; } .portao h2 { font-size: 1.2rem; } .portao p { font-size: .84rem; } .portao .portao__dados { font-size: .75rem; } .portao__botoes { margin: .8rem 0 .5rem; } .portao__botoes button { min-height: 44px; } }
+.portao h2:focus { outline: none; }

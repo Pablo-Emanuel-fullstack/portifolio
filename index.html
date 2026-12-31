@@ -30,7 +30,7 @@
     <div class="aba" data-aba="perfil">
     <section id="inicio" class="hero">
       <div class="hero__copy">
-        <a class="selo" href="#rastreamento"><span class="selo__ponto"></span> Ao vivo: você está sendo traqueado</a>
+        <a class="selo" href="#rastreamento"><span class="selo__ponto"></span> <span class="js-selo">Ao vivo: você está sendo traqueado</span></a>
         <h1>Do anúncio até a <em>venda</em><span class="cursor" aria-hidden="true"></span></h1>
         <p class="hero__texto">Sou o Pablo, gestor de tráfego. Cuido de copy, landing page, funil e lead, e também desenvolvo sistemas.</p>
         <div class="acoes">
@@ -425,15 +425,24 @@
   </main>
 
   <footer class="rodape">
-    <p><strong>Privacidade:</strong> a visita, a origem, o tipo de aparelho, o tempo em cada aba e os cliques no WhatsApp são registrados, se você aceitar, em um banco de dados próprio, com um código aleatório. A região é consultada pelo seu IP, no serviço GeoJS, quando você chega à parte de rastreamento. <a href="privacidade.html">Política de privacidade</a></p>
+    <p><strong>Privacidade:</strong> a visita, a origem, o tipo de aparelho, o tempo em cada aba e os cliques no WhatsApp são registrados, se você aceitar, em um banco de dados próprio, com um código aleatório. A região é consultada pelo seu IP, no serviço GeoJS, quando você chega à parte de rastreamento. <a href="privacidade.html">Política de privacidade</a> · <button type="button" class="js-rever">Rever minha escolha</button></p>
     <p class="rodape__eco" aria-hidden="true">$ echo "feito no terminal, em Nova Serrana"<span class="cursor"></span></p>
     <p>Pablo Emanuel, Nova Serrana (MG). <a href="mailto:pe72684@gmail.com">Enviar e-mail</a></p>
   </footer>
 
-  <section class="aviso" aria-label="Aviso de privacidade" hidden>
-    <p>Esta página registra a sua visita para eu entender o que interessa. <a href="privacidade.html">Saiba mais</a></p>
-    <div><button type="button" value="nao">Recusar</button><button type="button" value="sim">Aceitar</button></div>
-  </section>
+  <dialog class="portao" aria-labelledby="portao-titulo" aria-describedby="portao-texto">
+    <p class="portao__cmd" aria-hidden="true">$ diagnóstico --visitante</p>
+    <h2 id="portao-titulo" tabindex="-1" autofocus>Antes de entrar, deixa eu te mostrar uma coisa</h2>
+    <div id="portao-texto">
+      <p>Eu trabalho com rastreamento. Sem isso, eu não consigo te entender, nem mostrar o que eu descubro sobre quem visita a sua página. Aceita o meu diagnóstico e eu te mostro na prática.</p>
+      <p class="portao__dados">Aceitando, eu registro a visita, a origem, o aparelho, o tempo em cada aba e os cliques, e consulto a sua região aproximada pelo IP.</p>
+    </div>
+    <div class="portao__botoes">
+      <button type="button" value="sim" class="portao__aceitar">Aceitar o diagnóstico</button>
+      <button type="button" value="nao">Entrar sem rastreamento</button>
+    </div>
+    <p class="portao__politica"><a href="privacidade.html">Política de privacidade</a></p>
+  </dialog>
 
   <a class="botao botao--claro flutuante js-whats so-depois" data-cta="flutuante" href="https://wa.me/553791317192" target="_blank" rel="noopener noreferrer">Chamar no WhatsApp</a>
 

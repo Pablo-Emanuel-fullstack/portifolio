@@ -10,7 +10,27 @@
   function ler(area, chave) {
     try { return window[area].getItem(chave); } catch (e) { return null; }
   }
+  // Consentimento: sem o "Aceitar" nada é contado, consultado nem guardado, só a própria escolha.
+  const TEXTO_VERSAO = '2026-12-31'; // mudou o texto da tela de consentimento? mude aqui e ela pergunta de novo
+  function lerEscolha() {
+    let guardada = null;
+    try { guardada = JSON.parse(ler('localStorage', 'pe_consent')); } catch (e) { /* formato antigo */ }
+    // sem armazenamento (modo privado), a escolha viaja no histórico da própria aba
+    guardada = guardada || (history.state && history.state.consentimento);
+    return guardada && guardada.versao === TEXTO_VERSAO ? guardada.escolha : null;
+  }
+  const escolha = lerEscolha();
+  const aceitou = escolha === 'sim';
+  const DO_RASTREIO = ['pe_visitas', 'pe_id', 'pe_clicou', 'pe_tempo', 'pe_contada', 'pe_origem', 'pe_registrada'];
+  function apagarRastreio() {
+    DO_RASTREIO.forEach((chave) => {
+      try { localStorage.removeItem(chave); sessionStorage.removeItem(chave); } catch (e) { /* nada guardado */ }
+    });
+  }
+  if (!aceitou) apagarRastreio();
+
   function gravar(area, chave, valor) {
+    if (!aceitou && DO_RASTREIO.includes(chave)) return;
     try { window[area].setItem(chave, valor); } catch (e) { /* segue sem guardar */ }
   }
 
@@ -60,13 +80,9 @@
   // Eventos no Supabase (só quando config.js estiver preenchido).
   const { supabaseUrl, supabaseAnonKey } = window.PE_CONFIG || {};
   const gravaNoServidor = Boolean(supabaseUrl && supabaseAnonKey);
-  // Nada vai para o banco sem o "Aceitar" do aviso. Até a escolha, os eventos esperam na fila.
-  let consentimento = ler('localStorage', 'pe_consent');
-  const fila = [];
   // Os mesmos eventos ficam na dataLayer, prontos para o GTM (que ainda não está instalado).
   function registrar(evento, extra, soTag) {
-    if (consentimento === 'nao') return;
-    if (consentimento !== 'sim') { fila.push([evento, extra, soTag]); return; }
+    if (!aceitou) return;
     (window.dataLayer = window.dataLayer || []).push({ event: 'pe_' + evento, ...extra });
     if (soTag || !gravaNoServidor) return;
     fetch(supabaseUrl.replace(/\/$/, '') + '/rest/v1/pagina_eventos', {
@@ -81,19 +97,29 @@
       body: JSON.stringify({ evento, visitante: id, visita, origem: origem.slice(0, 80), aparelho, codigo: codigo.slice(0, 100), ...extra })
     }).catch(() => { /* a página funciona mesmo sem o registro */ });
   }
-  const aviso = $('.aviso');
-  if (!consentimento) { aviso.hidden = false; document.body.classList.add('com-aviso'); }
-  aviso.querySelectorAll('button').forEach((botao) => botao.addEventListener('click', () => {
-    consentimento = botao.value;
-    gravar('localStorage', 'pe_consent', consentimento);
-    aviso.hidden = true;
-    document.body.classList.remove('com-aviso');
-    fila.splice(0).forEach(([evento, extra, soTag]) => registrar(evento, extra, soTag));
-  }));
-  if (!ler('sessionStorage', 'pe_registrada')) {
+  if (aceitou && !ler('sessionStorage', 'pe_registrada')) {
     registrar('visita');
     gravar('sessionStorage', 'pe_registrada', '1');
   }
+
+  // Tela de consentimento: aparece antes de tudo e volta quando a pessoa toca numa área trancada.
+  const portao = $('.portao');
+  const perguntar = () => { if (!portao.open) portao.showModal(); };
+  function escolher(nova) {
+    const registro = { escolha: nova, quando: new Date().toISOString(), versao: TEXTO_VERSAO };
+    try { history.replaceState({ consentimento: registro }, ''); } catch (e) { /* segue */ }
+    try { localStorage.setItem('pe_consent', JSON.stringify(registro)); } catch (e) { /* fica no histórico */ }
+    if (nova === escolha) portao.close();
+    else location.reload(); // recomeça já valendo a escolha
+  }
+  portao.querySelectorAll('button').forEach((botao) => botao.addEventListener('click', () => escolher(botao.value)));
+  // Esc não vale como resposta
+  portao.addEventListener('cancel', (evento) => evento.preventDefault());
+  portao.addEventListener('close', () => { if (!lerEscolha()) perguntar(); });
+  $('.js-rever').addEventListener('click', perguntar);
+  if (!escolha) perguntar();
+  document.body.classList.toggle('sem-rastreio', !aceitou);
+  if (!aceitou) texto('.js-selo', 'Rastreamento desligado');
 
   // Rolagem de 50% e 90%: uma vez por carregamento, só na dataLayer.
   const marcos = [50, 90];
@@ -126,7 +152,8 @@
   texto('.js-saudacao', saudacao);
   texto('.js-saudacao-sub', apoio);
 
-  const link = 'https://wa.me/' + NUMERO + '?text=' + encodeURIComponent(mensagem + ' (ref: ' + codigo + ')');
+  if (!aceitou) mensagem = 'Opa, Pablo! Vi sua página e quero conversar.';
+  const link = 'https://wa.me/' + NUMERO + '?text=' + encodeURIComponent(mensagem + (aceitou ? ' (ref: ' + codigo + ')' : ''));
   document.querySelectorAll('.js-whats').forEach((botao) => {
     botao.href = link;
     botao.addEventListener('click', () => {
@@ -155,7 +182,7 @@
   let ultimaAba = '';
   window.addEventListener('aba', () => {
     const aberta = document.querySelector('.aba:not([hidden])');
-    if (!aberta || aberta.dataset.aba === ultimaAba) return;
+    if (!aceitou || !aberta || aberta.dataset.aba === ultimaAba) return;
     ultimaAba = aberta.dataset.aba;
     const item = tempos[ultimaAba] || { s: 0, visto: 0 };
     tempos[ultimaAba] = { ...item, vezes: (Number(item.vezes) || 0) + 1 };
@@ -164,7 +191,7 @@
   });
 
   function contar() {
-    if (document.visibilityState !== 'visible') return;
+    if (!aceitou || document.visibilityState !== 'visible') return;
     const aberta = document.querySelector('.aba:not([hidden])');
     if (!aberta) return;
     const area = aberta.dataset.aba;
@@ -250,6 +277,7 @@
 
   // O painel carrega sozinho quando a pessoa chega até ele.
   function carregarPainel() {
+    if (!aceitou) return;
     liberarChamada();
     registrar('viu_rastreamento');
     texto('.js-origem', origem);
@@ -312,6 +340,24 @@
     const paineis = Array.from(document.querySelectorAll('.aba'));
     let atual = links[0];
     let apontado = null;
+    // Demanda e Rastreamento só abrem para quem aceitou.
+    const TRANCADAS = aceitou ? [] : ['demanda', 'rastreamento'];
+    links.forEach((link) => {
+      if (!TRANCADAS.includes(link.hash.slice(1))) return;
+      link.classList.add('trancada');
+      link.setAttribute('aria-label', link.textContent + ' (trancada: aceite o diagnóstico para abrir)');
+    });
+    const abaDe = (nome) => {
+      const dentro = nome ? document.getElementById(nome) : null;
+      return paineis.find((p) => p.dataset.aba === nome) || (dentro && dentro.closest('.aba'));
+    };
+    document.addEventListener('click', (evento) => {
+      const link = evento.target.closest('a[href^="#"]');
+      const destino = link && abaDe(link.hash.slice(1));
+      if (!destino || !TRANCADAS.includes(destino.dataset.aba)) return;
+      evento.preventDefault();
+      perguntar();
+    });
     function mover() {
       const alvo = apontado || atual;
       links.forEach((link) => link.classList.toggle('ativo', link === alvo));
@@ -321,7 +367,13 @@
     function abrir(trocou) {
       const nome = location.hash.slice(1);
       const dentro = nome ? document.getElementById(nome) : null;
-      const painel = paineis.find((p) => p.dataset.aba === nome) || (dentro && dentro.closest('.aba'));
+      let painel = abaDe(nome);
+      // endereço direto ou botão voltar para uma área trancada: fica no Perfil e pergunta
+      if (painel && TRANCADAS.includes(painel.dataset.aba)) {
+        history.replaceState(history.state, '', '#perfil');
+        painel = paineis[0];
+        perguntar();
+      }
       // endereço que não é de área (rodapé, fecho): fica onde está
       if (!painel && nome && trocou) return;
       const aberto = painel || paineis[0];
@@ -330,7 +382,7 @@
       links.forEach((link) => (link === atual ? link.setAttribute('aria-current', 'page') : link.removeAttribute('aria-current')));
       mover();
       window.dispatchEvent(new Event('aba'));
-      if (dentro && !dentro.matches('.aba')) dentro.scrollIntoView();
+      if (dentro && !dentro.matches('.aba') && aberto.contains(dentro)) dentro.scrollIntoView();
       else if (trocou) window.scrollTo({ top: 0, behavior: 'instant' });
       window.dispatchEvent(new Event('scroll'));
     }
