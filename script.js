@@ -193,7 +193,7 @@
       frase();
       const achou = window.peGlobo.apontar(parseFloat(dados.latitude), parseFloat(dados.longitude), MARGEM_KM);
       texto('.js-globo-legenda', achou
-        ? 'Região aproximada a partir do seu IP.'
+        ? 'Pelo IP, que mostra onde a sua operadora se conecta. Às vezes é a capital.'
         : 'Não deu para marcar a sua região no mapa.');
     } catch (e) {
       texto('.js-globo-legenda', 'Não deu para marcar a sua região no mapa.');
@@ -231,6 +231,12 @@
   }, { rootMargin: '0px 0px -25% 0px' });
   aoChegar.observe($('#demo'));
 
+  // "Não é aí?" usa o mesmo pedido de GPS do botão de baixo.
+  $('.js-nao-e-ai').addEventListener('click', () => {
+    $('.js-gps').scrollIntoView({ block: 'center', behavior: 'smooth' });
+    $('.js-gps').click();
+  });
+
   $('.js-gps').addEventListener('click', () => {
     if (!navigator.geolocation) {
       texto('.js-gps-texto', 'Este navegador não informa a localização.');
@@ -246,6 +252,11 @@
         texto('.js-ver-globo', 'Ver no globo');
         document.getElementById('globo').classList.remove('globo--mundo');
         texto('.js-globo-legenda', 'Agora pelo GPS do seu aparelho, com a permissão que você deu.');
+        texto('.js-regiao', 'Sua posição, pelo GPS');
+        regiao = ''; // a cidade estimada pelo IP deixa de valer
+        frase();
+        $('.js-nao-e-ai').hidden = true;
+        $('#globo').scrollIntoView({ block: 'center', behavior: 'smooth' });
       },
       () => texto('.js-gps-texto', 'Sem permissão, fico só com a região aproximada.'),
       { enableHighAccuracy: true, timeout: 10000 }
