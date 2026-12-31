@@ -27,7 +27,7 @@ async function peloPhoton(lat, lon) {
   for (const raio of [40, 120, 500]) {
     try {
       const resposta = await fetch('https://photon.komoot.io/reverse?lat=' + lat + '&lon=' + lon +
-        '&osm_tag=place:city&osm_tag=place:town&radius=' + raio + '&limit=50', {
+        '&layer=city&radius=' + raio + '&limit=50', {
         headers: { 'User-Agent': 'pagina-pessoal/1.0' },
         signal: AbortSignal.timeout(5000)
       });
