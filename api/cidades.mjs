@@ -1,4 +1,5 @@
-// Função da Vercel: três cidades perto de um ponto, pelo Overpass (OpenStreetMap), sem conta nem chave.
+// Função da Vercel: três cidades perto de um ponto, com dados do OpenStreetMap, sem conta nem chave.
+// Primeiro o Photon (komoot); se falhar, o Overpass.
 // Recebe a posição já arredondada (cerca de 1 km) e não guarda nada.
 const SERVIDORES = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
 const RAIOS = [60000, 400000]; // em lugar isolado, procura mais longe
@@ -21,6 +22,19 @@ async function consultar(consulta) {
   return null;
 }
 
+async function peloPhoton(lat, lon) {
+  try {
+    const resposta = await fetch('https://photon.komoot.io/reverse?lat=' + lat + '&lon=' + lon +
+      '&osm_tag=place:city&osm_tag=place:town&radius=500&limit=8', {
+      headers: { 'User-Agent': 'pagina-pessoal/1.0' },
+      signal: AbortSignal.timeout(6000)
+    });
+    if (!resposta.ok) { console.error('cidades: photon respondeu', resposta.status); return []; }
+    const nomes = ((await resposta.json()).features || []).map((f) => f.properties && f.properties.name).filter(Boolean);
+    return [...new Set(nomes)].slice(0, 3);
+  } catch (e) { console.error('cidades: photon', e.name); return []; }
+}
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'GET') return res.status(405).json({ erro: 'use GET' });
@@ -29,6 +43,9 @@ export default async function handler(req, res) {
   const lat = ler('lat'), lon = ler('lon');
   if (!(Math.abs(lat) <= 90 && Math.abs(lon) <= 180)) return res.status(400).json({ erro: 'lat e lon inválidas' });
   const a = lat.toFixed(2), o = lon.toFixed(2);
+
+  const primeiras = await peloPhoton(a, o);
+  if (primeiras.length) return res.status(200).json({ cidades: primeiras });
 
   for (const raio of RAIOS) {
     const lugares = await consultar('[out:json][timeout:5];node(around:' + raio + ',' + a + ',' + o + ')["place"~"^(city|town)$"];out body 500;');
