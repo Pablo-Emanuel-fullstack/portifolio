@@ -751,7 +751,7 @@
       ctx.fillStyle = 'rgba(0, 0, 0, .14)';
       ctx.fillRect(0, 0, tela.width, tela.height);
       ctx.globalCompositeOperation = 'source-over';
-      ctx.fillStyle = '#8b9dff';
+      ctx.fillStyle = '#ff6c0a';
       ctx.font = LETRA - 3 + 'px monospace';
       gotas.forEach((linha, i) => {
         ctx.fillText(SINAIS[Math.floor(Math.random() * SINAIS.length)], i * LETRA * 2, linha * LETRA);

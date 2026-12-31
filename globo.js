@@ -66,13 +66,13 @@
 
     ctx.beginPath();
     ctx.arc(lado / 2, lado / 2, raio, 0, 2 * Math.PI);
-    ctx.fillStyle = '#090a16';
+    ctx.fillStyle = '#0c0c0c';
     ctx.fill();
-    ctx.strokeStyle = '#2b2f62';
+    ctx.strokeStyle = '#383838';
     ctx.lineWidth = 1;
     ctx.stroke();
 
-    ctx.fillStyle = '#7d82b8';
+    ctx.fillStyle = '#9a9a9a';
     const tam = Math.min(3, 1.5 * Math.sqrt(zoom));
     pintarPontos(pontos, raio, tam);
     // aparecem aos poucos durante a aproximação
@@ -83,7 +83,7 @@
       ctx.globalAlpha = 1;
     }
 
-    ctx.strokeStyle = 'rgba(139, 157, 255, .45)';
+    ctx.strokeStyle = 'rgba(255, 108, 10, .45)';
     ctx.beginPath();
     for (const linha of linhas) {
       let solto = true;
@@ -101,21 +101,21 @@
     const margem = Math.max(6, raio * alvo.km / RAIO_TERRA);
     ctx.beginPath();
     ctx.arc(p[0], p[1], margem, 0, 2 * Math.PI);
-    ctx.fillStyle = 'rgba(180, 156, 255, .18)';
+    ctx.fillStyle = 'rgba(255, 108, 10, .18)';
     ctx.fill();
-    ctx.strokeStyle = '#b49cff';
+    ctx.strokeStyle = '#ff6c0a';
     ctx.lineWidth = 1.5;
     ctx.stroke();
     if (!parado.matches && !viagem) {
       const pulso = (agora % 1800) / 1800;
       ctx.beginPath();
       ctx.arc(p[0], p[1], margem * (1 + pulso), 0, 2 * Math.PI);
-      ctx.strokeStyle = 'rgba(180, 156, 255, ' + (1 - pulso) * 0.6 + ')';
+      ctx.strokeStyle = 'rgba(255, 108, 10, ' + (1 - pulso) * 0.6 + ')';
       ctx.stroke();
     }
     ctx.beginPath();
     ctx.arc(p[0], p[1], 4, 0, 2 * Math.PI);
-    ctx.fillStyle = '#b49cff';
+    ctx.fillStyle = '#ff6c0a';
     ctx.fill();
   }
 
