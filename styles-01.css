@@ -155,7 +155,7 @@ h1 em { text-shadow: 0 0 24px rgba(255, 108, 10, .35); }
   padding: .7rem 1rem; border-bottom: 1px solid var(--borda); font: .75rem var(--mono); color: var(--apagado);
 }
 .janela i { width: 10px; height: 10px; border-radius: 50%; background: #3d3d3d; }
-.janela span { margin-left: .6rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.janela span { margin-left: .6rem; min-width: 0; overflow-wrap: anywhere; }
 .painel dl { gap: .75rem; }
 .painel dl div { border: 1px solid var(--borda); border-radius: 10px; background: #0a0a0a; padding: .85rem 1rem; }
 .painel dt { font: .7rem var(--mono); text-transform: uppercase; letter-spacing: .08em; }
@@ -196,7 +196,7 @@ h1 em { background: linear-gradient(100deg, #ff6c0a, #ff6c0a); -webkit-backgroun
 h1 { font-size: clamp(2.1rem, 5.4vw, 3.6rem); max-width: 17ch; }
 h1, h2 { text-wrap: balance; }
 .topo { background: linear-gradient(var(--fundo) 80%, transparent); }
-.bloco { scroll-margin-top: 3rem; }
+.bloco { scroll-margin-top: 5rem; }
 
 /* Comparação: o básico de um lado, o que eu entrego do outro */
 .comparar { display: grid; grid-template-columns: 2fr 3fr; gap: 1rem; margin-top: 1.5rem; }

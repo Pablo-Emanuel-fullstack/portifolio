@@ -23,3 +23,9 @@ grant insert (evento, visitante, visita, origem, aparelho, codigo, area, segundo
 
 create policy "pagina grava eventos" on public.pagina_eventos
   for insert to anon with check (true);
+
+-- A política de privacidade promete apagar os registros depois de 180 dias.
+-- Precisa da extensão pg_cron (Database > Extensions). Roda todo dia às 4h.
+create extension if not exists pg_cron;
+select cron.schedule('apagar-eventos-antigos', '0 4 * * *',
+  $$delete from public.pagina_eventos where criado_em < now() - interval '180 days'$$);
