@@ -28,8 +28,17 @@ window.peRadar = (function () {
     return /Linux/.test(ua) ? 'Linux' : '';
   }
 
+  // Android com Chrome conta o código do modelo; iPhone e computador não contam.
+  async function modelo() {
+    try {
+      const codigo = (await navigator.userAgentData.getHighEntropyValues(['model'])).model.trim();
+      return codigo && /^SM-/.test(codigo) ? 'Samsung ' + codigo : codigo;
+    } catch (e) { return ''; }
+  }
+
   async function aparelhoEConexao() {
     const ua = navigator.userAgent;
+    poe('.js-modelo', await modelo());
     poe('.js-navegador', navegador(ua));
     poe('.js-sistema', await sistema(ua));
     poe('.js-tela', screen.width + ' × ' + screen.height + ' (densidade ' + Math.round(window.devicePixelRatio * 100) / 100 + ')');
