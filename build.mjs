@@ -1,8 +1,9 @@
 // Build da Vercel: copia a página para dist/ e preenche o config.js com as variáveis do projeto.
 // Variáveis (Settings > Environment Variables): SUPABASE_URL e SUPABASE_ANON_KEY.
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { esconder } from './iscas.mjs';
 
-const PUBLICOS = ['index.html', 'privacidade.html', 'styles-01.css', 'script.js', 'radar.js', 'cidades.js', 'voltar.js', 'globo.js', 'terra.js', 'favicon.ico', 'foto-perfil.webp', 'fotos', 'bio'];
+const PUBLICOS = ['index.html', 'privacidade.html', 'styles-01.css', 'script.js', 'radar.js', 'cidades.js', 'voltar.js', 'globo.js', 'terra.js', 'favicon.ico', 'foto-perfil.webp', 'fotos', 'bio', 'og.jpg'];
 const url = (process.env.SUPABASE_URL || '').trim();
 const chave = (process.env.SUPABASE_ANON_KEY || '').trim();
 
@@ -42,6 +43,15 @@ if (origem) {
   const html = readFileSync('dist/index.html', 'utf8');
   if (!html.includes(marca)) parar('não achei o connect-src no index.html.');
   writeFileSync('dist/index.html', html.replace(marca, marca + ' ' + origem));
+}
+
+esconder('dist');
+
+// A prévia do link (WhatsApp e redes) exige o endereço completo da imagem.
+const dominio = process.env.VERCEL_ENV === 'preview' ? process.env.VERCEL_BRANCH_URL : process.env.VERCEL_PROJECT_PRODUCTION_URL;
+const site = 'https://' + (dominio || 'portifolio-rosy-delta-80.vercel.app');
+for (const pagina of ['dist/index.html', 'dist/bio/index.html']) {
+  writeFileSync(pagina, readFileSync(pagina, 'utf8').replaceAll('__SITE__', site));
 }
 
 console.log(origem ? 'Página pronta, gravando em ' + origem : 'Página pronta, sem banco (variáveis vazias).');
