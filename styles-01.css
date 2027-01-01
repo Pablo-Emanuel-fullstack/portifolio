@@ -823,18 +823,34 @@ body { overflow-x: clip; }
 .central__mostradores div { padding: .45rem .4rem; }
 .central__mostradores dd { font-size: 1.15rem; }
 .central__barra { padding-block: .4rem; }
-@media (min-width: 700px) { .guias { grid-template-columns: repeat(6, 1fr); } }
-/* decisões: um dado por vez, num cartão só */
-.decide { margin-top: 1rem; max-width: 40rem; }
-.decide__chaves { display: grid; grid-template-columns: repeat(4, 1fr); gap: .35rem; }
-.decide__chaves button { padding: .55rem .2rem; border: 1px solid var(--borda); border-radius: 10px; background: var(--painel); color: var(--apagado); font: 600 .72rem var(--mono); cursor: pointer; }
-.decide__chaves button[aria-pressed="true"] { border-color: #ff6c0a; background: #ff6c0a; color: #0b0b0b; }
-.decide__cartao { margin-top: .5rem; min-height: 8.5rem; padding: .9rem 1rem; border: 1px solid #4a2410; border-radius: 12px; background: var(--painel); animation: entra .3s ease both; }
-.decide__cartao h3 { font-size: .95rem; margin-bottom: .35rem; }
-.decide__cartao p { font-size: .88rem; line-height: 1.5; color: var(--apagado); }
-@media (prefers-reduced-motion: reduce) { .decide__cartao { animation: none; } }
 /* alfinete de localização sobre o globo */
 .globo { position: relative; }
 .globo__pino { position: absolute; top: .5rem; right: .5rem; z-index: 2; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 1px solid #ff6c0a; border-radius: 50%; background: rgba(7, 7, 7, .8); color: #ff6c0a; cursor: pointer; }
 .globo__pino svg { width: 1.35rem; height: 1.35rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
 .globo__pino:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+/* dossiê em duas colunas, com o rótulo em cima do valor */
+.guia#guia-dossie .modulo dl { display: grid; grid-template-columns: 1fr 1fr; }
+.guia#guia-dossie .modulo dl div { display: block; padding: .35rem .7rem; border-bottom: 1px dashed #2c1b10; }
+.guia#guia-dossie .modulo dl div.larga { grid-column: 1 / -1; }
+.guia#guia-dossie .modulo dd { text-align: left; }
+.guia#guia-dossie .modulo h3 { padding-block: .25rem; }
+.guia .atencao ol { gap: .35rem; margin-top: .4rem; }
+/* decisões: cada dado preso à sua decisão por uma corda */
+.liga { list-style: none; display: grid; gap: .45rem; margin-top: 1rem; }
+.liga li { display: grid; grid-template-columns: minmax(0, 9fr) 2.4rem minmax(0, 11fr); align-items: stretch; }
+.liga__dado, .liga__acao { position: relative; padding: .45rem .6rem; border: 1px solid var(--borda); border-radius: 10px; background: var(--painel); }
+.liga__dado { display: flex; flex-direction: column; justify-content: center; border-color: #4a2410; font-family: var(--mono); }
+.liga__dado::after, .liga__acao::before { content: ""; position: absolute; z-index: 1; top: 50%; width: 9px; height: 9px; margin-top: -4.5px; border-radius: 50%; background: #ff6c0a; box-shadow: 0 0 8px rgba(255, 108, 10, .8); }
+.liga__dado::after { right: -5px; }
+.liga__acao::before { left: -5px; }
+.liga__dado span { font-size: .68rem; color: var(--apagado); }
+.liga__dado b { font-size: .76rem; color: #ff6c0a; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.liga__acao { display: flex; align-items: center; font-size: .8rem; line-height: 1.4; }
+.liga__corda { width: 100%; height: 100%; min-height: 2.5rem; fill: none; overflow: visible; }
+.liga__corda path { vector-effect: non-scaling-stroke; }
+.liga__fio { stroke: #8a3a08; stroke-width: 4; stroke-linecap: round; }
+.liga__trama { stroke: #ff8a3a; stroke-width: 2; stroke-dasharray: 4 5; animation: corre 1.2s linear infinite; }
+.liga li:nth-child(even) .liga__corda { transform: scaleY(-1); }
+@keyframes corre { to { stroke-dashoffset: -18; } }
+@media (prefers-reduced-motion: reduce) { .liga__trama { animation: none; } }
+@media (min-width: 900px) { .liga { grid-template-columns: 1fr 1fr; column-gap: 1.5rem; } }

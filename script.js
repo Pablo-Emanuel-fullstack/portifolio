@@ -179,6 +179,7 @@
     $('.trajeto ol').replaceChildren(...trajeto.filter((p) => PASSOS.hasOwnProperty(p)).map((p) => {
       const li = document.createElement('li');
       li.textContent = PASSOS[p];
+      li.dataset.curto = { bio: 'Bio', github: 'GitHub', linkedin: 'LinkedIn', whatsapp: 'WhatsApp', pagina: 'Página' }[p];
       return li;
     }));
   }
@@ -212,13 +213,27 @@
     });
   }
 
-  // "O que você faz com esses dados?": um dado por vez.
-  document.querySelectorAll('.decide__chaves button').forEach((botao, _, botoes) => {
-    botao.addEventListener('click', () => {
-      botoes.forEach((b) => b.setAttribute('aria-pressed', String(b === botao)));
-      document.querySelectorAll('.decide__cartao').forEach((cartao, i) => { cartao.hidden = String(i) !== botao.dataset.decisao; });
+  // "O que você faz com esses dados?": repete ao lado de cada ação o dado que está na ficha.
+  (function espelhar() {
+    const ficha = $('#painel');
+    const ler = (seletor) => $(seletor).textContent.trim();
+    const fontes = {
+      origem: () => ler('.js-origem'),
+      caminho: () => [...document.querySelectorAll('.trajeto li')].map((li) => li.dataset.curto).join(' → '),
+      regiao: () => ler('.js-regiao'),
+      aparelho: () => ler('.js-modelo') && ler('.js-modelo') !== 'não detectado' ? ler('.js-modelo') : ler('.js-aparelho'),
+      interesse: () => (ler('.atencao__frase').match(/"(.+)"/) || [])[1],
+      visita: () => (ler('.js-visita') ? ler('.js-visita') + 'ª visita' : ''),
+      clicou: () => ler('.js-clicou')
+    };
+    const alvos = [...document.querySelectorAll('[data-espelho]')];
+    const copiar = () => alvos.forEach((alvo) => {
+      const valor = fontes[alvo.dataset.espelho]() || 'ainda medindo';
+      if (alvo.textContent !== valor) alvo.textContent = valor;
     });
-  });
+    new MutationObserver(copiar).observe(ficha, { childList: true, subtree: true, characterData: true });
+    copiar();
+  })();
 
   // Abas da ficha: um assunto por vez.
   document.querySelectorAll('.guias button').forEach((botao, _, botoes) => {

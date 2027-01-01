@@ -117,34 +117,31 @@
           </dl>
           <div class="guias" role="group" aria-label="O que ver na ficha">
             <button type="button" data-guia="trajeto" aria-controls="guia-trajeto" aria-pressed="false">Trajeto</button>
-            <button type="button" data-guia="local" aria-controls="guia-local" aria-pressed="true">Local</button>
-            <button type="button" data-guia="aparelho" aria-controls="guia-aparelho" aria-pressed="false">Aparelho</button>
-            <button type="button" data-guia="historico" aria-controls="guia-historico" aria-pressed="false">Histórico</button>
-            <button type="button" data-guia="atencao" aria-controls="guia-atencao" aria-pressed="false">Atenção</button>
-            <button type="button" data-guia="vivo" aria-controls="guia-vivo" aria-pressed="false">Ao vivo</button>
+            <button type="button" data-guia="dossie" aria-controls="guia-dossie" aria-pressed="true">Dossiê</button>
+            <button type="button" data-guia="atividade" aria-controls="guia-atividade" aria-pressed="false">Atividade</button>
           </div>
           <div class="guia" id="guia-trajeto" hidden>
           <div class="modulo trajeto">
             <ol></ol>
           </div>
           </div>
-          <div class="guia" id="guia-local">
+          <div class="guia" id="guia-dossie">
           <div class="modulo">
+            <h3>Localização e rede</h3>
             <dl>
-              <div><dt>Veio de</dt><dd><span class="js-origem">…</span><small class="js-origem-detalhe"></small></dd></div>
-              <div><dt>Região aproximada</dt><dd><span class="js-regiao">Procurando…</span> <a class="js-ver-globo" href="#globo">Ver no globo</a> <button type="button" class="link js-nao-e-ai">Não é aí?</button></dd></div>
+              <div class="larga"><dt>Veio de</dt><dd><span class="js-origem">…</span><small class="js-origem-detalhe"></small></dd></div>
+              <div class="larga"><dt>Região aproximada</dt><dd><span class="js-regiao">Procurando…</span> <a class="js-ver-globo" href="#globo">Ver no globo</a> <button type="button" class="link js-nao-e-ai">Não é aí?</button></dd></div>
+              <div class="larga"><dt>Operadora</dt><dd class="js-operadora">consultando…</dd></div>
               <div><dt>IP</dt><dd class="js-ip">consultando…</dd></div>
-              <div><dt>Operadora</dt><dd class="js-operadora">consultando…</dd></div>
               <div><dt>Fuso horário</dt><dd><span class="js-fuso"></span><small class="js-fuso-aviso"></small></dd></div>
-              <div><dt>Conexão</dt><dd class="js-conexao">não detectado</dd></div>
+              <div class="larga"><dt>Conexão</dt><dd class="js-conexao">não detectado</dd></div>
             </dl>
           </div>
         <div class="painel__gps">
           <p class="js-gps-texto" aria-live="polite">Seu navegador vai pedir permissão. A posição, arredondada, é consultada no OpenStreetMap e não é guardada.</p>
         </div>
-          </div>
-          <div class="guia" id="guia-aparelho" hidden>
           <div class="modulo">
+            <h3>Aparelho</h3>
             <dl>
               <div><dt>Aparelho</dt><dd class="js-aparelho"></dd></div>
               <div><dt>Modelo</dt><dd class="js-modelo">não detectado</dd></div>
@@ -153,18 +150,17 @@
               <div><dt>Bateria</dt><dd class="js-bateria">não detectado</dd></div>
             </dl>
           </div>
-          </div>
-          <div class="guia" id="guia-historico" hidden>
           <div class="modulo">
+            <h3>Histórico</h3>
             <dl>
               <div><dt>Primeira visita</dt><dd class="js-primeira"></dd></div>
               <div><dt>Última visita</dt><dd class="js-ultima"></dd></div>
               <div><dt>Já clicou no WhatsApp</dt><dd class="js-clicou"></dd></div>
-              <div><dt>Código do seu contato</dt><dd class="js-codigo"></dd></div>
+              <div class="larga"><dt>Código do seu contato</dt><dd class="js-codigo"></dd></div>
             </dl>
           </div>
           </div>
-          <div class="guia" id="guia-atencao" hidden>
+          <div class="guia" id="guia-atividade" hidden>
         <div class="areas-vistas">
           <p class="areas-vistas__resumo">O que você viu de cada aba e onde o tempo ficou.</p>
           <p class="legenda"><span><svg class="sinal sinal--rolagem" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/></svg>Quanto você viu da aba</span><span><svg class="sinal sinal--tempo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Parte do seu tempo</span></p>
@@ -180,8 +176,6 @@
           <p class="atencao__frase"></p>
           <ol></ol>
         </div>
-          </div>
-          <div class="guia" id="guia-vivo" hidden>
         <div class="ao-vivo">
           <ol aria-label="Ações registradas nesta visita"></ol>
         </div>
@@ -195,29 +189,16 @@
 
     <section class="bloco decisoes com-foto com-foto--decisoes">
       <h2 data-cmd="./decidir.sh">E o que você faz com esses dados?</h2>
-      <p class="bloco__texto">Cada dado vira uma decisão. Toque em um.</p>
-      <div class="decide">
-        <div class="decide__chaves" role="group" aria-label="Escolha um dado">
-          <button type="button" data-decisao="0" aria-pressed="true">Anúncio</button>
-          <button type="button" data-decisao="1" aria-pressed="false">Caminho</button>
-          <button type="button" data-decisao="2" aria-pressed="false">Região</button>
-          <button type="button" data-decisao="3" aria-pressed="false">Aparelho</button>
-          <button type="button" data-decisao="4" aria-pressed="false">Interesse</button>
-          <button type="button" data-decisao="5" aria-pressed="false">Travou</button>
-          <button type="button" data-decisao="6" aria-pressed="false">Voltou</button>
-          <button type="button" data-decisao="7" aria-pressed="false">Não chamou</button>
-        </div>
-        <div aria-live="polite">
-          <div class="decide__cartao"><h3>De qual anúncio veio</h3><p>Põe mais verba na campanha que traz comprador e corta a que só traz curioso.</p></div>
-          <div class="decide__cartao" hidden><h3>Por onde passou antes de chamar</h3><p>Olha o caminho inteiro. Um vídeo que não vende sozinho pode estar no trajeto de quem compra: testa antes de cortar.</p></div>
-          <div class="decide__cartao" hidden><h3>A região dela</h3><p>Anuncia onde as pessoas compram.</p></div>
-          <div class="decide__cartao" hidden><h3>O aparelho e a internet</h3><p>Confere a página no celular do seu público e deixa leve para a rede móvel.</p></div>
-          <div class="decide__cartao" hidden><h3>O que mais olhou</h3><p>Começa a conversa por esse assunto e leva para o topo o que prende.</p></div>
-          <div class="decide__cartao" hidden><h3>Onde travou e quando saiu</h3><p>Conserta o botão que não responde e o trecho em que as pessoas desistem.</p></div>
-          <div class="decide__cartao" hidden><h3>Quantas vezes voltou</h3><p>Chama primeiro quem está mais perto de comprar.</p></div>
-          <div class="decide__cartao" hidden><h3>Que viu e não chamou</h3><p>Mostra um novo anúncio para essa pessoa.</p></div>
-        </div>
-      </div>
+      <p class="bloco__texto">Cada fio liga um dado que coletei de você à decisão que ele permite.</p>
+      <ul class="liga">
+        <li><p class="liga__dado"><span>Veio de</span><b data-espelho="origem">…</b></p><svg class="liga__corda" viewBox="0 0 40 40" preserveAspectRatio="none" aria-hidden="true"><path class="liga__fio" d="M0 20C14 36 26 4 40 20"/><path class="liga__trama" d="M0 20C14 36 26 4 40 20"/></svg><p class="liga__acao">Põe mais verba na campanha que traz comprador.</p></li>
+        <li><p class="liga__dado"><span>Caminho até aqui</span><b data-espelho="caminho">…</b></p><svg class="liga__corda" viewBox="0 0 40 40" preserveAspectRatio="none" aria-hidden="true"><path class="liga__fio" d="M0 20C14 36 26 4 40 20"/><path class="liga__trama" d="M0 20C14 36 26 4 40 20"/></svg><p class="liga__acao">Olha o caminho todo antes de cortar um vídeo que não vende sozinho.</p></li>
+        <li><p class="liga__dado"><span>Região</span><b data-espelho="regiao">…</b></p><svg class="liga__corda" viewBox="0 0 40 40" preserveAspectRatio="none" aria-hidden="true"><path class="liga__fio" d="M0 20C14 36 26 4 40 20"/><path class="liga__trama" d="M0 20C14 36 26 4 40 20"/></svg><p class="liga__acao">Anuncia onde as pessoas compram.</p></li>
+        <li><p class="liga__dado"><span>Aparelho</span><b data-espelho="aparelho">…</b></p><svg class="liga__corda" viewBox="0 0 40 40" preserveAspectRatio="none" aria-hidden="true"><path class="liga__fio" d="M0 20C14 36 26 4 40 20"/><path class="liga__trama" d="M0 20C14 36 26 4 40 20"/></svg><p class="liga__acao">Ajusta a página para o celular do seu público.</p></li>
+        <li><p class="liga__dado"><span>Onde mais parou</span><b data-espelho="interesse">…</b></p><svg class="liga__corda" viewBox="0 0 40 40" preserveAspectRatio="none" aria-hidden="true"><path class="liga__fio" d="M0 20C14 36 26 4 40 20"/><path class="liga__trama" d="M0 20C14 36 26 4 40 20"/></svg><p class="liga__acao">Começa a conversa por esse assunto.</p></li>
+        <li><p class="liga__dado"><span>Visitas</span><b data-espelho="visita">…</b></p><svg class="liga__corda" viewBox="0 0 40 40" preserveAspectRatio="none" aria-hidden="true"><path class="liga__fio" d="M0 20C14 36 26 4 40 20"/><path class="liga__trama" d="M0 20C14 36 26 4 40 20"/></svg><p class="liga__acao">Chama primeiro quem volta mais.</p></li>
+        <li><p class="liga__dado"><span>Chamou no WhatsApp?</span><b data-espelho="clicou">…</b></p><svg class="liga__corda" viewBox="0 0 40 40" preserveAspectRatio="none" aria-hidden="true"><path class="liga__fio" d="M0 20C14 36 26 4 40 20"/><path class="liga__trama" d="M0 20C14 36 26 4 40 20"/></svg><p class="liga__acao">Quem viu e não chamou recebe um novo anúncio.</p></li>
+      </ul>
     </section>
 
     <section class="bloco proximo">
