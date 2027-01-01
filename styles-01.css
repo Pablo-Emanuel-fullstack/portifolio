@@ -835,6 +835,7 @@ body { overflow-x: clip; }
 .guia#guia-dossie .modulo dl div { display: block; padding: .35rem .7rem; border-bottom: 1px dashed #2c1b10; }
 .guia#guia-dossie .modulo dl div.larga { grid-column: 1 / -1; }
 .guia#guia-dossie .modulo dd { text-align: left; }
+.guia#guia-dossie .modulo dd small { display: block; font-size: .7rem; color: var(--apagado); }
 .guia#guia-dossie .modulo h3 { padding-block: .25rem; }
 .guia .atencao ol { gap: .35rem; margin-top: .4rem; }
 /* decisões: cada dado preso à sua decisão por uma corda */
