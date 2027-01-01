@@ -798,3 +798,9 @@ body { overflow-x: clip; }
 .modulo dt { font-size: .75rem; color: var(--apagado); }
 .modulo dd { font-size: .9rem; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) { .central__barra i { animation: none; } }
+/* trajeto: a ordem por onde a pessoa passou */
+.trajeto ol { list-style: none; counter-reset: passo; padding: .4rem .8rem; border-bottom: 1px solid #4a2410; }
+.trajeto li { counter-increment: passo; position: relative; display: flex; align-items: center; gap: .7rem; padding: .45rem 0; font-size: .85rem; }
+.trajeto li::before { content: counter(passo); flex: none; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border: 1px solid #ff6c0a; border-radius: 50%; color: #ff6c0a; background: #070707; font-size: .7rem; position: relative; z-index: 1; }
+.trajeto li + li::after { content: ""; position: absolute; left: .75rem; top: -.5rem; height: 1rem; border-left: 1px solid #ff6c0a; }
+.trajeto li:last-child { color: #ff6c0a; font-weight: 700; }

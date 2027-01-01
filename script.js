@@ -21,7 +21,7 @@
   }
   const escolha = lerEscolha();
   const aceitou = escolha === 'sim';
-  const DO_RASTREIO = ['pe_visitas', 'pe_id', 'pe_clicou', 'pe_tempo', 'pe_contada', 'pe_origem', 'pe_registrada', 'pe_primeira', 'pe_ultima', 'pe_anterior', 'pe_inicio', 'pe_aba_atual', 'pe_feed', 'pe_campanha', 'pe_blocos'];
+  const DO_RASTREIO = ['pe_visitas', 'pe_id', 'pe_clicou', 'pe_tempo', 'pe_contada', 'pe_origem', 'pe_registrada', 'pe_primeira', 'pe_ultima', 'pe_anterior', 'pe_inicio', 'pe_aba_atual', 'pe_feed', 'pe_campanha', 'pe_blocos', 'pe_trajeto'];
   function apagarRastreio() {
     DO_RASTREIO.forEach((chave) => {
       try { localStorage.removeItem(chave); sessionStorage.removeItem(chave); } catch (e) { /* nada guardado */ }
@@ -156,6 +156,42 @@
   if (!escolha) perguntar();
   document.body.classList.toggle('sem-rastreio', !aceitou);
   if (!aceitou) texto('.js-selo', 'Rastreamento desligado');
+
+  // Trajeto: o que veio da bio no endereço, a chegada aqui e o que a pessoa abre depois.
+  const PASSOS = {
+    bio: 'Passou pelo meu link da bio', github: 'Abriu meu GitHub', linkedin: 'Abriu meu LinkedIn',
+    whatsapp: 'Tocou no WhatsApp', pagina: 'Entrou na minha página'
+  };
+  let trajeto = [];
+  try { trajeto = JSON.parse(ler('sessionStorage', 'pe_trajeto')) || []; } catch (e) { /* começa vazio */ }
+  function passo(nome) {
+    if (trajeto[trajeto.length - 1] === nome) return;
+    trajeto = trajeto.concat(nome).slice(-6);
+    gravar('sessionStorage', 'pe_trajeto', JSON.stringify(trajeto));
+    mostrarTrajeto();
+  }
+  function mostrarTrajeto() {
+    $('.trajeto ol').replaceChildren(...trajeto.filter((p) => PASSOS.hasOwnProperty(p)).map((p) => {
+      const li = document.createElement('li');
+      li.textContent = PASSOS[p];
+      return li;
+    }));
+  }
+  if (aceitou) {
+    if (!trajeto.length) {
+      const daBio = (new URLSearchParams(location.search).get('trajeto') || '').split('.');
+      trajeto = daBio.filter((p) => p !== 'pagina' && PASSOS.hasOwnProperty(p)).slice(-5);
+      passo('pagina');
+    }
+    mostrarTrajeto();
+    document.addEventListener('click', (evento) => {
+      const link = evento.target.closest('a[href]');
+      if (!link) return;
+      const achou = [['wa.me', 'whatsapp'], ['github.com', 'github'], ['linkedin.com', 'linkedin']]
+        .find(([dominio]) => link.hostname === dominio || link.hostname.endsWith('.' + dominio));
+      if (achou) passo(achou[1]);
+    });
+  }
 
   const radar = window.peRadar({ aceitou, ler, gravar, registrar });
 
