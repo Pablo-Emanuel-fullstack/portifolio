@@ -87,10 +87,6 @@ h2 { font-size: clamp(1.8rem, 4.5vw, 2.75rem); margin-bottom: 1rem; }
 .globo::before { content: ''; position: absolute; z-index: -1; inset: -12% -12% 0; background: radial-gradient(closest-side, rgba(255, 108, 10, .7), rgba(255, 108, 10, .28) 72%, transparent); opacity: .45; transition: opacity .6s, scale .6s; pointer-events: none; }
 .globo--mundo::before { opacity: 1; scale: 1.06; }
 .globo figcaption { color: var(--apagado); font-size: .8rem; margin-top: .5rem; }
-.painel dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); column-gap: 2rem; }
-.painel dl div { border-top: 1px solid var(--borda); padding: .75rem 0; }
-.painel dt { color: var(--apagado); font-size: .8rem; }
-.painel dd { font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .painel__gps { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin: 1rem 0 2rem; }
 .painel__gps p { color: var(--apagado); font-size: .85rem; flex: 1 1 220px; }
 .painel__fecho { font: 400 1.35rem var(--titulo); margin-bottom: 1rem; }
@@ -156,11 +152,6 @@ h1 em { text-shadow: 0 0 24px rgba(255, 108, 10, .35); }
 }
 .janela i { width: 10px; height: 10px; border-radius: 50%; background: #3d3d3d; }
 .janela span { margin-left: .6rem; min-width: 0; overflow-wrap: anywhere; }
-.painel dl { gap: .75rem; }
-.painel dl div { border: 1px solid var(--borda); border-radius: 10px; background: #0a0a0a; padding: .85rem 1rem; }
-.painel dt { font: .7rem var(--mono); text-transform: uppercase; letter-spacing: .08em; }
-.painel dd { font-size: 1.05rem; margin-top: .25rem; }
-.painel dd.js-visita, .painel dd.js-tempo, .painel dd.js-rolagem { font: 400 1.6rem var(--titulo); color: var(--destaque); }
 
 .rodape__eco { font-family: var(--mono); color: var(--destaque); }
 .hero, main, .rodape { position: relative; }
@@ -588,7 +579,7 @@ h1, h2 { text-wrap: balance; }
 .politica strong { color: var(--texto); }
 
 /* leitura no celular: nada de texto abaixo de 12px e links fáceis de tocar */
-.painel dt, .dado dt, .anuncio b, .decisao__sabe span, .decisao__faz span { font-size: .75rem; }
+.dado dt, .anuncio b, .decisao__sabe span, .decisao__faz span { font-size: .75rem; }
 .painel dd a, .painel dd .link, .rodape a { display: inline-block; padding-block: .45rem; }
 .painel dd .link { margin: 0 0 0 .75rem; font-size: .85rem; }
 .painel dd .link[hidden] { display: none; }
@@ -627,14 +618,13 @@ h1 em { background: linear-gradient(100deg, #ff6600, #ff6600); -webkit-backgroun
 .no.feito::after { color: #fff; background: #12a84b; border-color: #12a84b; }
 /* preto neutro: fundo quase absoluto e cartões em cinza-escuro, sem tom de cor */
 :root { --fundo: #050505; --painel: #141414; --borda: #2a2a2a; --texto: #f4f4f4; --apagado: #a3a3a3; }
-.painel dl div { background: #1b1b1b; }
 .passos li:nth-child(2) { background: var(--painel); }
 /* vermelho YouTube: pílula em dois tons de vermelho e o cursor piscando */
 :root { --vermelho: #ff0000; --vermelho-escuro: #b00000; }
 .pilula__marca { background: linear-gradient(100deg, #ff0000, #b00000); }
 .cursor { background: #ff0000; }
 /* luz vermelha só no que merece destaque: a ficha do lead, o que eu faço a mais e os números do visitante */
-.ficha, .comparar > div:last-child, .painel dl div {
+.ficha, .comparar > div:last-child {
   background-image: radial-gradient(130% 110% at 100% 100%, rgba(255, 0, 0, .26), rgba(176, 0, 0, .10) 38%, transparent 68%);
 }
 .msg--lead small::after { color: #0b84d8; }
@@ -787,3 +777,24 @@ body { overflow-x: clip; }
 .atencao progress::-webkit-progress-bar { background: var(--borda); }
 .atencao progress::-webkit-progress-value { background: linear-gradient(90deg, #e60000, #ff6c0a); }
 .atencao progress::-moz-progress-bar { background: #ff6c0a; }
+/* central de rastreamento: um quadro só, com mostradores e módulos */
+.central { position: relative; margin: 0 0 1.5rem; border: 1px solid #4a2410; background: #070707; font-family: var(--mono);
+  background-image: linear-gradient(rgba(255, 108, 10, .055) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 108, 10, .055) 1px, transparent 1px); background-size: 22px 22px; }
+.central::before, .central::after { content: ""; position: absolute; width: 16px; height: 16px; border: 2px solid #ff6c0a; pointer-events: none; }
+.central::before { top: -2px; left: -2px; border-width: 2px 0 0 2px; }
+.central::after { bottom: -2px; right: -2px; border-width: 0 2px 2px 0; }
+.central__barra { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; padding: .6rem .8rem; border-bottom: 1px solid #4a2410; font-size: .75rem; color: var(--apagado); }
+.central__barra i { display: inline-block; width: 8px; height: 8px; margin-right: .5rem; border-radius: 50%; background: #ff1f1f; box-shadow: 0 0 8px #ff1f1f; animation: pisca 1.4s ease-in-out infinite; }
+@keyframes pisca { 50% { opacity: .25; } }
+.central__mostradores { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid #4a2410; }
+.central__mostradores div { display: flex; flex-direction: column; justify-content: space-between; gap: .3rem; padding: .7rem .6rem; text-align: center; }
+.central__mostradores div + div { border-left: 1px solid #4a2410; }
+.central__mostradores dt { font-size: .68rem; line-height: 1.3; color: var(--apagado); }
+.central__mostradores dd { font: 400 1.5rem var(--titulo); color: #ff6c0a; font-variant-numeric: tabular-nums; text-shadow: 0 0 14px rgba(255, 108, 10, .5); }
+.modulo h3 { padding: .4rem .8rem; font: 700 .75rem var(--mono); color: #ff6c0a; background: rgba(255, 108, 10, .1); border-bottom: 1px solid #4a2410; }
+.modulo dl div { display: grid; grid-template-columns: minmax(6.5rem, 34%) 1fr; gap: .75rem; align-items: baseline; padding: .5rem .8rem; border-bottom: 1px dashed #2c1b10; }
+.modulo:not(:last-child) dl div:last-child { border-bottom: 1px solid #4a2410; }
+.modulo:last-child dl div:last-child { border-bottom: 0; }
+.modulo dt { font-size: .75rem; color: var(--apagado); }
+.modulo dd { font-size: .9rem; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .central__barra i { animation: none; } }

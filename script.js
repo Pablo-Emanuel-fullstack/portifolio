@@ -350,6 +350,8 @@
     frase();
     mostrarTempos();
     window.peGlobo.iniciar($('.js-globo'));
+    painelPronto = true;
+    if (posicao) mostrarPosicao(false);
     buscarRegiao();
   }
   const aoChegar = new IntersectionObserver(([item]) => {
@@ -379,7 +381,27 @@
       : (cidades.length > 1 ? 'Possivelmente uma destas: ' : 'Possivelmente: ') + juntas);
   }
 
-  $('.js-gps').addEventListener('click', () => {
+  let posicao = null;
+  let painelPronto = false;
+  function mostrarPosicao(peloBotao) {
+    const coords = posicao;
+    texto('.js-gps-texto', 'Latitude ' + coords.latitude.toFixed(5) +
+      ', longitude ' + coords.longitude.toFixed(5) + ' (margem de ' + Math.round(coords.accuracy) + ' m).');
+    window.peGlobo.apontar(coords.latitude, coords.longitude, coords.accuracy / 1000);
+    afastado = false;
+    texto('.js-ver-globo', 'Ver no globo');
+    document.getElementById('globo').classList.remove('globo--mundo');
+    texto('.js-globo-legenda', 'Agora pelo GPS do seu aparelho, com a permissão que você deu.');
+    mostrarCidades(coords.latitude, coords.longitude);
+    regiao = ''; // a cidade estimada pelo IP deixa de valer
+    frase();
+    $('.js-nao-e-ai').hidden = true;
+    if (peloBotao) $('#globo').scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+
+  // Pede o GPS. Sozinho, logo depois de aceitar; ou pelo botão, para tentar de novo.
+  // A pergunta de permissão é do navegador e não dá para pular.
+  function pedirGps(peloBotao) {
     if (!navigator.geolocation) {
       texto('.js-gps-texto', 'Este navegador não informa a localização.');
       return;
@@ -388,25 +410,17 @@
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
         peloGps = true;
-        texto('.js-gps-texto', 'Latitude ' + coords.latitude.toFixed(5) +
-          ', longitude ' + coords.longitude.toFixed(5) + ' (margem de ' + Math.round(coords.accuracy) + ' m).');
-        window.peGlobo.apontar(coords.latitude, coords.longitude, coords.accuracy / 1000);
-        afastado = false;
-        texto('.js-ver-globo', 'Ver no globo');
-        document.getElementById('globo').classList.remove('globo--mundo');
-        texto('.js-globo-legenda', 'Agora pelo GPS do seu aparelho, com a permissão que você deu.');
-        mostrarCidades(coords.latitude, coords.longitude);
-        regiao = ''; // a cidade estimada pelo IP deixa de valer
-        frase();
-        $('.js-nao-e-ai').hidden = true;
-        $('#globo').scrollIntoView({ block: 'center', behavior: 'smooth' });
+        posicao = coords;
+        if (painelPronto) mostrarPosicao(peloBotao);
       },
       (erro) => texto('.js-gps-texto', erro.code === 1
         ? 'Sem permissão, fico só com a região aproximada.'
         : 'O aparelho não respondeu a localização. Tente de novo.'),
       { enableHighAccuracy: true, timeout: 10000 }
     );
-  });
+  }
+  $('.js-gps').addEventListener('click', () => pedirGps(true));
+  if (aceitou) pedirGps(false);
 
   // Troca de conteúdo sem corte seco. Sem suporte no navegador, entra só um esmaecer em CSS.
   const calmo = window.matchMedia('(prefers-reduced-motion: reduce)');

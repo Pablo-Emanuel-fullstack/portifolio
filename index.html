@@ -107,28 +107,46 @@
           <canvas class="js-globo" role="img" aria-label="Globo mostrando a sua região aproximada"></canvas>
           <figcaption class="js-globo-legenda" aria-live="polite">Procurando a sua região…</figcaption>
         </figure>
-        <dl>
-          <div><dt>Veio de</dt><dd><span class="js-origem">…</span><small class="js-origem-detalhe"></small></dd></div>
-          <div><dt>Região aproximada</dt><dd><span class="js-regiao">Procurando…</span> <a class="js-ver-globo" href="#globo">Ver no globo</a> <button type="button" class="link js-nao-e-ai">Não é aí?</button></dd></div>
-          <div><dt>IP</dt><dd class="js-ip">consultando…</dd></div>
-          <div><dt>Operadora</dt><dd class="js-operadora">consultando…</dd></div>
-          <div><dt>Aparelho</dt><dd class="js-aparelho"></dd></div>
-          <div><dt>Modelo</dt><dd class="js-modelo">não detectado</dd></div>
-          <div><dt>Navegador</dt><dd><span class="js-navegador"></span></dd></div>
-          <div><dt>Sistema</dt><dd><span class="js-sistema"></span></dd></div>
-          <div><dt>Tela</dt><dd><span class="js-tela"></span></dd></div>
-          <div><dt>Idioma</dt><dd><span class="js-idioma"></span></dd></div>
-          <div><dt>Fuso horário</dt><dd><span class="js-fuso"></span><small class="js-fuso-aviso"></small></dd></div>
-          <div><dt>Conexão</dt><dd class="js-conexao">não detectado</dd></div>
-          <div><dt>Bateria</dt><dd class="js-bateria">não detectado</dd></div>
-          <div><dt>Visita número</dt><dd class="js-visita"></dd></div>
-          <div><dt>Primeira visita</dt><dd class="js-primeira"></dd></div>
-          <div><dt>Última visita</dt><dd class="js-ultima"></dd></div>
-          <div><dt>Tempo agora</dt><dd class="js-tempo"></dd></div>
-          <div><dt>Tempo somado das visitas</dt><dd class="js-tempo-total"></dd></div>
-          <div><dt>Já clicou no WhatsApp</dt><dd class="js-clicou"></dd></div>
-          <div><dt>Código do seu contato</dt><dd class="js-codigo"></dd></div>
-        </dl>
+        <div class="central">
+          <p class="central__barra"><span><i aria-hidden="true"></i>Monitorando ao vivo</span><span>Ficha do visitante</span></p>
+          <dl class="central__mostradores">
+              <div><dt>Visita número</dt><dd class="js-visita"></dd></div>
+              <div><dt>Tempo agora</dt><dd class="js-tempo"></dd></div>
+              <div><dt>Tempo somado das visitas</dt><dd class="js-tempo-total"></dd></div>
+          </dl>
+          <div class="modulo">
+            <h3>Localização e rede</h3>
+            <dl>
+              <div><dt>Veio de</dt><dd><span class="js-origem">…</span><small class="js-origem-detalhe"></small></dd></div>
+              <div><dt>Região aproximada</dt><dd><span class="js-regiao">Procurando…</span> <a class="js-ver-globo" href="#globo">Ver no globo</a> <button type="button" class="link js-nao-e-ai">Não é aí?</button></dd></div>
+              <div><dt>IP</dt><dd class="js-ip">consultando…</dd></div>
+              <div><dt>Operadora</dt><dd class="js-operadora">consultando…</dd></div>
+              <div><dt>Fuso horário</dt><dd><span class="js-fuso"></span><small class="js-fuso-aviso"></small></dd></div>
+              <div><dt>Conexão</dt><dd class="js-conexao">não detectado</dd></div>
+            </dl>
+          </div>
+          <div class="modulo">
+            <h3>Aparelho</h3>
+            <dl>
+              <div><dt>Aparelho</dt><dd class="js-aparelho"></dd></div>
+              <div><dt>Modelo</dt><dd class="js-modelo">não detectado</dd></div>
+              <div><dt>Sistema</dt><dd><span class="js-sistema"></span></dd></div>
+              <div><dt>Navegador</dt><dd><span class="js-navegador"></span></dd></div>
+              <div><dt>Tela</dt><dd><span class="js-tela"></span></dd></div>
+              <div><dt>Idioma</dt><dd><span class="js-idioma"></span></dd></div>
+              <div><dt>Bateria</dt><dd class="js-bateria">não detectado</dd></div>
+            </dl>
+          </div>
+          <div class="modulo">
+            <h3>Histórico</h3>
+            <dl>
+              <div><dt>Primeira visita</dt><dd class="js-primeira"></dd></div>
+              <div><dt>Última visita</dt><dd class="js-ultima"></dd></div>
+              <div><dt>Já clicou no WhatsApp</dt><dd class="js-clicou"></dd></div>
+              <div><dt>Código do seu contato</dt><dd class="js-codigo"></dd></div>
+            </dl>
+          </div>
+        </div>
         <div class="areas-vistas">
           <p class="areas-vistas__resumo">O que você viu de cada aba e onde o tempo ficou.</p>
           <p class="legenda"><span><svg class="sinal sinal--rolagem" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/></svg>Quanto você viu da aba</span><span><svg class="sinal sinal--tempo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Parte do seu tempo</span></p>
@@ -149,7 +167,7 @@
           <ol aria-label="Ações registradas nesta visita"></ol>
         </div>
         <div class="painel__gps">
-          <button type="button" class="botao botao--linha js-gps">Quer ver com precisão?</button>
+          <button type="button" class="botao botao--linha js-gps">Atualizar minha posição</button>
           <p class="js-gps-texto" aria-live="polite">Seu navegador vai pedir permissão. A posição, arredondada, é consultada no OpenStreetMap e não é guardada.</p>
         </div>
         <h3 class="painel__fecho js-saudacao"></h3>
@@ -464,7 +482,7 @@
       <button type="button" value="nao"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>Entrar sem rastreamento</button>
     </div>
     <p class="portao__politica"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v6c0 4.5-3 7.5-7.5 9-4.5-1.5-7.5-4.5-7.5-9V6z"/></svg><a href="privacidade.html">Política de privacidade</a></p>
-    <p class="portao__dados" id="portao-dados">Aceitando, registro visita, origem, aparelho, tempo e cliques, e consulto sua região pelo IP.</p>
+    <p class="portao__dados" id="portao-dados">Aceitando, registro visita, origem, aparelho, tempo e cliques, consulto sua região pelo IP e o navegador vai pedir sua localização.</p>
   </dialog>
 
   <a class="botao botao--claro flutuante js-whats so-depois" data-cta="flutuante" href="https://wa.me/553791317192" target="_blank" rel="noopener noreferrer">Chamar no WhatsApp</a>
