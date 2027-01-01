@@ -213,6 +213,18 @@
     });
   }
 
+  // O que o aparelho não informa some da ficha, em vez de aparecer como falha.
+  (function esconderVazios() {
+    const vazios = ['', 'não detectado', 'consultando…'];
+    const valores = [...document.querySelectorAll('#guia-dossie dd')];
+    const conferir = () => valores.forEach((dd) => {
+      const semDado = vazios.includes(dd.textContent.trim());
+      if (dd.parentElement.hidden !== semDado) dd.parentElement.hidden = semDado;
+    });
+    new MutationObserver(conferir).observe($('#guia-dossie'), { childList: true, subtree: true, characterData: true });
+    conferir();
+  })();
+
   // "O que você faz com esses dados?": repete ao lado de cada ação o dado que está na ficha.
   (function espelhar() {
     const ficha = $('#painel');

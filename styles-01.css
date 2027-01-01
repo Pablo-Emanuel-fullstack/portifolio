@@ -861,3 +861,4 @@ body { overflow-x: clip; }
 .placar progress::-webkit-progress-bar { background: var(--borda); }
 .placar progress::-webkit-progress-value { background: linear-gradient(90deg, #8a3a08, #ff6c0a, #ff1f1f); }
 .placar progress::-moz-progress-bar { background: #ff6c0a; }
+.guia#guia-dossie .modulo dl div[hidden] { display: none; }
