@@ -46,9 +46,9 @@ window.peRadar = (function () {
     const rede = navigator.connection;
     const tipos = { wifi: 'Wi-Fi', cellular: 'rede móvel', ethernet: 'cabo' };
     function conexao() {
-      poe('.js-conexao', rede && rede.effectiveType
-        ? [tipos[rede.type], 'ritmo de ' + rede.effectiveType.toUpperCase(), rede.downlink ? 'cerca de ' + String(rede.downlink).replace('.', ',') + ' Mbps' : ''].filter(Boolean).join(', ')
-        : '');
+      // a velocidade que o navegador informa para em 10 Mbps: não mostro número, só a classe
+      const ritmo = { '4g': 'rápida', '3g': 'média', '2g': 'lenta', 'slow-2g': 'muito lenta' };
+      poe('.js-conexao', rede ? [tipos[rede.type], ritmo[rede.effectiveType]].filter(Boolean).join(', ') : '');
     }
     conexao();
     if (rede && rede.addEventListener) rede.addEventListener('change', conexao);

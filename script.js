@@ -21,7 +21,7 @@
   }
   const escolha = lerEscolha();
   const aceitou = escolha === 'sim';
-  const DO_RASTREIO = ['pe_visitas', 'pe_id', 'pe_clicou', 'pe_tempo', 'pe_contada', 'pe_origem', 'pe_registrada', 'pe_primeira', 'pe_ultima', 'pe_anterior', 'pe_inicio', 'pe_aba_atual', 'pe_feed', 'pe_campanha', 'pe_blocos', 'pe_trajeto', 'pe_chegou'];
+  const DO_RASTREIO = ['pe_visitas', 'pe_id', 'pe_clicou', 'pe_tempo', 'pe_contada', 'pe_origem', 'pe_registrada', 'pe_primeira', 'pe_ultima', 'pe_anterior', 'pe_inicio', 'pe_aba_atual', 'pe_feed', 'pe_campanha', 'pe_blocos', 'pe_trajeto', 'pe_chegou', 'pe_decidiu'];
   function apagarRastreio() {
     DO_RASTREIO.forEach((chave) => {
       try { localStorage.removeItem(chave); sessionStorage.removeItem(chave); } catch (e) { /* nada guardado */ }
@@ -282,12 +282,25 @@
 
   if (!aceitou) mensagem = 'Opa, Pablo! Vi sua página e quero conversar.';
   const link = 'https://wa.me/' + NUMERO + '?text=' + encodeURIComponent(mensagem + (aceitou ? ' (ref: ' + codigo + ')' : ''));
+  // Quanto a pessoa levou, desde que entrou nesta visita, para tocar no WhatsApp.
+  function marcarChamada() {
+    if (aceitou && !ler('sessionStorage', 'pe_decidiu')) {
+      const tempo = duracao(Math.max(1, Math.round((Date.now() - inicio) / 1000)));
+      gravar('sessionStorage', 'pe_decidiu', tempo);
+      radar.anotar('decidiu chamar em ' + tempo);
+    }
+    gravar('localStorage', 'pe_clicou', '1');
+    registrar('clique_whatsapp');
+    mostrarClicou();
+  }
+  function mostrarClicou() {
+    const tempo = ler('sessionStorage', 'pe_decidiu');
+    texto('.js-clicou', !ler('localStorage', 'pe_clicou') ? 'Ainda não' : tempo ? 'Sim, você decidiu em ' + tempo : 'Sim');
+  }
   document.querySelectorAll('.js-whats').forEach((botao) => {
     botao.href = link;
     botao.addEventListener('click', () => {
-      gravar('localStorage', 'pe_clicou', '1');
-      registrar('clique_whatsapp');
-      texto('.js-clicou', 'Sim');
+      marcarChamada();
     });
   });
 
@@ -469,7 +482,7 @@
     texto('.js-primeira', quando(primeira));
     texto('.js-ultima', anterior ? quando(anterior) : 'esta é a primeira');
     texto('.js-retorno', fraseDeRetorno());
-    texto('.js-clicou', ler('localStorage', 'pe_clicou') ? 'Sim' : 'Ainda não');
+    mostrarClicou();
     texto('.js-codigo', codigo);
     frase();
     mostrarTempos();
@@ -669,9 +682,7 @@
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
       link.addEventListener('click', () => {
-        gravar('localStorage', 'pe_clicou', '1');
-        registrar('clique_whatsapp');
-        texto('.js-clicou', 'Sim');
+        marcarChamada();
       });
       return link;
     };
