@@ -21,7 +21,7 @@
   }
   const escolha = lerEscolha();
   const aceitou = escolha === 'sim';
-  const DO_RASTREIO = ['pe_visitas', 'pe_id', 'pe_clicou', 'pe_tempo', 'pe_contada', 'pe_origem', 'pe_registrada', 'pe_primeira', 'pe_ultima', 'pe_anterior', 'pe_inicio', 'pe_aba_atual', 'pe_feed', 'pe_campanha', 'pe_blocos', 'pe_trajeto'];
+  const DO_RASTREIO = ['pe_visitas', 'pe_id', 'pe_clicou', 'pe_tempo', 'pe_contada', 'pe_origem', 'pe_registrada', 'pe_primeira', 'pe_ultima', 'pe_anterior', 'pe_inicio', 'pe_aba_atual', 'pe_feed', 'pe_campanha', 'pe_blocos', 'pe_trajeto', 'pe_chegou'];
   function apagarRastreio() {
     DO_RASTREIO.forEach((chave) => {
       try { localStorage.removeItem(chave); sessionStorage.removeItem(chave); } catch (e) { /* nada guardado */ }
@@ -163,11 +163,16 @@
     whatsapp: 'Tocou no WhatsApp', pagina: 'Entrou na minha página'
   };
   let trajeto = [];
-  try { trajeto = JSON.parse(ler('sessionStorage', 'pe_trajeto')) || []; } catch (e) { /* começa vazio */ }
+  // a bio fica no mesmo endereço e escreve na mesma lista: sempre releio antes de mexer
+  function lerTrajeto() {
+    try { trajeto = JSON.parse(ler('localStorage', 'pe_trajeto')) || []; } catch (e) { trajeto = []; }
+  }
   function passo(nome) {
-    if (trajeto[trajeto.length - 1] === nome) return;
-    trajeto = trajeto.concat(nome).slice(-6);
-    gravar('sessionStorage', 'pe_trajeto', JSON.stringify(trajeto));
+    lerTrajeto();
+    if (trajeto[trajeto.length - 1] !== nome) {
+      trajeto = trajeto.concat(nome).slice(-5);
+      gravar('localStorage', 'pe_trajeto', JSON.stringify(trajeto));
+    }
     mostrarTrajeto();
   }
   function mostrarTrajeto() {
@@ -178,12 +183,26 @@
     }));
   }
   if (aceitou) {
-    if (!trajeto.length) {
-      const daBio = (new URLSearchParams(location.search).get('trajeto') || '').split('.');
-      trajeto = daBio.filter((p) => p !== 'pagina' && PASSOS.hasOwnProperty(p)).slice(-5);
+    lerTrajeto();
+    if (!ler('sessionStorage', 'pe_chegou')) {
+      const daBio = (new URLSearchParams(location.search).get('trajeto') || '').split('.')
+        .filter((p) => p !== 'pagina' && PASSOS.hasOwnProperty(p));
+      if (daBio.length) gravar('localStorage', 'pe_trajeto', JSON.stringify(trajeto.concat(daBio).slice(-5)));
+      gravar('sessionStorage', 'pe_chegou', '1');
       passo('pagina');
     }
     mostrarTrajeto();
+    window.addEventListener('storage', (evento) => {
+      if (evento.key !== 'pe_trajeto') return;
+      lerTrajeto();
+      mostrarTrajeto();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') return;
+      lerTrajeto();
+      if (trajeto[trajeto.length - 1] === 'bio') passo('pagina');
+      else mostrarTrajeto();
+    });
     document.addEventListener('click', (evento) => {
       const link = evento.target.closest('a[href]');
       if (!link) return;

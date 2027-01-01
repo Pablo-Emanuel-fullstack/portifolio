@@ -1,0 +1,33 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { min-height: 100vh; min-height: 100svh; display: flex; align-items: center; justify-content: center; padding: 1.25rem; background-color: #0b0707; color: #fff; font: 16px/1.5 'Inter', system-ui, sans-serif; }
+
+/* manchas de luz: é o que o vidro desfoca */
+body::before { content: ''; position: fixed; inset: 0; z-index: -1; background:
+  radial-gradient(60% 40% at 12% 12%, #ff6c0acc, transparent 70%),
+  radial-gradient(70% 45% at 95% 45%, #d40000b3, transparent 70%),
+  radial-gradient(80% 45% at 20% 98%, #ff4d0099, transparent 70%); }
+
+main { width: 100%; max-width: 400px; padding: 2rem 1.25rem 1.5rem; border-radius: 32px; text-align: center;
+  background: #ffffff12; border: 1px solid #ffffff29; box-shadow: 0 24px 60px #0007, inset 0 1px 0 #ffffff26;
+  -webkit-backdrop-filter: blur(22px) saturate(140%); backdrop-filter: blur(22px) saturate(140%); }
+
+header img { width: 128px; height: 128px; margin: 0 auto 1rem; display: block; border-radius: 50%; object-fit: cover; object-position: center; border: 2px solid #ffffff59; }
+h1 { font-size: 1.5rem; font-weight: 600; letter-spacing: -.01em; }
+header p { max-width: 28ch; margin: .35rem auto 1.5rem; color: #ffffffc7; font-size: .9rem; }
+
+ul { list-style: none; display: grid; gap: .65rem; }
+a { position: relative; display: flex; align-items: center; justify-content: center; gap: .7rem; min-height: 54px; padding: .7rem 2.8rem; border: 1px solid #ffffff24; border-radius: 16px; background: #ffffff14; color: inherit; text-decoration: none; transition: background-color .2s, border-color .2s; }
+a:hover { background: #ffffff26; border-color: #ffffff52; }
+a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+a b { font-weight: 500; font-size: .95rem; }
+svg { position: absolute; left: .9rem; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+svg.cheio { fill: currentColor; stroke: none; }
+
+/* só o WhatsApp ganha cor, translúcida como o resto */
+a.verde { background: #25d36640; border-color: #25d36699; }
+a.verde:hover { background: #25d36666; }
+a.vermelho { background: #ff6c0a33; border-color: #ff6c0a80; }
+a.vermelho:hover { background: #ff6c0a55; }
+
+@media (prefers-reduced-motion: reduce) { a { transition: none; } }
