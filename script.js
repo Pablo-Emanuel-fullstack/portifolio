@@ -213,6 +213,31 @@
     });
   }
 
+  // Tempo de abertura da primeira carga desta aba. Demora só é comentada quando o navegador
+  // mostra que a internet está lenta; se a causa puder ser a página, não digo nada.
+  function medirCarga() {
+    const [nav] = performance.getEntriesByType('navigation');
+    if (!nav || !nav.loadEventStart) return null;
+    const rede = navigator.connection;
+    const lenta = !!rede && ((rede.effectiveType && rede.effectiveType !== '4g') || rede.rtt >= 400 || (rede.downlink > 0 && rede.downlink < 1.5));
+    return { ms: Math.round(nav.loadEventStart), lenta };
+  }
+  function mostrarCarga() {
+    let carga = null;
+    try { carga = JSON.parse(sessionStorage.getItem('pe_carga')); } catch (e) { /* mede de novo */ }
+    if (!carga) {
+      carga = medirCarga();
+      if (!carga) return;
+      try { sessionStorage.setItem('pe_carga', JSON.stringify(carga)); } catch (e) { /* só mostra */ }
+    }
+    const segundos = (carga.ms / 1000).toFixed(1).replace('.', ',') + ' s';
+    const frase = carga.ms <= 3000 ? 'Página aberta em ' + segundos
+      : carga.lenta ? 'Abriu em ' + segundos + ': a sua internet está lenta agora' : '';
+    $('.js-carga').textContent = frase;
+  }
+  if (document.readyState === 'complete') mostrarCarga();
+  else window.addEventListener('load', () => setTimeout(mostrarCarga, 0));
+
   // O que o aparelho não informa some da ficha, em vez de aparecer como falha.
   (function esconderVazios() {
     const vazios = ['', 'não detectado', 'consultando…'];
@@ -499,7 +524,10 @@
     texto('.js-codigo', codigo);
     frase();
     mostrarTempos();
-    window.peGlobo.iniciar($('.js-globo'));
+    const mapa = document.createElement('script');
+    mapa.src = 'terra.js';
+    mapa.onload = () => window.peGlobo.iniciar($('.js-globo'));
+    document.body.append(mapa);
     painelPronto = true;
     if (posicao) mostrarPosicao(false);
     buscarRegiao();

@@ -862,3 +862,8 @@ body { overflow-x: clip; }
 .placar progress::-webkit-progress-value { background: linear-gradient(90deg, #8a3a08, #ff6c0a, #ff1f1f); }
 .placar progress::-moz-progress-bar { background: #ff6c0a; }
 .guia#guia-dossie .modulo dl div[hidden] { display: none; }
+/* tempo de abertura e privacidade */
+.selos { display: grid; gap: .15rem; padding: .4rem .7rem; border-bottom: 1px solid #4a2410; font-size: .7rem; color: var(--apagado); }
+.selos span:empty { display: none; }
+.selos span { color: #ff6c0a; }
+.selos a { color: inherit; }
