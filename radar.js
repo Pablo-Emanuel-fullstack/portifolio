@@ -10,11 +10,16 @@ window.peRadar = (function () {
   const poe = (seletor, valor) => { document.querySelector(seletor).textContent = valor || NAO; };
 
   function navegador(ua) {
-    const nomes = [['Instagram', /Instagram (\d+)/], ['Edge', /Edg(?:A|iOS)?\/(\d+)/], ['Opera', /OPR\/(\d+)/],
-      ['Samsung Internet', /SamsungBrowser\/(\d+)/], ['Chrome', /(?:CriOS|Chrome)\/(\d+)/], ['Firefox', /(?:FxiOS|Firefox)\/(\d+)/],
+    // os apps e os navegadores que se identificam vêm antes, porque quase todos também dizem "Chrome"
+    const nomes = [['Instagram', /Instagram (\d+)/], ['Facebook', /(?:FBAV|FBSV)\/(\d+)/], ['LinkedIn', /LinkedInApp/],
+      ['TikTok', /musical_ly|TikTok/i], ['App do Google', /GSA\/(\d+)/], ['Edge', /Edg(?:A|iOS)?\/(\d+)/],
+      ['Opera', /(?:OPR|OPT|OPiOS)\/(\d+)/], ['Samsung Internet', /SamsungBrowser\/(\d+)/], ['Vivaldi', /Vivaldi\/(\d+)/],
+      ['DuckDuckGo', /(?:DuckDuckGo|Ddg)\/(\d+)/], ['Yandex', /YaBrowser\/(\d+)/], ['UC Browser', /UCBrowser\/(\d+)/],
+      ['Navegador da Xiaomi', /MiuiBrowser\/(\d+)/], ['Chrome', /(?:CriOS|Chrome)\/(\d+)/], ['Firefox', /(?:FxiOS|Firefox)\/(\d+)/],
       ['Safari', /Version\/(\d+).*Safari/]];
     const achou = nomes.find(([, regra]) => regra.test(ua));
-    return achou ? achou[0] + ' ' + ua.match(achou[1])[1] : '';
+    const versao = achou && ua.match(achou[1])[1];
+    return achou ? achou[0] + (versao ? ' ' + versao : '') : '';
   }
   async function sistema(ua) {
     const ios = ua.match(/(?:iPhone|CPU) OS (\d+)[_.](\d+)/);
@@ -39,7 +44,10 @@ window.peRadar = (function () {
   async function aparelhoEConexao() {
     const ua = navigator.userAgent;
     poe('.js-modelo', await modelo());
-    poe('.js-navegador', navegador(ua));
+    // o Brave se apresenta como Chrome de propósito, mas oferece uma pergunta própria
+    let brave = false;
+    try { brave = !!(navigator.brave && await navigator.brave.isBrave()); } catch (e) { /* não é */ }
+    poe('.js-navegador', brave ? 'Brave' : navegador(ua));
     poe('.js-sistema', await sistema(ua));
     poe('.js-fuso', Intl.DateTimeFormat().resolvedOptions().timeZone);
 
