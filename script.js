@@ -589,9 +589,8 @@
       cidades = (await resposta.json()).cidades || [];
     } catch (e) { /* cai na lista local */ }
     if (!cidades.length) cidades = window.peCidades(lat, lon);
-    const juntas = cidades.length > 1 ? cidades.slice(0, -1).join(', ') + ' ou ' + cidades[cidades.length - 1] : cidades[0];
-    texto('.js-regiao', !juntas ? 'Sua posição, pelo GPS'
-      : (cidades.length > 1 ? 'Possivelmente uma destas: ' : 'Possivelmente: ') + juntas);
+    texto('.js-regiao', cidades[0] ? 'Você está em ' + cidades[0] : 'Sua posição, pelo GPS');
+    texto('.js-regiao-alt', cidades.length > 1 ? 'Ou talvez: ' + cidades.slice(1).join(', ') : '');
   }
 
   let posicao = null;
