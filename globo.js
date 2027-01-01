@@ -121,6 +121,37 @@
 
   const suavizar = (v) => v < 0.5 ? 4 * v ** 3 : 1 - (-2 * v + 2) ** 3 / 2;
 
+  // Inclinar o celular balança o globo. A primeira leitura vale como posição de descanso.
+  let descanso = null;
+  let pendor = { x: 0, y: 0 };
+  const balanco = { x: 0, y: 0 };
+  function aoInclinar({ beta, gamma }) {
+    if (beta === null || gamma === null) return;
+    descanso ||= { beta, gamma };
+    const limitar = (v) => Math.max(-30, Math.min(30, v));
+    pendor = { x: limitar(gamma - descanso.gamma), y: limitar(beta - descanso.beta) };
+  }
+  function ligarInclinacao() {
+    const Sensor = window.DeviceOrientationEvent;
+    if (!Sensor || parado.matches) return;
+    // Android entrega direto; o iPhone só manda depois de um toque no globo e da permissão
+    window.addEventListener('deviceorientation', aoInclinar);
+    if (typeof Sensor.requestPermission !== 'function') return;
+    canvas.addEventListener('click', () => { Sensor.requestPermission().catch(() => {}); }, { once: true });
+  }
+  // desenha deslocado pela inclinação sem mexer no centro de verdade
+  function desenharInclinado(agora) {
+    balanco.x += (pendor.x - balanco.x) * 0.12;
+    balanco.y += (pendor.y - balanco.y) * 0.12;
+    const base = centro;
+    centro = {
+      lat: Math.max(-85, Math.min(85, base.lat - balanco.y * 1.2 / zoom)),
+      lon: base.lon + balanco.x * 1.2 / zoom
+    };
+    desenhar(agora);
+    centro = base;
+  }
+
   let antes = 0;
   function quadro(agora) {
     const passo = antes ? Math.min(agora - antes, 50) : 0;
@@ -145,7 +176,7 @@
     } else if (!alvo && girando && !parado.matches) {
       centro.lon += passo * 0.012;
     }
-    if (visivel) desenhar(agora);
+    if (visivel) desenharInclinado(agora);
     requestAnimationFrame(quadro);
   }
 
@@ -207,6 +238,7 @@
       new ResizeObserver(medir).observe(canvas);
       new IntersectionObserver(([item]) => { visivel = item.isIntersecting; }).observe(canvas);
       if (aparelhoAguenta()) liberarInteracao();
+      ligarInclinacao();
       requestAnimationFrame(quadro);
     },
     // Afasta até o planeta inteiro, com um giro leve, sem tirar a região do foco.
