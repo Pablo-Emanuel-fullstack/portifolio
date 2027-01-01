@@ -13,7 +13,7 @@ window.peRadar = (function () {
     // os apps e os navegadores que se identificam vêm antes, porque quase todos também dizem "Chrome"
     const nomes = [['Instagram', /Instagram (\d+)/], ['Facebook', /(?:FBAV|FBSV)\/(\d+)/], ['LinkedIn', /LinkedInApp/],
       ['TikTok', /musical_ly|TikTok/i], ['App do Google', /GSA\/(\d+)/], ['Edge', /Edg(?:A|iOS)?\/(\d+)/],
-      ['Opera', /(?:OPR|OPT|OPiOS)\/(\d+)/], ['Samsung Internet', /SamsungBrowser\/(\d+)/], ['Vivaldi', /Vivaldi\/(\d+)/],
+      ['Opera GX', /OPX\/(\d+)/], ['Opera', /(?:OPR|OPT|OPiOS)\/(\d+)/], ['Samsung Internet', /SamsungBrowser\/(\d+)/], ['Vivaldi', /Vivaldi\/(\d+)/],
       ['DuckDuckGo', /(?:DuckDuckGo|Ddg)\/(\d+)/], ['Yandex', /YaBrowser\/(\d+)/], ['UC Browser', /UCBrowser\/(\d+)/],
       ['Navegador da Xiaomi', /MiuiBrowser\/(\d+)/], ['Chrome', /(?:CriOS|Chrome)\/(\d+)/], ['Firefox', /(?:FxiOS|Firefox)\/(\d+)/],
       ['Safari', /Version\/(\d+).*Safari/]];
@@ -47,7 +47,10 @@ window.peRadar = (function () {
     // o Brave se apresenta como Chrome de propósito, mas oferece uma pergunta própria
     let brave = false;
     try { brave = !!(navigator.brave && await navigator.brave.isBrave()); } catch (e) { /* não é */ }
-    poe('.js-navegador', brave ? 'Brave' : navegador(ua));
+    // o Opera GX de computador só se distingue pela lista de marcas
+    const marcas = (navigator.userAgentData && navigator.userAgentData.brands) || [];
+    const gx = marcas.some((m) => m.brand === 'Opera GX');
+    poe('.js-navegador', brave ? 'Brave' : gx ? 'Opera GX' : navegador(ua));
     poe('.js-sistema', await sistema(ua));
     poe('.js-fuso', Intl.DateTimeFormat().resolvedOptions().timeZone);
 
