@@ -307,7 +307,8 @@
   }
   function mostrarClicou() {
     const tempo = ler('sessionStorage', 'pe_decidiu');
-    texto('.js-clicou', !ler('localStorage', 'pe_clicou') ? 'Ainda não' : tempo ? 'Sim, você decidiu em ' + tempo : 'Sim');
+    texto('.js-clicou', !ler('localStorage', 'pe_clicou') ? 'Ainda não' : tempo ? 'Sim, você decidiu em ' + tempo +
+      (visita > 1 ? ', na sua ' + visita + 'ª visita' : ', já na 1ª visita') : 'Sim');
   }
   document.querySelectorAll('.js-whats').forEach((botao) => {
     botao.href = link;
