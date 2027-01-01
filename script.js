@@ -347,6 +347,7 @@
   }
 
   function mostrarTempos() {
+    placar();
     texto('.js-tempo', duracao(Math.floor((Date.now() - inicio) / 1000)));
     const linhas = Array.from(document.querySelectorAll('.areas-vistas li'));
     const segundos = linhas.map((li) => (tempos[li.dataset.area] ? Number(tempos[li.dataset.area].s) || 0 : 0));
@@ -383,9 +384,41 @@
   });
 
   let regiao = '';
+  let clima = '';
+  function saudacaoDaHora() {
+    const h = new Date().getHours();
+    if (h < 5) return 'De madrugada por aqui? ';
+    if (h < 12) return 'Bom dia. ';
+    if (h < 18) return 'Boa tarde. ';
+    return h < 22 ? 'Boa noite. ' : 'Boa noite. A essa hora ainda por aqui? ';
+  }
   function frase() {
-    texto('.js-frase', 'Essa é a sua ' + visita + 'ª visita, pelo ' + aparelho +
-      (regiao ? ', na região de ' + regiao : '') + '.');
+    texto('.js-frase', saudacaoDaHora() + 'Essa é a sua ' + visita + 'ª visita, pelo ' + aparelho +
+      (regiao ? ', na região de ' + regiao : '') + '.' + (clima ? ' Aí faz ' + clima + ' agora.' : ''));
+  }
+  async function buscarClima(lat, lon) {
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+    try {
+      const resposta = await fetch('/api/clima?lat=' + lat.toFixed(2) + '&lon=' + lon.toFixed(2), { signal: AbortSignal.timeout(8000) });
+      const dados = await resposta.json();
+      if (!Number.isFinite(dados.graus)) return;
+      clima = dados.graus + ' °C' + (dados.ceu ? ', com ' + dados.ceu : '');
+      texto('.js-clima', clima);
+      frase();
+    } catch (e) { /* fica sem o clima */ }
+  }
+
+  // Placar de interesse: conta simples do que a pessoa fez nesta página.
+  function placar() {
+    if (!aceitou) return;
+    const abas = Object.values(tempos).filter((t) => t.vezes);
+    const segundos = abas.reduce((soma, t) => soma + (Number(t.s) || 0), 0);
+    const chamou = !!ler('localStorage', 'pe_clicou');
+    const pontos = Math.min(100, Math.round(Math.min(segundos / 4, 30)) + Math.min(abas.length, 4) * 8 +
+      Math.min(visita - 1, 2) * 9 + (chamou ? 30 : 0));
+    const nivel = pontos >= 70 ? 'Lead quente' : pontos >= 35 ? 'Lead morno' : 'Lead frio';
+    texto('.js-placar', nivel + ' · ' + pontos + '/100');
+    $('.placar progress').value = pontos;
   }
 
   let peloGps = false; // depois do GPS, a resposta atrasada do IP não vale mais
@@ -398,6 +431,7 @@
       texto('.js-operadora', dados.operadora ? dados.operadora + (dados.asn ? ' (AS' + dados.asn + ')' : '') : 'não detectado');
       radar.compararFuso(dados.fuso, dados.cidade);
       if (peloGps) return;
+      buscarClima(parseFloat(dados.latitude), parseFloat(dados.longitude));
       regiao = [dados.cidade, dados.uf].filter(Boolean).join(', ');
       texto('.js-regiao', regiao || 'Não deu para estimar pelo seu IP');
       frase();
@@ -483,6 +517,7 @@
     document.getElementById('globo').classList.remove('globo--mundo');
     texto('.js-globo-legenda', 'Agora pelo GPS do seu aparelho, com a permissão que você deu.');
     mostrarCidades(coords.latitude, coords.longitude);
+    buscarClima(coords.latitude, coords.longitude);
     regiao = ''; // a cidade estimada pelo IP deixa de valer
     frase();
     $('.js-nao-e-ai').hidden = true;
