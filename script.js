@@ -212,6 +212,26 @@
     });
   }
 
+  // "O que você faz com esses dados?": um dado por vez.
+  document.querySelectorAll('.decide__chaves button').forEach((botao, _, botoes) => {
+    botao.addEventListener('click', () => {
+      botoes.forEach((b) => b.setAttribute('aria-pressed', String(b === botao)));
+      document.querySelectorAll('.decide__cartao').forEach((cartao, i) => { cartao.hidden = String(i) !== botao.dataset.decisao; });
+    });
+  });
+
+  // Abas da ficha: um assunto por vez.
+  document.querySelectorAll('.guias button').forEach((botao, _, botoes) => {
+    botao.addEventListener('click', () => {
+      botoes.forEach((b) => {
+        b.setAttribute('aria-pressed', String(b === botao));
+        document.getElementById('guia-' + b.dataset.guia).hidden = b !== botao;
+      });
+      const feed = $('.ao-vivo ol');
+      feed.scrollTop = feed.scrollHeight;
+    });
+  });
+
   const radar = window.peRadar({ aceitou, ler, gravar, registrar });
 
   // Rolagem de 50% e 90%: uma vez por carregamento, só na dataLayer.

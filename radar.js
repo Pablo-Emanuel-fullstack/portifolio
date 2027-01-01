@@ -2,7 +2,7 @@
 // Só funciona para quem aceitou; nada daqui vai para o banco.
 window.peRadar = (function () {
   'use strict';
-  const MAX_LINHAS = 40;
+  const MAX_LINHAS = 10;
   const calmo = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   // Nada aqui é inventado: o que o navegador não informa vira "não detectado".
@@ -41,8 +41,6 @@ window.peRadar = (function () {
     poe('.js-modelo', await modelo());
     poe('.js-navegador', navegador(ua));
     poe('.js-sistema', await sistema(ua));
-    poe('.js-tela', screen.width + ' × ' + screen.height + ' (densidade ' + Math.round(window.devicePixelRatio * 100) / 100 + ')');
-    poe('.js-idioma', navigator.language);
     poe('.js-fuso', Intl.DateTimeFormat().resolvedOptions().timeZone);
 
     const rede = navigator.connection;
@@ -110,6 +108,7 @@ window.peRadar = (function () {
       digitar(li, texto);
       lista.scrollTop = lista.scrollHeight;
     }
+    linhas = linhas.slice(-MAX_LINHAS);
     lista.replaceChildren(...linhas.map(item));
 
     const abaAberta = () => document.querySelector('.aba:not([hidden])');

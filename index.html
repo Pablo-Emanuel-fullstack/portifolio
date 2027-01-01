@@ -105,6 +105,7 @@
         <p class="painel__retorno js-retorno"></p>
         <figure class="globo" id="globo">
           <canvas class="js-globo" role="img" aria-label="Globo mostrando a sua região aproximada"></canvas>
+          <button type="button" class="globo__pino js-gps" aria-label="Atualizar minha posição" title="Atualizar minha posição"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg></button>
           <figcaption class="js-globo-legenda" aria-live="polite">Procurando a sua região…</figcaption>
         </figure>
         <div class="central">
@@ -112,14 +113,23 @@
           <dl class="central__mostradores">
               <div><dt>Visita número</dt><dd class="js-visita"></dd></div>
               <div><dt>Tempo agora</dt><dd class="js-tempo"></dd></div>
-              <div><dt>Tempo somado das visitas</dt><dd class="js-tempo-total"></dd></div>
+              <div><dt>Tempo somado</dt><dd class="js-tempo-total"></dd></div>
           </dl>
+          <div class="guias" role="group" aria-label="O que ver na ficha">
+            <button type="button" data-guia="trajeto" aria-controls="guia-trajeto" aria-pressed="false">Trajeto</button>
+            <button type="button" data-guia="local" aria-controls="guia-local" aria-pressed="true">Local</button>
+            <button type="button" data-guia="aparelho" aria-controls="guia-aparelho" aria-pressed="false">Aparelho</button>
+            <button type="button" data-guia="historico" aria-controls="guia-historico" aria-pressed="false">Histórico</button>
+            <button type="button" data-guia="atencao" aria-controls="guia-atencao" aria-pressed="false">Atenção</button>
+            <button type="button" data-guia="vivo" aria-controls="guia-vivo" aria-pressed="false">Ao vivo</button>
+          </div>
+          <div class="guia" id="guia-trajeto" hidden>
           <div class="modulo trajeto">
-            <h3>Seus últimos 5 passos comigo</h3>
             <ol></ol>
           </div>
+          </div>
+          <div class="guia" id="guia-local">
           <div class="modulo">
-            <h3>Localização e rede</h3>
             <dl>
               <div><dt>Veio de</dt><dd><span class="js-origem">…</span><small class="js-origem-detalhe"></small></dd></div>
               <div><dt>Região aproximada</dt><dd><span class="js-regiao">Procurando…</span> <a class="js-ver-globo" href="#globo">Ver no globo</a> <button type="button" class="link js-nao-e-ai">Não é aí?</button></dd></div>
@@ -129,20 +139,23 @@
               <div><dt>Conexão</dt><dd class="js-conexao">não detectado</dd></div>
             </dl>
           </div>
+        <div class="painel__gps">
+          <p class="js-gps-texto" aria-live="polite">Seu navegador vai pedir permissão. A posição, arredondada, é consultada no OpenStreetMap e não é guardada.</p>
+        </div>
+          </div>
+          <div class="guia" id="guia-aparelho" hidden>
           <div class="modulo">
-            <h3>Aparelho</h3>
             <dl>
               <div><dt>Aparelho</dt><dd class="js-aparelho"></dd></div>
               <div><dt>Modelo</dt><dd class="js-modelo">não detectado</dd></div>
               <div><dt>Sistema</dt><dd><span class="js-sistema"></span></dd></div>
               <div><dt>Navegador</dt><dd><span class="js-navegador"></span></dd></div>
-              <div><dt>Tela</dt><dd><span class="js-tela"></span></dd></div>
-              <div><dt>Idioma</dt><dd><span class="js-idioma"></span></dd></div>
               <div><dt>Bateria</dt><dd class="js-bateria">não detectado</dd></div>
             </dl>
           </div>
+          </div>
+          <div class="guia" id="guia-historico" hidden>
           <div class="modulo">
-            <h3>Histórico</h3>
             <dl>
               <div><dt>Primeira visita</dt><dd class="js-primeira"></dd></div>
               <div><dt>Última visita</dt><dd class="js-ultima"></dd></div>
@@ -150,7 +163,8 @@
               <div><dt>Código do seu contato</dt><dd class="js-codigo"></dd></div>
             </dl>
           </div>
-        </div>
+          </div>
+          <div class="guia" id="guia-atencao" hidden>
         <div class="areas-vistas">
           <p class="areas-vistas__resumo">O que você viu de cada aba e onde o tempo ficou.</p>
           <p class="legenda"><span><svg class="sinal sinal--rolagem" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/></svg>Quanto você viu da aba</span><span><svg class="sinal sinal--tempo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Parte do seu tempo</span></p>
@@ -166,13 +180,12 @@
           <p class="atencao__frase"></p>
           <ol></ol>
         </div>
+          </div>
+          <div class="guia" id="guia-vivo" hidden>
         <div class="ao-vivo">
-          <h3>Ao vivo: o que você está fazendo aqui</h3>
           <ol aria-label="Ações registradas nesta visita"></ol>
         </div>
-        <div class="painel__gps">
-          <button type="button" class="botao botao--linha js-gps">Atualizar minha posição</button>
-          <p class="js-gps-texto" aria-live="polite">Seu navegador vai pedir permissão. A posição, arredondada, é consultada no OpenStreetMap e não é guardada.</p>
+          </div>
         </div>
         <h3 class="painel__fecho js-saudacao"></h3>
         <p class="painel__apoio js-saudacao-sub"></p>
@@ -182,17 +195,29 @@
 
     <section class="bloco decisoes com-foto com-foto--decisoes">
       <h2 data-cmd="./decidir.sh">E o que você faz com esses dados?</h2>
-      <p class="bloco__texto">Cada dado vira uma decisão:</p>
-      <ul class="decisoes__lista">
-        <li><p class="decisao__sabe"><span>Você sabe</span>De qual anúncio a pessoa veio</p><p class="decisao__faz"><span>Você faz</span>Coloca mais verba na campanha que traz comprador e corta a que só traz curioso.</p></li>
-        <li><p class="decisao__sabe"><span>Você sabe</span>Por onde ela passou antes de chamar</p><p class="decisao__faz"><span>Você faz</span>Olha o caminho inteiro, não só o último clique. Um vídeo que não vende sozinho pode estar no trajeto de quem compra, então testa antes de cortar.</p></li>
-        <li><p class="decisao__sabe"><span>Você sabe</span>A região dela</p><p class="decisao__faz"><span>Você faz</span>Anuncia onde as pessoas compram, sem gastar onde você não atende.</p></li>
-        <li><p class="decisao__sabe"><span>Você sabe</span>O aparelho e a internet que ela usa</p><p class="decisao__faz"><span>Você faz</span>Confere a página no celular que o seu público usa e deixa leve para quem está na rede móvel.</p></li>
-        <li><p class="decisao__sabe"><span>Você sabe</span>O que ela mais olhou e até onde rolou</p><p class="decisao__faz"><span>Você faz</span>Começa a conversa pelo que interessa a ela e leva para o topo o que prende.</p></li>
-        <li><p class="decisao__sabe"><span>Você sabe</span>Onde tocou várias vezes e quando saiu</p><p class="decisao__faz"><span>Você faz</span>Conserta o botão que não responde e o trecho em que as pessoas desistem.</p></li>
-        <li><p class="decisao__sabe"><span>Você sabe</span>Quantas vezes voltou</p><p class="decisao__faz"><span>Você faz</span>Chama primeiro quem está mais perto de comprar.</p></li>
-        <li><p class="decisao__sabe"><span>Você sabe</span>Que viu e não chamou</p><p class="decisao__faz"><span>Você faz</span>Mostra um novo anúncio para essa pessoa, em vez de perder o contato.</p></li>
-      </ul>
+      <p class="bloco__texto">Cada dado vira uma decisão. Toque em um.</p>
+      <div class="decide">
+        <div class="decide__chaves" role="group" aria-label="Escolha um dado">
+          <button type="button" data-decisao="0" aria-pressed="true">Anúncio</button>
+          <button type="button" data-decisao="1" aria-pressed="false">Caminho</button>
+          <button type="button" data-decisao="2" aria-pressed="false">Região</button>
+          <button type="button" data-decisao="3" aria-pressed="false">Aparelho</button>
+          <button type="button" data-decisao="4" aria-pressed="false">Interesse</button>
+          <button type="button" data-decisao="5" aria-pressed="false">Travou</button>
+          <button type="button" data-decisao="6" aria-pressed="false">Voltou</button>
+          <button type="button" data-decisao="7" aria-pressed="false">Não chamou</button>
+        </div>
+        <div aria-live="polite">
+          <div class="decide__cartao"><h3>De qual anúncio veio</h3><p>Põe mais verba na campanha que traz comprador e corta a que só traz curioso.</p></div>
+          <div class="decide__cartao" hidden><h3>Por onde passou antes de chamar</h3><p>Olha o caminho inteiro. Um vídeo que não vende sozinho pode estar no trajeto de quem compra: testa antes de cortar.</p></div>
+          <div class="decide__cartao" hidden><h3>A região dela</h3><p>Anuncia onde as pessoas compram.</p></div>
+          <div class="decide__cartao" hidden><h3>O aparelho e a internet</h3><p>Confere a página no celular do seu público e deixa leve para a rede móvel.</p></div>
+          <div class="decide__cartao" hidden><h3>O que mais olhou</h3><p>Começa a conversa por esse assunto e leva para o topo o que prende.</p></div>
+          <div class="decide__cartao" hidden><h3>Onde travou e quando saiu</h3><p>Conserta o botão que não responde e o trecho em que as pessoas desistem.</p></div>
+          <div class="decide__cartao" hidden><h3>Quantas vezes voltou</h3><p>Chama primeiro quem está mais perto de comprar.</p></div>
+          <div class="decide__cartao" hidden><h3>Que viu e não chamou</h3><p>Mostra um novo anúncio para essa pessoa.</p></div>
+        </div>
+      </div>
     </section>
 
     <section class="bloco proximo">

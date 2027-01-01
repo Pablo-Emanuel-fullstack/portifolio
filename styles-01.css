@@ -454,12 +454,8 @@ h1, h2 { text-wrap: balance; }
 .proximo__botoes { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; margin-top: 1.25rem; }
 
 /* Do dado à decisão */
-.decisoes__lista { list-style: none; display: grid; gap: .75rem; margin-top: 1.5rem; }
-.decisoes__lista li { display: grid; grid-template-columns: 1fr 1.6fr; gap: 1rem; padding: 1.1rem 1.25rem; border: 1px solid var(--borda); border-radius: 14px; background: var(--painel); }
-.decisoes__lista span { display: block; font: .72rem var(--mono); color: var(--apagado); margin-bottom: .2rem; }
 .decisao__sabe { font-weight: 600; }
 .decisao__faz span { color: var(--destaque); }
-@media (max-width: 600px) { .decisoes__lista li { grid-template-columns: 1fr; gap: .6rem; } }
 
 /* Duas barras iguais por aba: rolagem e tempo */
 .duas { grid-column: 1 / -1; display: grid; gap: .4rem; }
@@ -804,3 +800,41 @@ body { overflow-x: clip; }
 .trajeto li::before { content: counter(passo); flex: none; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border: 1px solid #ff6c0a; border-radius: 50%; color: #ff6c0a; background: #070707; font-size: .7rem; position: relative; z-index: 1; }
 .trajeto li + li::after { content: ""; position: absolute; left: .75rem; top: -.5rem; height: 1rem; border-left: 1px solid #ff6c0a; }
 .trajeto li:last-child { color: #ff6c0a; font-weight: 700; }
+/* ficha em abas: um assunto por vez, para a rolagem não crescer */
+.guias { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: #4a2410; border-bottom: 1px solid #4a2410; }
+.guias button { padding: .6rem .25rem; border: 0; background: #0b0b0b; color: var(--apagado); font: 600 .75rem var(--mono); cursor: pointer; }
+.guias button[aria-pressed="true"] { background: #ff6c0a; color: #0b0b0b; }
+.guias button:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+.guia .modulo dl div, .guia .modulo:not(:last-child) dl div:last-child { padding: .35rem .7rem; border-bottom: 1px dashed #2c1b10; }
+.guia .modulo dl div:last-child { border-bottom: 0; }
+.guia .modulo dt { font-size: .72rem; }
+.guia .modulo dd { font-size: .8rem; }
+.guia .trajeto ol { border-bottom: 0; }
+.guia .painel__gps { margin: 0; padding: .7rem; gap: .5rem; border-top: 1px solid #4a2410; }
+.guia .painel__gps p { font-size: .72rem; flex-basis: 100%; }
+.guia .painel__gps .botao { padding-block: .5rem; font-size: .8rem; }
+.guia .areas-vistas, .guia .atencao, .guia .ao-vivo { margin: 0; padding: .7rem; }
+.guia .areas-vistas__resumo { display: none; }
+.guia .areas-vistas li { padding: .4rem .6rem; gap: .2rem .6rem; font-size: .8rem; }
+.guia .legenda { font-size: .7rem; margin-bottom: .4rem; }
+.guia .atencao { font-size: .8rem; border-top: 1px solid #4a2410; }
+.guia .ao-vivo { border: 0; border-radius: 0; background: none; }
+.guia .ao-vivo ol { max-height: 14rem; }
+.central__mostradores div { padding: .45rem .4rem; }
+.central__mostradores dd { font-size: 1.15rem; }
+.central__barra { padding-block: .4rem; }
+@media (min-width: 700px) { .guias { grid-template-columns: repeat(6, 1fr); } }
+/* decisões: um dado por vez, num cartão só */
+.decide { margin-top: 1rem; max-width: 40rem; }
+.decide__chaves { display: grid; grid-template-columns: repeat(4, 1fr); gap: .35rem; }
+.decide__chaves button { padding: .55rem .2rem; border: 1px solid var(--borda); border-radius: 10px; background: var(--painel); color: var(--apagado); font: 600 .72rem var(--mono); cursor: pointer; }
+.decide__chaves button[aria-pressed="true"] { border-color: #ff6c0a; background: #ff6c0a; color: #0b0b0b; }
+.decide__cartao { margin-top: .5rem; min-height: 8.5rem; padding: .9rem 1rem; border: 1px solid #4a2410; border-radius: 12px; background: var(--painel); animation: entra .3s ease both; }
+.decide__cartao h3 { font-size: .95rem; margin-bottom: .35rem; }
+.decide__cartao p { font-size: .88rem; line-height: 1.5; color: var(--apagado); }
+@media (prefers-reduced-motion: reduce) { .decide__cartao { animation: none; } }
+/* alfinete de localização sobre o globo */
+.globo { position: relative; }
+.globo__pino { position: absolute; top: .5rem; right: .5rem; z-index: 2; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 1px solid #ff6c0a; border-radius: 50%; background: rgba(7, 7, 7, .8); color: #ff6c0a; cursor: pointer; }
+.globo__pino svg { width: 1.35rem; height: 1.35rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.globo__pino:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
