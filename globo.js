@@ -171,7 +171,7 @@
       const giro = suavizar(Math.min(1, t / 0.65));
       const perto = suavizar(Math.max(0, (t - 0.45) / 0.55));
       centro = { lat: viagem.lat + viagem.dLat * giro, lon: viagem.lon + viagem.dLon * giro };
-      zoom = viagem.zoom + (ZOOM - viagem.zoom) * perto;
+      zoom = viagem.zoom + ((viagem.zoomFinal ?? ZOOM) - viagem.zoom) * perto;
       if (t === 1) viagem = null;
     } else if (!alvo && girando && !parado.matches) {
       centro.lon += passo * 0.012;
@@ -252,11 +252,12 @@
       };
       return true;
     },
-    apontar(lat, lon, km) {
+    // zoomFinal: para onde o zoom vai ao chegar. Sem informar, usa o zoom de perto (ZOOM), como antes.
+    apontar(lat, lon, km, zoomFinal) {
       if (!Number.isFinite(lat) || !Number.isFinite(lon)) return false;
       alvo = { lat, lon, km };
       viagem = {
-        lat: centro.lat, lon: centro.lon, zoom,
+        lat: centro.lat, lon: centro.lon, zoom, zoomFinal,
         dLat: lat - centro.lat,
         dLon: ((lon - centro.lon) % 360 + 540) % 360 - 180 // caminho mais curto
       };

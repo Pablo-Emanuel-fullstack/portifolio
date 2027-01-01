@@ -527,8 +527,10 @@
       texto('.js-ip', 'não detectado');
       texto('.js-operadora', 'não detectado');
       if (peloGps) return;
-      texto('.js-globo-legenda', 'Não deu para marcar a sua região no mapa.');
-      texto('.js-regiao', 'Não deu para consultar agora');
+      // Sem IP nem GPS: aproximo para a América do Sul inteira, a região mais provável de quem vê esta página.
+      window.peGlobo.apontar(-15, -60, 3800, 2.4);
+      texto('.js-globo-legenda', 'Não achei a sua região exata: aproximando para a América do Sul.');
+      texto('.js-regiao', 'América do Sul (aproximado)');
     }
   }
 
@@ -594,8 +596,14 @@
 
   let posicao = null;
   let painelPronto = false;
+  function esconderGps() {
+    const painel = document.querySelector('.painel__gps');
+    if (painel) painel.hidden = true;
+  }
   function mostrarPosicao(peloBotao) {
     const coords = posicao;
+    const painel = document.querySelector('.painel__gps');
+    if (painel) painel.hidden = false;
     texto('.js-gps-texto', 'Latitude ' + coords.latitude.toFixed(5) +
       ', longitude ' + coords.longitude.toFixed(5) + ' (margem de ' + Math.round(coords.accuracy) + ' m).');
     window.peGlobo.apontar(coords.latitude, coords.longitude, coords.accuracy / 1000);
@@ -616,7 +624,7 @@
   // A pergunta de permissão é do navegador e não dá para pular.
   function pedirGps(peloBotao) {
     if (!navigator.geolocation) {
-      texto('.js-gps-texto', 'Este navegador não informa a localização.');
+      esconderGps();
       return;
     }
     texto('.js-gps-texto', 'Esperando sua permissão…');
@@ -626,9 +634,7 @@
         posicao = coords;
         if (painelPronto) mostrarPosicao(peloBotao);
       },
-      (erro) => texto('.js-gps-texto', erro.code === 1
-        ? 'Sem permissão, fico só com a região aproximada.'
-        : 'O aparelho não respondeu a localização. Tente de novo.'),
+      () => esconderGps(),
       { enableHighAccuracy: true, timeout: 10000 }
     );
   }
