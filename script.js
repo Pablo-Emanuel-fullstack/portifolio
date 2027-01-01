@@ -11,7 +11,7 @@
     try { return window[area].getItem(chave); } catch (e) { return null; }
   }
   // Consentimento: sem o "Aceitar" nada é contado, consultado nem guardado, só a própria escolha.
-  const TEXTO_VERSAO = '2027-01-01'; // mudou o texto da tela de consentimento? mude aqui e ela pergunta de novo
+  const TEXTO_VERSAO = '2027-01-01b'; // mudou o texto da tela de consentimento? mude aqui e ela pergunta de novo
   function lerEscolha() {
     let guardada = null;
     try { guardada = JSON.parse(ler('localStorage', 'pe_consent')); } catch (e) { /* formato antigo */ }
