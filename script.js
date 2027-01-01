@@ -21,7 +21,7 @@
   }
   const escolha = lerEscolha();
   const aceitou = escolha === 'sim';
-  const DO_RASTREIO = ['pe_visitas', 'pe_id', 'pe_clicou', 'pe_tempo', 'pe_contada', 'pe_origem', 'pe_registrada', 'pe_primeira', 'pe_ultima', 'pe_anterior', 'pe_inicio', 'pe_aba_atual', 'pe_feed', 'pe_campanha', 'pe_blocos', 'pe_trajeto', 'pe_chegou', 'pe_decidiu'];
+  const DO_RASTREIO = ['pe_visitas', 'pe_id', 'pe_clicou', 'pe_tempo', 'pe_contada', 'pe_origem', 'pe_registrada', 'pe_primeira', 'pe_ultima', 'pe_anterior', 'pe_inicio', 'pe_aba_atual', 'pe_feed', 'pe_campanha', 'pe_blocos', 'pe_trajeto', 'pe_chegou', 'pe_decidiu', 'pe_carga'];
   function apagarRastreio() {
     DO_RASTREIO.forEach((chave) => {
       try { localStorage.removeItem(chave); sessionStorage.removeItem(chave); } catch (e) { /* nada guardado */ }
@@ -61,13 +61,23 @@
     const utm = (params.get('utm_source') || '').replace(/[^\w.-]/g, '').slice(0, 20);
     const nomes = { linkedin: 'LinkedIn', whatsapp: 'WhatsApp', qrcode: 'QR Code', instagram: 'Instagram', facebook: 'Facebook' };
     if (utm) return nomes[utm.toLowerCase()] || utm.charAt(0).toUpperCase() + utm.slice(1);
-    if (/Instagram/i.test(navigator.userAgent)) return 'Instagram';
-    let site = '';
-    try { site = new URL(document.referrer).hostname; } catch (e) { /* sem referência */ }
-    if (/instagram/i.test(site)) return 'Instagram';
-    if (/google/i.test(site)) return 'Google';
-    if (/facebook/i.test(site) || params.has('fbclid')) return 'Facebook';
-    return site && site !== location.hostname ? site : 'Acesso direto';
+    // dentro dos aplicativos, o próprio navegador se identifica
+    const ua = navigator.userAgent;
+    const apps = [[/Instagram/i, 'Instagram'], [/FBAN|FBAV/, 'Facebook'], [/LinkedInApp/i, 'LinkedIn'], [/musical_ly|TikTok/i, 'TikTok']];
+    const app = apps.find(([regra]) => regra.test(ua));
+    if (app) return app[1];
+    let de = null;
+    try { de = new URL(document.referrer); } catch (e) { /* sem referência */ }
+    if (de && de.hostname === location.hostname) return de.pathname.startsWith('/bio') ? 'Meu link da bio' : 'Acesso direto';
+    const site = de ? de.hostname.replace(/^www\./, '') : '';
+    const sites = [[/(^|\.)instagram\.com$/, 'Instagram'], [/(^|\.)google\./, 'Google'], [/(^|\.)facebook\.com$/, 'Facebook'],
+      [/(^|\.)(linkedin\.com|lnkd\.in)$/, 'LinkedIn'], [/(^|\.)github\.com$/, 'GitHub'], [/(^|\.)(wa\.me|whatsapp\.com)$/, 'WhatsApp'],
+      [/(^|\.)tiktok\.com$/, 'TikTok'], [/(^|\.)(youtube\.com|youtu\.be)$/, 'YouTube'], [/^(t\.co|x\.com|twitter\.com)$/, 'X (Twitter)'],
+      [/(^|\.)bing\.com$/, 'Bing']];
+    const conhecido = sites.find(([regra]) => regra.test(site));
+    if (conhecido) return conhecido[1];
+    if (params.has('fbclid')) return 'Facebook';
+    return site || 'Acesso direto';
   }
   const origem = ler('sessionStorage', 'pe_origem') || descobrirOrigem();
   gravar('sessionStorage', 'pe_origem', origem);
@@ -145,6 +155,14 @@
     const registro = { escolha: nova, quando: new Date().toISOString(), versao: TEXTO_VERSAO };
     try { history.replaceState({ consentimento: registro }, ''); } catch (e) { /* segue */ }
     try { localStorage.setItem('pe_consent', JSON.stringify(registro)); } catch (e) { /* fica no histórico */ }
+    if (nova === 'sim' && nova !== escolha) {
+      // o recarregamento perde de onde a pessoa veio e quanto a primeira abertura levou
+      try {
+        sessionStorage.setItem('pe_origem', origem);
+        const carga = medirCarga();
+        if (carga) sessionStorage.setItem('pe_carga', JSON.stringify(carga));
+      } catch (e) { /* segue sem isso */ }
+    }
     if (nova === escolha) portao.close();
     else location.reload(); // recomeça já valendo a escolha
   }
@@ -228,7 +246,7 @@
     if (!carga) {
       carga = medirCarga();
       if (!carga) return;
-      try { sessionStorage.setItem('pe_carga', JSON.stringify(carga)); } catch (e) { /* só mostra */ }
+      gravar('sessionStorage', 'pe_carga', JSON.stringify(carga));
     }
     const segundos = (carga.ms / 1000).toFixed(1).replace('.', ',') + ' s';
     const frase = carga.ms <= 3000 ? 'Página aberta em ' + segundos
@@ -437,11 +455,25 @@
   let regiao = '';
   let clima = '';
   function saudacaoDaHora() {
-    const h = new Date().getHours();
-    if (h < 5) return 'De madrugada por aqui? ';
-    if (h < 12) return 'Bom dia. ';
-    if (h < 18) return 'Boa tarde. ';
-    return h < 22 ? 'Boa noite. ' : 'Boa noite. A essa hora ainda por aqui? ';
+    const agoraMesmo = new Date();
+    const h = agoraMesmo.getHours();
+    const dia = agoraMesmo.getDay(); // 0 é domingo
+    if (h < 5) return 'De madrugada e vendo portfólio? ';
+    const ola = h < 12 ? 'Bom dia. ' : h < 18 ? 'Boa tarde. ' : 'Boa noite. ';
+    if (dia === 5 && h >= 18) return ola + 'Sexta à noite e você vendo portfólio? ';
+    if (dia === 6 || dia === 0) return ola + (dia === 6 ? 'Sábado' : 'Domingo') + ' e você vendo portfólio? ';
+    return h >= 22 ? ola + 'A essa hora ainda por aqui? ' : ola;
+  }
+
+  // Quão longe a pessoa está de mim (Nova Serrana). Pelo IP é só uma aproximação.
+  function mostrarDistancia(lat, lon, peloIp) {
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+    const rad = Math.PI / 180;
+    const a = Math.sin((lat + 19.876) * rad / 2) ** 2 +
+      Math.cos(lat * rad) * Math.cos(-19.876 * rad) * Math.sin((lon + 44.985) * rad / 2) ** 2;
+    const km = 12742 * Math.asin(Math.sqrt(a));
+    texto('.js-distancia', km < 15 ? 'Você está pertinho, na região de Nova Serrana'
+      : (peloIp ? 'Cerca de ' : '') + Math.round(km).toLocaleString('pt-BR') + ' km de Nova Serrana');
   }
   function frase() {
     texto('.js-frase', saudacaoDaHora() + 'Essa é a sua ' + visita + 'ª visita, pelo ' + aparelho +
@@ -483,6 +515,7 @@
       radar.compararFuso(dados.fuso, dados.cidade);
       if (peloGps) return;
       buscarClima(parseFloat(dados.latitude), parseFloat(dados.longitude));
+      mostrarDistancia(parseFloat(dados.latitude), parseFloat(dados.longitude), true);
       regiao = [dados.cidade, dados.uf].filter(Boolean).join(', ');
       texto('.js-regiao', regiao || 'Não deu para estimar pelo seu IP');
       frase();
@@ -572,6 +605,7 @@
     texto('.js-globo-legenda', 'Agora pelo GPS do seu aparelho, com a permissão que você deu.');
     mostrarCidades(coords.latitude, coords.longitude);
     buscarClima(coords.latitude, coords.longitude);
+    mostrarDistancia(coords.latitude, coords.longitude, false);
     regiao = ''; // a cidade estimada pelo IP deixa de valer
     frase();
     $('.js-nao-e-ai').hidden = true;

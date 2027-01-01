@@ -46,7 +46,8 @@
     const a = document.createElement('a');
     a.href = link.url;
     a.target = '_blank';
-    a.rel = 'noopener noreferrer';
+    // no portfólio (mesmo endereço) deixo a referência, para ele saber que a pessoa veio daqui
+    a.rel = link.icone === 'pagina' ? 'noopener' : 'noopener noreferrer';
     if (link.destaque) a.className = link.destaque;
     a.addEventListener('click', () => {
       if (link.icone !== 'pagina') { passo(link.icone); return; }
